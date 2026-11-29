@@ -12945,6 +12945,41 @@ html body #home.on>#mdash{display:block;order:6;margin:12px 0 18px;width:100%}
 #mdash .m-t .d{font-size:clamp(10.5px,2.9vw,12.5px);font-weight:800;opacity:.9;line-height:1.15}
 }
 </style>
+<style id="rdl-mdash-css4">
+/* MOBILE ONLY (phones / tablets < 1000px) — round 3: your chosen designs. Desktop (>=1000px) is not touched. */
+@media (max-width:999px){
+/* Total Outstanding: colour B (mint -> aqua -> blue), more space between the meter and the text */
+#mdash .m-tot{gap:clamp(16px,5vw,26px);background:linear-gradient(135deg,#d6fae6 0%,#c9f6f4 46%,#bcd8ff 100%);border:1.5px solid #b9e6d9;box-shadow:0 8px 16px -10px #0a5a7a77,inset 0 1px 0 #ffffffcc}
+/* Total Overdue / Upcoming Due: soft pink and soft orange-yellow, dark text */
+#mdash .m-k{border:1.5px solid;box-shadow:0 8px 14px -11px #0a2f8a88,inset 0 1px 0 #ffffffaa}
+#mdash .m-k .h svg{filter:none;width:36px;height:36px}
+#mdash .m-k .h b,#mdash .m-k .h b small,#mdash .m-k .a,#mdash .m-k .n{text-shadow:none}
+#mdash .m-k.o{background:linear-gradient(135deg,#ffe6ec 0%,#ffc3d0 100%);border-color:#f6a6b8}
+#mdash .m-k.o .h b,#mdash .m-k.o .a,#mdash .m-k.o .n{color:#a30f33}
+#mdash .m-k.u{background:linear-gradient(135deg,#fff2d2 0%,#ffd48a 100%);border-color:#f2c26b}
+#mdash .m-k.u .h b,#mdash .m-k.u .h b small,#mdash .m-k.u .a,#mdash .m-k.u .n{color:#8a3f00}
+/* Quick Actions: soft pastel colours, black bold text */
+#mdash .m-q.m-qr,#mdash .m-pc{color:#0a0a12;text-shadow:none;border:1px solid #ffffff99;box-shadow:0 8px 12px -10px #0a2f8a88,inset 0 1px 0 #ffffffcc}
+#mdash .m-q.m-qr.a{background:linear-gradient(135deg,#d7f6e5 0%,#93ddb8 100%)}
+#mdash .m-q.m-qr.b{background:linear-gradient(135deg,#e1ecff 0%,#a8c6fa 100%)}
+#mdash .m-pc{background:linear-gradient(135deg,#e6dcff 0%,#bca8f4 100%)}
+#mdash .m-pc b{color:#0a0a12;text-shadow:none}
+#mdash .m-pc small{color:#0a0a12;opacity:1}
+#mdash .m-ar{color:#0a0a12}
+/* Today's Sales & Collection: sea-green and sky-blue gradients, black bold text */
+#mdash .m-t.s{background:linear-gradient(135deg,#ddf9ed 0%,#8fe0bd 100%);border-color:#6fcfa5;color:#0a0a12}
+#mdash .m-t.c{background:linear-gradient(135deg,#e8f1ff 0%,#9cc2f7 100%);border-color:#7aa9ee;color:#0a0a12}
+#mdash .m-t .h,#mdash .m-t .a,#mdash .m-t .n,#mdash .m-t .d{color:#0a0a12}
+#mdash .m-t .d{opacity:1}
+/* Top Overdue Customers: amount + days columns moved to the right */
+#mdash .m-tb col.c1{width:46%}#mdash .m-tb col.c2{width:31%}#mdash .m-tb col.c3{width:23%}
+#mdash .m-tb th{font-size:10px}
+#mdash .m-pd{padding:3px 8px}
+/* Outstanding by Company: names a bit more to the right (position C), amounts and % stay right */
+#mdash .m-co .m-dn{padding:0;gap:0;justify-content:space-between}
+#mdash .m-co .m-lg{flex:0 0 61%;width:61%;max-width:none;grid-template-columns:10px max-content minmax(0,1fr) max-content;column-gap:5px}
+}
+</style>
 <script id="rdl-mdash-js">
 (function(){
 'use strict';
@@ -13000,8 +13035,8 @@ var IC={
  usr:'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>',
  hand:'<svg viewBox="0 0 24 24"><path d="M2 12h4v9H2zM8 21h8l6-6.5-1.5-1.5-4.5 3H11v-2h4a2 2 0 0 0 0-4H8zM15 3h7v6h-7z"/></svg>',
  cart:'<svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.5a2 2 0 0 0 1.7-1l3.6-6.5A1 1 0 0 0 20.4 4H5.2l-.9-2H1z"/></svg>',
- alarm:'<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fa3"/><stop offset="1" stop-color="#c9183f"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#mgR)"/><ellipse cx="14" cy="10" rx="9" ry="5" fill="#fff" opacity=".28"/><circle cx="9.5" cy="9.5" r="4.4" fill="#fff"/><circle cx="30.5" cy="9.5" r="4.4" fill="#fff"/><circle cx="20" cy="22" r="11.5" fill="#fff"/><path d="M20 15v7.5l5 3" fill="none" stroke="#d1173f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 34l2.6-3M27 34l-2.6-3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
- cald:'<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mgO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#mgO)"/><ellipse cx="14" cy="10" rx="9" ry="5" fill="#fff" opacity=".28"/><rect x="8.5" y="10" width="23" height="21" rx="4.2" fill="#fff"/><path d="M8.5 15.5a4.2 4.2 0 0 1 4.2-5.5h14.6a4.2 4.2 0 0 1 4.2 5.5z" fill="#f59e0b"/><path d="M14 7.5v5M26 7.5v5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="25" r="5.4" fill="none" stroke="#ea580c" stroke-width="2.2"/><path d="M23 22.3v2.9l1.9 1.1" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/><circle cx="13.5" cy="22" r="1.5" fill="#f59e0b"/><circle cx="13.5" cy="27.5" r="1.5" fill="#f59e0b"/></svg>',
+ alarm:'<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7b94"/><stop offset="1" stop-color="#d4153f"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#mgR)"/><path d="M20 8.5 33 31H7z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="18.6" y="16" width="2.8" height="8.6" rx="1.4" fill="#d4153f"/><circle cx="20" cy="27.6" r="1.7" fill="#d4153f"/></svg>',
+ cald:'<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mgO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc54d"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#mgO)"/><rect x="8" y="10" width="24" height="22" rx="4.5" fill="#fff"/><path d="M8 15.5a4.5 4.5 0 0 1 4.5-5.5h15a4.5 4.5 0 0 1 4.5 5.5z" fill="#f59e0b"/><path d="M14 7.5v5.5M26 7.5v5.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><text x="20" y="29.4" text-anchor="middle" font-size="13.5" font-weight="900" fill="#ea580c" font-family="Arial,Helvetica,sans-serif">7</text></svg>',
  cartP:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1.5 3a1 1 0 0 0 0 2H4l3 8.6-1.2 2.1A1.8 1.8 0 0 0 7.4 18.5H19a1 1 0 0 0 0-2H7.8l.8-1.4h8.3a2 2 0 0 0 1.8-1.1l3-5.6A1 1 0 0 0 21 7H6.2L5.5 5.3A1 1 0 0 0 4.6 4.7z"/></svg>',
  walP:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a1.5 1.5 0 0 1 0 3H6.6a.6.6 0 0 0 0 1.2H19A2 2 0 0 1 21 9.2v9.3a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 4 18.5zM16.4 12.2a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z"/></svg>',
  clipP:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1.5 1.5 0 0 1 1.5 1.5V4H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1.5v-.5A1.5 1.5 0 0 1 9 2zm.5 2v1.5h5V4zm5.9 6.6-4.6 4.7-2.2-2.2-1.3 1.3 3.5 3.5 6-6z" fill-rule="evenodd"/></svg>',
@@ -13107,7 +13142,7 @@ function render(force){
     lg+='<button type="button" data-m="tot" title="'+esc(x.n)+'"><i style="background:'+c+'"></i><span>'+esc(x.n)+'</span><em>\u09f3 '+lk1(x.v)+'</em><b>'+p.toFixed(1)+'%</b></button>'});
   /* top overdue customers */
   var cu={};D.over.forEach(function(b){var k=String(b.cu),o=cu[k]||(cu[k]={cu:k,nm:b.nm||('Customer '+k),v:0,old:b.due});o.v+=bal(b);if(b.due<o.old)o.old=b.due});
-  var top=Object.keys(cu).map(function(k){return cu[k]}).sort(function(a,b){return b.v-a.v}).slice(0,5);
+  var top=Object.keys(cu).map(function(k){return cu[k]}).sort(function(a,b){return a.old<b.old?-1:a.old>b.old?1:b.v-a.v}).slice(0,5);
   var trs=top.map(function(x){return '<tr><td><button type="button" class="nm" data-m="cust" data-v="'+esc(x.cu)+'" title="'+esc(x.nm)+'">'+esc(x.nm)+'</button></td><td><span class="am">'+tk(x.v)+'</span></td><td><span class="m-pd">'+diff(t,x.old)+' Days</span></td></tr>'}).join('');
   /* today + recent */
   var sd=R().salesDay?R().salesDay():addD(t,-1),tS=rs.filter(function(r){return r.date===sd}),tC=rc.filter(function(r){return r.date===t});
@@ -13137,7 +13172,7 @@ function render(force){
    +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">'+tS.length+' Bills</span><span class="d">Sales day: '+dm(sd)+'</span></button>'
    +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.hand+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">'+tC.length+' Bills</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.cup+'<span>Top Overdue Customers</span><button type="button" class="lk" data-m="ovr">View All \u2192</button></div>'
-   +(trs?'<table class="m-tb"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><thead><tr><th>Customer Name</th><th>Overdue Amount</th><th>Overdue By</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="m-em">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section>'
+   +(trs?'<table class="m-tb"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><thead><tr><th>Customer Name</th><th>Overdue Amount</th><th>Overdue Days</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="m-em">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section>'
    +'<section class="m-c"><div class="m-h">'+IC.clk+'<span>Recent Activities</span><button type="button" class="lk" data-m="reg" data-v="both">View All \u2192</button></div>'
    +(acts?'<ul class="m-ac">'+acts+'</ul>':'<div class="m-em">No sales or collection posted yet</div>')+'</section>';
   if(!force&&html===last)return;
@@ -13162,6 +13197,34 @@ function start(){tick();setInterval(tick,2500);
   document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.nav button')){last='';lastR=0;setTimeout(tick,150)}},true);
   window.__mdRender=function(){last='';lastR=0;tick()}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,500)});else setTimeout(start,500);
+})();
+</script>
+<script id="rdl-mobile-nav-fix">
+/* MOBILE ONLY (<1000px): the desktop "Settings" button is REMOVED from the bottom menu (Settings stays available from the gear in the header).
+   On desktop (>=1000px) the very same button is put back, so the desktop version is exactly as before. */
+(function(){
+  var mq=window.matchMedia('(max-width:999px)'),saved=null,obs=null;
+  function nav(){return document.querySelector('.nav')}
+  function apply(){
+    var n=nav();if(!n)return;
+    var b=n.querySelector('.dsk-set');
+    if(mq.matches){
+      if(b){saved=b;if(b.parentNode)b.parentNode.removeChild(b)}
+    }else if(!b&&saved){
+      n.appendChild(saved);saved=null
+    }
+  }
+  function watch(){
+    var n=nav();if(!n||obs||!window.MutationObserver)return;
+    obs=new MutationObserver(function(){if(mq.matches&&nav().querySelector('.dsk-set'))apply()});
+    obs.observe(n,{childList:true,subtree:true});
+  }
+  function go(){apply();watch()}
+  go();
+  document.addEventListener('DOMContentLoaded',go);
+  window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1500)});
+  if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);
+  window.addEventListener('resize',apply);
 })();
 </script>
 </body>
