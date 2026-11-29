@@ -12980,6 +12980,21 @@ html body #home.on>#mdash{display:block;order:6;margin:12px 0 18px;width:100%}
 #mdash .m-co .m-lg{flex:0 0 61%;width:61%;max-width:none;grid-template-columns:10px max-content minmax(0,1fr) max-content;column-gap:5px}
 }
 </style>
+<style id="rdl-mdash-css5">
+/* MOBILE ONLY (phones / tablets < 1000px). Desktop (>=1000px) is not touched. */
+@media (max-width:999px){
+/* Total Outstanding card: more space between the meter and the text, bigger "Total Outstanding" title */
+#mdash .m-tot{gap:clamp(26px,7vw,48px)}
+#mdash .m-ti h3{font-size:clamp(20px,5.2vw,28px)}
+#mdash .m-ti span{font-size:clamp(10px,2.6vw,15px)}
+/* Outstanding by Company: amounts moved a little to the left, clear space before the % column */
+#mdash .m-co .m-lg em{margin-right:10px}
+/* Top Overdue Customers: "Overdue Days" header and the day pills go to the right edge, same line as "View All" */
+#mdash .m-tb th:last-child,#mdash .m-tb td:last-child{text-align:right;padding-right:0}
+/* Recent Activities: amounts end exactly on the same right edge */
+#mdash .m-ac li{padding-right:0}
+}
+</style>
 <script id="rdl-mdash-js">
 (function(){
 'use strict';
