@@ -12987,8 +12987,13 @@ html body #home.on>#mdash{display:block;order:6;margin:12px 0 18px;width:100%}
 #mdash .m-tot{gap:clamp(26px,7vw,48px)}
 #mdash .m-ti h3{font-size:clamp(20px,5.2vw,28px)}
 #mdash .m-ti span{font-size:clamp(10px,2.6vw,15px)}
-/* Outstanding by Company: amounts moved a little to the left, clear space before the % column */
-#mdash .m-co .m-lg em{margin-right:10px}
+/* Outstanding by Company: company name, amount and % sit in three columns with equal gaps (name and % alignment unchanged) */
+#mdash .m-co .m-lg{grid-template-columns:10px max-content minmax(0,1fr) max-content minmax(0,1fr) max-content;column-gap:4px}
+#mdash .m-co .m-lg i{grid-column:1}
+#mdash .m-co .m-lg span{grid-column:2}
+#mdash .m-co .m-lg em{grid-column:4;margin-right:0}
+#mdash .m-co .m-lg b{grid-column:6}
+@media (max-width:380px){#mdash .m-co .m-lg{column-gap:2px}}
 /* Top Overdue Customers: "Overdue Days" header and the day pills go to the right edge, same line as "View All" */
 #mdash .m-tb th:last-child,#mdash .m-tb td:last-child{text-align:right;padding-right:0}
 /* Recent Activities: amounts end exactly on the same right edge */
