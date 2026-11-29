@@ -12800,7 +12800,7 @@ html body #home.on>#mdash{display:block;order:6;margin:12px 0 18px;width:100%}
 #mdash .m-tb col.c1{width:42%}#mdash .m-tb col.c2{width:30%}#mdash .m-tb col.c3{width:28%}
 #mdash .m-tb .nm{display:block;width:100%;border:0;background:none;padding:0;text-align:left;font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mdash .m-tb .am{font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap}
-#mdash .m-pd{display:inline-block;background:#fde7ea;color:#d92d4b;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+#mdash .m-pd{display:inline-block;color:#d92d4b;font-size:11px;font-weight:800;white-space:nowrap}
 
 /* ---- today ---- */
 #mdash .m-td{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -12974,7 +12974,7 @@ html body #home.on>#mdash{display:block;order:6;margin:12px 0 18px;width:100%}
 /* Top Overdue Customers: amount + days columns moved to the right */
 #mdash .m-tb col.c1{width:46%}#mdash .m-tb col.c2{width:31%}#mdash .m-tb col.c3{width:23%}
 #mdash .m-tb th{font-size:10px}
-#mdash .m-pd{padding:3px 8px}
+#mdash .m-pd{padding:0}
 /* Outstanding by Company: names a bit more to the right (position C), amounts and % stay right */
 #mdash .m-co .m-dn{padding:0;gap:0;justify-content:space-between}
 #mdash .m-co .m-lg{flex:0 0 61%;width:61%;max-width:none;grid-template-columns:10px max-content minmax(0,1fr) max-content;column-gap:5px}
@@ -13159,7 +13159,7 @@ function render(force){
   var co=Object.keys(cm).map(function(k){var nm=R().coName?R().coName(k):k;return{n:nm||k,v:cm[k]}}).sort(function(a,b){return b.v-a.v});
   var acc=0,st=[],lg='';
   co.forEach(function(x,i){var p=T?x.v/T*100:0,c=COL[i%COL.length];st.push(c+' '+acc.toFixed(2)+'% '+(acc+p).toFixed(2)+'%');acc+=p;
-    lg+='<button type="button" data-m="tot" title="'+esc(x.n)+'"><i style="background:'+c+'"></i><span>'+esc(x.n)+'</span><em>\u09f3 '+lk1(x.v)+'</em><b>'+p.toFixed(1)+'%</b></button>'});
+    lg+='<button type="button" data-m="tot" title="'+esc(x.n)+'"><i style="background:'+c+'"></i><span>'+esc(x.n)+'</span><em>\u09f3 '+lk1(x.v)+'</em><b style="color:'+c+'">'+p.toFixed(1)+'%</b></button>'});
   /* top overdue customers */
   var cu={};D.over.forEach(function(b){var k=String(b.cu),o=cu[k]||(cu[k]={cu:k,nm:b.nm||('Customer '+k),v:0,old:b.due});o.v+=bal(b);if(b.due<o.old)o.old=b.due});
   var top=Object.keys(cu).map(function(k){return cu[k]}).sort(function(a,b){return a.old<b.old?-1:a.old>b.old?1:b.v-a.v}).slice(0,5);
@@ -13189,8 +13189,8 @@ function render(force){
    +'<section class="m-c m-qs">'+qa+'</section>'
    +'<section class="m-c m-co"><div class="m-h">'+IC.pie+'<span>Outstanding by Company</span></div><div class="m-dn"><div class="m-donut" role="img" aria-label="Outstanding by company" style="background:'+(T?'conic-gradient('+st.join(',')+')':'#e0e9f5')+'"><div><span>\u09f3 '+cr2(T)+'<small>Total</small></span></div></div><div class="m-lg">'+(lg||'<div class="m-em">No outstanding data</div>')+'</div></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.cal+'<span>Today\u2019s Sales &amp; Collection</span><button type="button" class="lk" data-m="reg" data-v="both">View Details \u2192</button></div>'
-   +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">'+tS.length+' Bills</span><span class="d">Sales day: '+dm(sd)+'</span></button>'
-   +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.hand+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">'+tC.length+' Bills</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
+   +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">'+tS.length+' Bills</span><span class="d">Date: '+dm(sd)+'</span></button>'
+   +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.walP+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">'+tC.length+' Bills</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.cup+'<span>Top Overdue Customers</span><button type="button" class="lk" data-m="ovr">View All \u2192</button></div>'
    +(trs?'<table class="m-tb"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><thead><tr><th>Customer Name</th><th>Overdue Amount</th><th>Overdue Days</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="m-em">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section>'
    +'<section class="m-c"><div class="m-h">'+IC.clk+'<span>Recent Activities</span><button type="button" class="lk" data-m="reg" data-v="both">View All \u2192</button></div>'
@@ -13248,9 +13248,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="rdl-mobile-hubdot">
-/* MOBILE ONLY (<1000px): the status dot on the Data Hub tab sits right above the Data Hub icon, exactly centred. Desktop is not touched. */
+/* MOBILE ONLY (<1000px): the status dot on the Data Hub tab sits on the top edge of the Data Hub icon (half inside, half above), exactly centred. Desktop is not touched. */
 @media (max-width:999px){
-html body .nav #rgx-hub #rgx-dot{left:50%!important;right:auto!important;top:-3px!important;width:9px!important;height:9px!important;border-width:1.5px!important;transform:translateX(-50%)!important}
+html body .nav #rgx-hub #rgx-dot{left:50%!important;right:auto!important;top:5px!important;width:9px!important;height:9px!important;border-width:1.5px!important;transform:translateX(-50%)!important;z-index:3!important}
 }
 </style>
 </body>
