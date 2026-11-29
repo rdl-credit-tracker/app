@@ -13107,10 +13107,35 @@ function chart(days,od,sl,cl){
 }
 function wireChart(days,od,sl,cl,c){
   var svg=$('#mtrs'),tip=$('#mtip'),gl=$('#mgl');if(!svg||!tip||!gl)return;
-  function mv(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.W,i=Math.max(0,Math.min(c.n-1,Math.round((x-c.L)/c.pw*c.n-.5)));
-    gl.setAttribute('x1',c.xs(i));gl.setAttribute('x2',c.xs(i));gl.style.visibility='visible';tip.hidden=false;tip.style.left=Math.max(24,Math.min(76,c.xs(i)/c.W*100))+'%';
+  function mv(e){var r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,x=v.x+(e.clientX-r.left)/r.width*v.width,i=Math.max(0,Math.min(c.n-1,Math.round((x-c.L)/c.pw*c.n-.5)));
+    gl.setAttribute('x1',c.xs(i));gl.setAttribute('x2',c.xs(i));gl.style.visibility='visible';tip.hidden=false;tip.style.left=Math.max(24,Math.min(76,(c.xs(i)-v.x)/v.width*100))+'%';
     tip.innerHTML='<b>'+dm(days[i])+'</b>'+(S.sh.o?'<span><i style="background:#e0294a"></i>Overdue '+(od[i]==null?'\u2014 (not saved yet)':tkp(od[i]))+'</span>':'')+(S.sh.s?'<span><i style="background:#2f86f5"></i>Sales '+tkp(sl[i])+'</span>':'')+(S.sh.c?'<span><i style="background:#22c55e"></i>Collection '+tkp(cl[i])+'</span>':'')}
   svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=function(){tip.hidden=true;gl.style.visibility='hidden'};
+  zoomChart(svg,tip,gl,c);
+}
+
+/* two-finger zoom for the trend chart only (view only, no data is touched) */
+var ZM={k:1,x:0,y:0,n:0};
+function zoomChart(svg,tip,gl,c){
+  var p=null,o=null;
+  if(ZM.n!==c.n)ZM={k:1,x:0,y:0,n:c.n};
+  function apply(){var w=c.W/ZM.k,h=c.H/ZM.k;ZM.x=Math.max(0,Math.min(c.W-w,ZM.x));ZM.y=Math.max(0,Math.min(c.H-h,ZM.y));
+    svg.setAttribute('viewBox',ZM.x+' '+ZM.y+' '+w+' '+h);svg.style.overflow='hidden';svg.style.touchAction=ZM.k>1?'none':'pan-y'}
+  function hide(){tip.hidden=true;gl.style.visibility='hidden'}
+  function two(t){var r=svg.getBoundingClientRect();return{d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1,
+    fx:((t[0].clientX+t[1].clientX)/2-r.left)/r.width,fy:((t[0].clientY+t[1].clientY)/2-r.top)/r.height}}
+  function start(e){var t=e.touches;p=o=null;
+    if(t.length===2){var m=two(t);p={d:m.d,k:ZM.k,px:ZM.x+m.fx*c.W/ZM.k,py:ZM.y+m.fy*c.H/ZM.k};hide()}
+    else if(t.length===1&&ZM.k>1)o={cx:t[0].clientX,cy:t[0].clientY,x:ZM.x,y:ZM.y}}
+  svg.addEventListener('touchstart',function(e){start(e);if(p||o)e.stopPropagation()},{passive:true});
+  svg.addEventListener('touchmove',function(e){var t=e.touches;
+    if(p&&t.length===2){var m=two(t);ZM.k=Math.max(1,Math.min(4,p.k*m.d/p.d));ZM.x=p.px-m.fx*c.W/ZM.k;ZM.y=p.py-m.fy*c.H/ZM.k}
+    else if(o&&t.length===1){var r=svg.getBoundingClientRect();ZM.x=o.x-(t[0].clientX-o.cx)/r.width*c.W/ZM.k;ZM.y=o.y-(t[0].clientY-o.cy)/r.height*c.H/ZM.k}
+    else return;
+    if(e.cancelable)e.preventDefault();e.stopPropagation();hide();apply()},{passive:false});
+  svg.addEventListener('touchend',start,{passive:true});
+  svg.addEventListener('touchcancel',function(){p=o=null},{passive:true});
+  apply();
 }
 
 /* ---------- build ---------- */
