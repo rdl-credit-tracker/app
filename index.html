@@ -13227,5 +13227,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('resize',apply);
 })();
 </script>
+<style id="rdl-mobile-hubdot">
+/* MOBILE ONLY (<1000px): the status dot on the Data Hub tab sits right above the Data Hub icon, exactly centred. Desktop is not touched. */
+@media (max-width:999px){
+html body .nav #rgx-hub #rgx-dot{left:50%!important;right:auto!important;top:-3px!important;width:9px!important;height:9px!important;border-width:1.5px!important;transform:translateX(-50%)!important}
+}
+</style>
 </body>
 </html>
