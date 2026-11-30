@@ -1534,6 +1534,16 @@ try{document.documentElement.classList.add('rdl-restoring');setTimeout(function(
 .sq-hub tr.hb-0 td{color:#8a97ad}
 .sq-hub td.hb-t{position:static}
 </style>
+<style id="rdl-m-rg">
+html body #mdash .m-qs .m-rg{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:13px 14px;background:linear-gradient(135deg,#bff0d2,#a9c8ff);box-shadow:0 6px 14px rgba(40,80,160,.18);cursor:pointer;text-align:left;font-family:inherit}
+html body #mdash .m-qs .m-rg:active{transform:scale(.98)}
+html body #mdash .m-qs .m-rgi{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.15);color:#0b3a8c}
+html body #mdash .m-qs .m-rgi svg{width:56%;height:56%}
+html body #mdash .m-qs .m-rg .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body #mdash .m-qs .m-rg .t b{font-size:clamp(15px,4.6vw,18px);font-weight:900;color:#0b2a63;line-height:1.15}
+html body #mdash .m-qs .m-rg .t small{font-size:clamp(11px,3.2vw,12.5px);font-weight:700;color:#2a4668}
+html body #mdash .m-qs .m-rg .m-ar{font-style:normal;font-size:26px;font-weight:900;color:#0b2a63;line-height:1}
+</style>
 </head>
 <body>
 <script>
@@ -10009,11 +10019,13 @@ html.rdl-fit,html.rdl-fit body{height:100%;overflow:hidden;overscroll-behavior:n
   function navTop(){if(innerWidth>=1000)return innerHeight-14;var n=document.querySelector('.nav > div');return n?n.getBoundingClientRect().top:innerHeight-80}
   function bottom(){var m=0;for(var i=0;i<home.children.length;i++){var r=home.children[i].getBoundingClientRect();if(r.height>0&&r.bottom>m)m=r.bottom}return m}
   function hdrBottom(){var h=document.querySelector('.hdr');return h?h.getBoundingClientRect().bottom:0}
+  var baseH=0;function kbOpen(){var vv=window.visualViewport,vh=vv?vv.height:innerHeight,a=document.activeElement,inp=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(!baseH||!inp)baseH=Math.max(innerHeight,vh);return inp&&baseH-vh>140}
+  window.addEventListener('orientationchange',function(){baseH=0});if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){later(250)});
   function reset(){app.style.zoom='';root.classList.remove('rdl-fit')}   /* keep home's last zoom so Home never flashes full-size when you come back */
   var desk=function(){return innerWidth>=1000};
   function fit(){
     if(!home.classList.contains('on')){home.style.height='';reset();return}
-    var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&kbOpen())return;   /* skip only while the on-screen keyboard is really open; a focused box alone (PIN, search, desktop) must not leave the screen zoomed in */
     if(home.querySelector('.ov-wrap [aria-expanded="true"]')){root.classList.remove('rdl-fit');return}   /* graph / table open: keep size, allow scrolling */
     root.classList.add('rdl-fit');window.scrollTo(0,0);
     var avail=navTop()-3,z=1,lo=MIN,hi=1;app.style.zoom='';home.style.height='';home.style.zoom=1;
@@ -13204,7 +13216,7 @@ function render(force){
   var acts=evs.map(function(e){return '<li><i style="background:'+(e.k==='c'?'#22c55e':'#1f6fe8')+'"></i><span>'+(e.k==='c'?'Collection received from ':'Sales entry for ')+esc(e.nm||'')+'</span><b>'+tk(e.a)+'</b></li>'}).join('');
   var pn=0;try{var LG=JSON.parse(localStorage.getItem('rdl.ledger.v1'))||{};pn=(LG.dr||[]).length+(LG.sd||[]).length}catch(e){}
   var qa=isAdmin()
-    ?'<div class="m-qa"><button type="button" class="m-q a" data-m="q" data-v="stmt">'+IC.doc+'<span>Customer<br>Statement</span></button><button type="button" class="m-q b" data-m="q" data-v="cout">'+IC.bar+'<span>Customer<br>Outstanding</span></button></div>'
+    ?'<button type="button" class="m-rg" data-m="reg" data-v="both"><i class="m-rgi">'+IC.bar+'</i><span class="t"><b>Sales &amp; Collection Register</b><small>Daily \u00b7 Weekly \u00b7 Monthly \u00b7 Yearly</small></span><i class="m-ar" aria-hidden="true">\u203a</i></button>'
     :'<div class="m-qa"><button type="button" class="m-q m-qr a" data-m="q" data-v="qs"><i class="m-qi">'+IC.cartP+'</i><span>Quick Sales</span></button><button type="button" class="m-q m-qr b" data-m="q" data-v="qc"><i class="m-qi">'+IC.walP+'</i><span>Quick Collection</span></button></div>'
       +'<button type="button" class="m-pc" data-m="pc"><i class="m-qi">'+IC.clipP+'</i><span class="t"><b>Posting Center</b><small>Daily CO / DCR Entry, Pending, Report</small></span>'+(pn?'<em class="m-bdg" aria-label="'+pn+' pending">'+pn+'</em>':'')+'<i class="m-ar" aria-hidden="true">\u203a</i></button>';
   var C=chart(days,od,sl,cl);
