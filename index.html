@@ -12578,11 +12578,11 @@ function syncShell(){
 function niceMax(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function chart(days,od,sl,cl){
   var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:250,L=MB?46:56,Rr=MB?46:56,T=30,B=34,pw=W-L-Rr,ph=H-T-B;
-  var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));
+  var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));var mcMax=Math.max.apply(null,sl.concat(cl).concat([0]));
   function yO(v){return T+ph-v/mo*ph}function yC(v){return T+ph-v/mc*ph}function xs(i){return L+pw*(i+.5)/n}
   var bw=Math.min(MB?7:11,pw/n*.3),gp=1.5,s='<defs><linearGradient id="ddgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0294a" stop-opacity=".22"/><stop offset="1" stop-color="#e0294a" stop-opacity="0"/></linearGradient><linearGradient id="ddgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="ddgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#1d6fe8"/></linearGradient></defs>';
   s+='<text x="'+L+'" y="14" style="fill:#e0294a;font-weight:800">Overdue balance</text><text x="'+(W-Rr)+'" y="14" text-anchor="end" style="font-weight:800">Daily Sales / Collection</text>';
-  [0,.25,.5,.75,1].forEach(function(f){var y=yO(f*mo);s+='<line class="g" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke-dasharray="'+(f?'3 4':'0')+'"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" style="fill:#e0294a;font-weight:700">'+(f?sh(f*mo):'0')+'</text><text x="'+(W-Rr+8)+'" y="'+(y+4)+'" style="font-weight:700">'+(f?sh(f*mc):'0')+'</text>'});
+  [0,.25,.5,.75,1].forEach(function(f){var y=yO(f*mo);s+='<line class="g" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke-dasharray="'+(f?'3 4':'0')+'"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" style="fill:#e0294a;font-weight:700">'+(f?sh(f*mo):'0')+'</text><text x="'+(W-Rr+8)+'" y="'+(y+4)+'" style="font-weight:700">'+(f&&mcMax>0?sh(f*mc):f?'':'0')+'</text>'});
   function bars(a,fill,dx){a.forEach(function(v,i){if(!(v>0))return;var h=v/mc*ph;s+='<rect x="'+(xs(i)+dx)+'" y="'+(T+ph-h)+'" width="'+bw+'" height="'+h+'" rx="2.5" fill="'+fill+'" opacity="'+(i==n-1?1:.5)+'"/>'})}
   if(S.sh.s)bars(sl,'url(#ddgS)',-bw-gp/2);
   if(S.sh.c)bars(cl,'url(#ddgB)',gp/2);
@@ -13079,11 +13079,11 @@ function gauge(pct){
 function niceMax(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function chart(days,od,sl,cl){
   var n=days.length,W=342,H=196,L=46,Rr=44,T=30,B=26,pw=W-L-Rr,ph=H-T-B;
-  var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));
+  var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));var mcMax=Math.max.apply(null,sl.concat(cl).concat([0]));
   function yO(v){return T+ph-v/mo*ph}function yC(v){return T+ph-v/mc*ph}function xs(i){return L+pw*(i+.5)/n}
   var bw=Math.max(2,Math.min(7,pw/n*.38)),gp=1,s='<defs><linearGradient id="mgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0294a" stop-opacity=".24"/><stop offset="1" stop-color="#e0294a" stop-opacity="0"/></linearGradient><linearGradient id="mgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="mgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#1d6fe8"/></linearGradient></defs>';
   s+='<text x="'+(L-6)+'" y="12" style="fill:#e0294a;font-weight:800;font-size:11.5px">Overdue balance</text><text x="'+(W-4)+'" y="12" text-anchor="end" style="fill:#4f628a;font-weight:800;font-size:11.5px">Daily Sales / Collection</text>';
-  [0,.25,.5,.75,1].forEach(function(f){var y=yO(f*mo);s+='<line class="g" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke-dasharray="'+(f?'3 4':'0')+'"/><text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" style="fill:#e0294a;font-weight:800">'+(f?ax(f*mo):'0')+'</text><text x="'+(W-Rr+7)+'" y="'+(y+4)+'" style="fill:#5d7096;font-weight:800">'+(f?ax(f*mc):'0')+'</text>'});
+  [0,.25,.5,.75,1].forEach(function(f){var y=yO(f*mo);s+='<line class="g" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke-dasharray="'+(f?'3 4':'0')+'"/><text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" style="fill:#e0294a;font-weight:800">'+(f?ax(f*mo):'0')+'</text><text x="'+(W-Rr+7)+'" y="'+(y+4)+'" style="fill:#5d7096;font-weight:800">'+(f&&mcMax>0?ax(f*mc):f?'':'0')+'</text>'});
   function bars(a,fill,dx){a.forEach(function(v,i){if(!(v>0))return;var h=v/mc*ph;s+='<rect x="'+(xs(i)+dx)+'" y="'+(T+ph-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+fill+'" opacity="'+(i==n-1?1:.5)+'"/>'})}
   if(S.sh.s)bars(sl,'url(#mgS)',-bw-gp/2);
   if(S.sh.c)bars(cl,'url(#mgB)',gp/2);
