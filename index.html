@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="rdlvp" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style id="rdl-boot-css">html.rdl-boot body{opacity:0!important}</style>
+<script id="rdl-boot-js">
+/* keeps the page invisible for a split second while the layout settles (zoom, header, dashboard), so it no longer jumps big -> small on refresh. Safety: always shown after 2 s. */
+(function(){var d=document.documentElement;d.classList.add('rdl-boot');
+try{var p=JSON.parse(localStorage.getItem('rdl.prefs.v1')||'{}');if(p.theme==='dark'||(p.theme==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))d.dataset.theme='dark'}catch(e){}
+var t0=Date.now(),done=0;window.__rdlReveal=function(){if(done)return;done=1;d.classList.remove('rdl-boot')};
+function ready(){var m=document.getElementById('mdash');return(m&&m.children.length>2)||document.querySelector('#ddash .k')}
+function chk(){if(done)return;var t=Date.now()-t0;if(t>1200)window.__rdlReveal();else if(ready()&&t>150){setTimeout(window.__rdlReveal,160)}else setTimeout(chk,40)}
+setTimeout(chk,40);setTimeout(window.__rdlReveal,2000)})();
+</script>
 <script>/* Pinch-zoom is allowed on Android / computers (people with weak eyesight can enlarge the text). iPhone / iPad keep zoom locked: Safari zooms the page by itself when a field with text smaller than 16px is tapped, and it would stay zoomed. */
 (function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(ios){document.getElementById('rdlvp').setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
