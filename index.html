@@ -5611,6 +5611,7 @@ function buildMainList(){
   const A=window.RDLACC,can=k=>A?A.can(k):true,role=window.RDL_ROLE;
   mainList.textContent='';
   mainList.appendChild(tile(svg('<path d="M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM10 5h4v2h-4zm10 9h-6v2h-4v-2H4v-3h16z"/>'),G.green,'Daily Work Tools',(role==='admin'?'TDS Ledger (view only), Schedule, Notes':'Posting Center, TDS / Challan, Schedule, Notes'),()=>{const b=document.querySelector('.nav button[data-p="more"]');if(b)b.click()}));
+  {const rt=tile(svg('<path d="M4 20h16v2H4zM5 10h3v8H5zm5-6h3v14h-3zm5 4h3v10h-3z"/>'),G.blue,'Reports','Sales, collection, overdue and other reports',()=>open('setrep'));rt.classList.add('rep-tile');mainList.appendChild(rt)}
   if(role!=='user')mainList.appendChild(tile(IC.lock,G.red,'App Security','Users, PIN, corrections and activity log',async()=>{if(await unlock())open('setsec')}));
   if(role==='user'){   /* a user has no App Security: the parts the Admin allowed are listed here */
     if(A&&A.any(['dbup','backup','corr.edit','corr.del','corr.out','corr.cr','corr.off','newcust','shift','erase']))mainList.appendChild(tile(IC.db,G.blue,'Database Settings','Database upload, update, correction and backup',()=>open('setdb')));
@@ -5652,6 +5653,20 @@ page('settheme','Theme Settings','settings',b=>{
   b.appendChild(c)});
 
 /* ---------- Notifications ---------- */
+page('setrep','Reports','settings',b=>{
+  const RR=()=>window.RDL||{},ck=s=>{const x=document.querySelector(s);if(x)x.click()},adm=window.RDL_ROLE==='admin';
+  const I={sales:svg('<path d="M7 18a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 007 17h12v-2H7.4l1.1-2h7.5a2 2 0 001.7-1l3.6-6.5A1 1 0 0020.4 4H5.2l-.9-2z"/>'),wal:svg('<path d="M21 7H5a1 1 0 010-2h14V3H5a3 3 0 00-3 3v12a3 3 0 003 3h16a1 1 0 001-1V8a1 1 0 00-1-1zm-3 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>'),doc:svg('<path d="M6 2a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm7 1.5L18.5 9H13zM8 13h8v2H8zm0 4h8v2H8z"/>'),warn:svg('<path d="M12 2L1 21h22zm1 15h-2v-2h2zm0-4h-2V9h2z"/>'),clock:svg('<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11H7v-2h4V6h2z"/>'),bar:svg('<path d="M4 20h16v2H4zM5 10h3v8H5zm5-6h3v14h-3zm5 4h3v10h-3z"/>')};
+  const L=[['Sales Report','Sales register: search, filter and Excel',I.sales,G.green,()=>RR().openReg&&RR().openReg(['RV'])],
+   ['Collection Report','Collection register: search, filter and Excel',I.wal,G.blue,()=>RR().openReg&&RR().openReg(['DZ'])],
+   ['Sales & Collection Register','Sales and collection together',I.doc,G.purple,()=>RR().openReg&&RR().openReg(['RV','DZ'])],
+   ['Sales Analysis Report','Customer-wise sales analysis (opens Customer Statement)',I.sales,G.green,()=>RR().openStatement&&RR().openStatement()],
+   ['Collection Analysis Report','Customer-wise collection analysis (opens Customer Statement)',I.wal,G.blue,()=>RR().openStatement&&RR().openStatement()],
+   ['Overdue Report','All overdue bills, customer-wise and company-wise',I.warn,G.red,()=>ck('#home .grid .card.red')],
+   ['Upcoming Due Report','Bills falling due in the next 7 days',I.clock,G.amber,()=>ck('#home .grid .card.amb')],
+   ['Outstanding Report','Total outstanding register',I.bar,G.blue,()=>ck('#home>.total')]];
+  if(adm){L.push(['Customer Statement','Statement of one customer',I.doc,G.purple,()=>RR().openStatement&&RR().openStatement()]);L.push(['Customer Outstanding','Customer-wise outstanding',I.bar,G.green,()=>ck('#home .qa .card.blu')])}
+  else L.push(['Daily Sales & Collection and DCR Report','Collection & Order and DCR tables, reports and Excel',I.doc,G.green,()=>{if(RR().openDailyReport)RR().openDailyReport()}]);
+  const list=el('div','set-list');L.forEach(x=>list.appendChild(tile(x[2],x[3],x[0],x[1],x[4])));b.appendChild(list)});
 page('setnotif','Notification Settings','settings',b=>{
   const c=card('Due-bill notifications','Bills with an unpaid balance that are due today or tomorrow appear in the bell.');
   const row=(t,key)=>{const l=el('label','fp opt');l.style.cssText='flex-direction:row;align-items:center;gap:10px';const i=el('input');i.type='checkbox';i.checked=prefs()[key]!==false;
@@ -13378,5 +13393,6 @@ html body #ddash .ac li b{margin-left:auto}
 #ddSide .dd-brand{cursor:pointer}
 }
 </style>
+<style id="rdl-set-reports">@media (min-width:1000px){.rep-tile{display:none!important}}</style>
 </body>
 </html>
