@@ -8493,6 +8493,8 @@ const CX={name:'',buf:null,date:today()},coGet=()=>jget('rdl.coe.v1',{}),coSet=x
 /* final posting: an entry is final once any of its Sales / Collection lines is posted in the ledger (same key as Smart Post). Drafts and Smart Post saves are not final. */
 const coNorm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim(),
 coPosted=(d,e)=>{try{const L=JSON.parse(localStorage.getItem('rdl.ledger.v1')||'null'),pl=(L&&L.pl)||{},n=coNorm(e.nm);return COL7.some(k=>(+(e.o||{})[k]>0&&pl['o|'+d+'|'+n+'|'+k.toLowerCase()])||(+(e.c||{})[k]>0&&pl['c|'+d+'|'+n+'|'+k.toLowerCase()]))}catch(x){return false}};
+/* order-only post (SAP upload): Order is posted, no Collection is posted and collections are not locked yet -> only the Order boxes stay locked; Collection and Remarks stay open until the final Lock. */
+const coPostedC=(d,e)=>{try{const L=JSON.parse(localStorage.getItem('rdl.ledger.v1')||'null'),pl=(L&&L.pl)||{},n=coNorm(e.nm);return COL7.some(k=>pl['c|'+d+'|'+n+'|'+k.toLowerCase()])}catch(x){return false}};
 /* Order -> Pending Sales: each company's order of a form entry is sent to Pending Sales (ledger .sd) with coe='entryId|COMPANY'. State: 'p' = waiting in Pending Sales (Order box locked), 'f' = posted from Pending Sales (locked for good), '' = never sent or deleted from Pending (box open again). */
 const LKX='rdl.ledger.v1',ldX=()=>{try{const x=JSON.parse(localStorage.getItem(LKX));if(x&&x.rv){x.sd=x.sd||[];return x}}catch(e){}return{rv:[],dz:[],n:{RV:0,DZ:0},ps:{},pc:{},pl:{},sd:[]}},svX=L=>localStorage.setItem(LKX,JSON.stringify(L)),idX=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),
 coSt=(e,k,L)=>{const sid=(e.snt||{})[k];if(!sid||!e.id)return '';L=L||ldX();if(L.sd.some(x=>x.id===sid||x.coe===e.id+'|'+k))return 'p';if((L.rv||[]).some(x=>x.coe===e.id+'|'+k))return 'f';return ''},
@@ -8642,7 +8644,7 @@ function drawCO(){const B=CP.body;B.textContent='';
   const di=el('input','list-search');di.type='date';di.value=CX.date;di.max=today();di.onchange=()=>{if(!di.value)return;if(CX.commit)try{CX.commit()}catch(e){}CX.date=di.value;COT.from=COT.to=CX.date;CX.rows=null;CX.dirty=false;CX.open=false;drawCO()};di.classList.add('co-dt');
   const E=coList(CX.date);
   /* ---- Business Wise Order & Collection: ONE input table. A row = one customer; every business has its own column, Order on top, Collection below ---- */
-  if(CX.rowsDate!==CX.date||!CX.rows){CX.rows=E.map(e=>({id:e.id,cu:e.cu,nm:e.nm,o:Object.assign({},e.o||{}),c:Object.assign({},e.c||{}),rm:e.rm||'',saved:true,hid:true,cl:e.cl?1:0,rc:e.rc?1:0,snt:e.snt||{},ost:coOs(e),posted:coPosted(CX.date,e)}));CX.rowsDate=CX.date;CX.dirty=false}
+  if(CX.rowsDate!==CX.date||!CX.rows){CX.rows=E.map(e=>({id:e.id,cu:e.cu,nm:e.nm,o:Object.assign({},e.o||{}),c:Object.assign({},e.c||{}),rm:e.rm||'',saved:true,hid:true,cl:e.cl?1:0,rc:e.rc?1:0,snt:e.snt||{},ost:coOs(e),posted:coPosted(CX.date,e),oo:(coPosted(CX.date,e)&&!e.cl&&!e.rc&&!coPostedC(CX.date,e))?1:0}));CX.rowsDate=CX.date;CX.dirty=false}
   const rows=CX.rows,CL=custs();
   const blank=()=>({id:'',cu:'',nm:'',o:{},c:{},rm:'',txt:'',saved:false}),isBlank=r=>!r.cu&&!r.txt&&!Object.keys(r.o).length&&!Object.keys(r.c).length&&!(r.rm||'').trim();
   if(!rows.length||!isBlank(rows[rows.length-1]))rows.push(blank());
@@ -8663,7 +8665,7 @@ function drawCO(){const B=CP.body;B.textContent='';
   function mkRow(r){
     const tr=el('tr',(r.saved?'co-sv':'')+(r.hid?' co-hid':'')),t0=el('td','co-c0'),ci=el('input','co-cu'),cn=el('div','co-cn',r.cu?r.nm:''),sg=el('div','od-suggestions co-sg');
     r._tr=tr;ci.type='text';ci.placeholder='Code or name';ci.autocomplete='off';ci.value=r.cu||r.txt||'';t0.appendChild(ci);t0.appendChild(cn);t0.appendChild(sg);tr.appendChild(t0);
-    if(r.posted){tr.classList.add('co-pst');ci.disabled=true;t0.appendChild(el('div','co-pb'+(r.rc?' cl':''),r.rc?'Order posted \u2022 collection open':'Posted \u2022 locked'))}
+    if(r.posted){tr.classList.add('co-pst');ci.disabled=true;t0.appendChild(el('div','co-pb'+((r.rc||r.oo)?' cl':''),(r.rc||r.oo)?'Order posted \u2022 collection open':'Posted \u2022 locked'))}
     else if(r.cl){tr.classList.add('co-pst','co-cl');ci.disabled=true;t0.appendChild(el('div','co-pb cl','Collection \u2022 locked'))}
     {const ov=Object.values(r.ost||{});if(!r.posted&&ov.length){ci.disabled=true;const f=ov.every(v=>v==='f');t0.appendChild(el('div','co-pb'+(f?'':' cl'),f?'Sales posted \u2022 locked':'Sales in Pending'))}}
     const pick=c=>{const ex=rows.find(x=>x!==r&&x.cu===c.code);if(ex){r.cu='';r.nm='';r.txt='';ci.value='';cn.textContent='';sg.textContent='';setMsg(ex.posted?'✗ '+c.name+' is already posted for this date. Posted entries are locked — use Quick Sales / Quick Collection for any new amount.':'✗ '+c.name+' is already in the table for this day','bad');return false}
@@ -8680,12 +8682,12 @@ function drawCO(){const B=CP.body;B.textContent='';
       const mk=(kind,cls,ph)=>{ph=k+'-'+ph;const i=el('input','co-n '+cls);i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder=ph;const v=r[kind][k];i.value=v?String(v):'';
         i.addEventListener('input',()=>{let t=i.value.replace(/[^0-9.]/g,'');const p=t.indexOf('.');if(p>=0)t=t.slice(0,p+1)+t.slice(p+1).replace(/\./g,'');if(t!==i.value)i.value=t;const n=parseFloat(t);if(n>0)r[kind][k]=n;else delete r[kind][k];CX.dirty=true;grow()});
         i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(i)}});return i};
-      const io=mk('o','o','Order'),ic=mk('c','c','Collection');if(r.posted){io.disabled=true;ic.disabled=!r.rc}else if(r.cl)ic.disabled=true;if(r.ost&&r.ost[k])io.disabled=true;td.appendChild(io);td.appendChild(ic);tr.appendChild(td)});
-    const tr0=el('td'),rm=el('input','co-n co-rm');rm.type='text';rm.placeholder='Remarks';rm.value=r.rm||'';if(r.posted||r.cl)rm.disabled=true;rm.addEventListener('input',()=>{r.rm=rm.value;CX.dirty=true;grow()});rm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(rm)}});tr0.appendChild(rm);tr.appendChild(tr0);
+      const io=mk('o','o','Order'),ic=mk('c','c','Collection');if(r.posted){io.disabled=true;ic.disabled=!(r.rc||r.oo)}else if(r.cl)ic.disabled=true;if(r.ost&&r.ost[k])io.disabled=true;td.appendChild(io);td.appendChild(ic);tr.appendChild(td)});
+    const tr0=el('td'),rm=el('input','co-n co-rm');rm.type='text';rm.placeholder='Remarks';rm.value=r.rm||'';if((r.posted&&!r.oo)||r.cl)rm.disabled=true;rm.addEventListener('input',()=>{r.rm=rm.value;CX.dirty=true;grow()});rm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(rm)}});tr0.appendChild(rm);tr.appendChild(tr0);
     const tx=el('td'),x=el('button','co-x','×');x.type='button';x.setAttribute('aria-label','Delete row');
     x.onclick=()=>{const ovs=Object.values(r.ost||{});if(ovs.includes('p')){alert('The sales of this entry are waiting in Pending Sales. Delete them from Pending Sales first.');return}if(r.posted||ovs.includes('f')){if(!confirm('This entry is already posted. Delete it from this table?\n\nThe Sales / Collection already posted in the app stays as it is (remove it from Database Correction if needed).'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}if(r.saved){if(!confirm('Delete this saved entry?'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}
       const i=rows.indexOf(r);if(i>=0)rows.splice(i,1);tr.remove();if(!rows.length||!isBlank(rows[rows.length-1])){const nb=blank();rows.push(nb);tb.appendChild(mkRow(nb))}CX.dirty=true};
-    if(r.posted){x.textContent='\u2713';x.className='co-x co-ok';x.title='Posted and locked';x.setAttribute('aria-label','Posted and locked');x.onclick=()=>alert('Posted and locked \u2014 only the Admin can change or delete it.')}
+    if(r.posted){x.textContent='\u2713';x.className='co-x co-ok';x.title='Posted and locked';x.setAttribute('aria-label','Posted and locked');x.onclick=()=>alert(r.oo?'The Order is posted and locked. You can still write the Collection and Remarks; press the last button to lock everything.':'Posted and locked \u2014 only the Admin can change or delete it.')}
     else if(r.cl){x.textContent='\u2713';x.className='co-x co-ok co-okc';x.title='Collection locked';x.setAttribute('aria-label','Collection locked');x.onclick=()=>alert('Collection is locked \u2014 only the Admin can change or delete it.')}
     tx.appendChild(x);tr.appendChild(tx);return tr}
   rows.forEach(r=>tb.appendChild(mkRow(r)));
@@ -8762,7 +8764,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     (q.X[day]||[]).forEach(e=>{if(hasC(e)){e.cl=1;delete e.rc}});
     try{svX(L2)}catch(x){say('\u2717 Could not save on this device','bad');return}
     try{coSet(q.X)}catch(x){try{L2.sd.length=n0;svX(L2)}catch(y){}say('\u2717 Could not save on this device','bad');return}
-    (CX.rows||[]).forEach(r=>{const e=r.id&&(q.X[day]||[]).find(z=>z.id===r.id);if(e){r.snt=e.snt;r.cl=e.cl?1:0;r.rc=e.rc?1:0}});
+    (CX.rows||[]).forEach(r=>{const e=r.id&&(q.X[day]||[]).find(z=>z.id===r.id);if(e){r.snt=e.snt;r.cl=e.cl?1:0;r.rc=e.rc?1:0;r.oo=0}});
     CX.rows=null;CX.rowsDate=null;
     try{document.dispatchEvent(new Event('visibilitychange'))}catch(e){}
     if(R.openPendingSales)R.openPendingSales();else if(R.openDrafts)R.openDrafts()};
