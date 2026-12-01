@@ -2441,11 +2441,25 @@ function edBlock(ed,info,noTitle){var l=noTitle?[]:[OPT[info.op]];
   if(info.chg)l.push('বদল: '+info.chg);
   l.push('কে করেছেন: '+(ed.by||'এডমিন')+' (এডমিন)');l.push(edTodo(ed,info));return l.join('\n')}
 window.RDLmsg={OPT:OPT,KLB:KLB,bnD:bnD,edTodo:edTodo};
+/* the server's delete memory (tab EntryTombs) applied to THIS phone: removes entries an admin deleted that an older copy still holds. Returns how many were removed; safe to run again and again. */
+function applyTombsLocal(tombs){
+  if(!Array.isArray(tombs)||!tombs.length)return 0;
+  var n=0,X=jget('rdl.coe.v1'),V=jget('rdl.visit.v1'),L=jget('rdl.ledger.v1'),cx=0,cv=0,cl=0;
+  tombs.forEach(function(t){if(!t||!t.key)return;
+    if(t.kind==='co'&&X&&typeof X==='object'){Object.keys(X).forEach(function(d){if(!Array.isArray(X[d]))return;var a=X[d].filter(function(e){return !(e&&e.id&&String(e.id)===String(t.key))});if(a.length!==X[d].length){n+=X[d].length-a.length;X[d]=a;cx=1}})}
+    else if(t.kind==='dcr'&&V&&Array.isArray(V.visits)){var b=V.visits.filter(function(e){return !(e&&String(e.id||[e.date,e.cu,e.tin,e.tout].join('~'))===String(t.key))});if(b.length!==V.visits.length){n+=V.visits.length-b.length;V.visits=b;cv=1}}
+    else if((t.kind==='rv'||t.kind==='dz')&&L&&Array.isArray(L[t.kind])){var gone=[];
+      L[t.kind]=L[t.kind].filter(function(x){var hit=x&&!x._adm&&String(x.bill)===String(t.key)&&(+x.pt||0)<=(+t.at||0);if(hit)gone.push(x);return !hit});
+      if(gone.length){n+=gone.length;cl=1;L.del=L.del||{};L.del[t.key]=Math.max(+L.del[t.key]||0,+t.at||0);
+        if(t.kind==='rv'&&window.RDLBILLTRACE){if(cx){jset('rdl.coe.v1',X);cx=0}gone.forEach(function(x){RDLBILLTRACE(L,x,'')});X=jget('rdl.coe.v1')}}}});
+  if(cx&&X)jset('rdl.coe.v1',X);if(cv&&V)jset('rdl.visit.v1',V);if(cl&&L)jset('rdl.ledger.v1',L);
+  return n}
 function pullAdminEdits(){
   if(!S||S.role!=='user'||aeBusy||LS.getItem('rdlgate.owner')!=='user')return Promise.resolve();
   aeBusy=1;
   return api('myAdminEdits',null,true).then(function(j){
-    var list=(j&&j.edits)||[];if(!list.length)return;
+    var tch=0;sysW=1;try{tch=applyTombsLocal((j&&j.tombs)||[])}catch(e){}finally{sysW=0}   /* what an admin deleted stays deleted on EVERY phone of this user (the server remembers it) */
+    var list=(j&&j.edits)||[];if(!list.length){if(tch){LS.setItem('rdlgate.bkdirty','1');return autoBackup(true).catch(function(){}).then(function(){goReload();throw new Error('__reload')})}return}
     var ids=[],blocks=[],infos=[];
     sysW=1;try{list.forEach(function(ed){var info=edInfo(ed);infos.push(info);applyAdminEdit(ed);ids.push(ed.id);blocks.push(edBlock(ed,info,list.length===1))})}finally{sysW=0}
     LS.setItem('rdlgate.bkdirty','1');
@@ -11150,7 +11164,7 @@ function open(){
             else if(real&&hit.e.cl){dc.appendChild(actBtn('\uD83D\uDD13','Unlock for the user','#e6f6ec','#0b7a4b',function(){RDLUI.ask({title:'Unlock this company?',msg:rx.u+' \u2022 '+rx.r[0]+' \u2022 '+rx.r[4]+' \u2022 '+rx.b+'\n(only the Collection of this company is opened; the other companies stay locked and the Order is not touched)',ok:'Unlock'}).then(function(ok){if(ok)send([unlockCoItem(hit.e,hit.d,[rx.b])],draw)})}))}
           }else{if(real&&unlWait(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.e))dc.appendChild(waitBtn(function(){relockAsk(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.d,hit.e,rx.u+' • '+rx.r[0],draw)}));else if(real)dc.appendChild(actBtn('\uD83D\uDD13','Unlock for the user','#e6f6ec','#0b7a4b',function(){RDLUI.ask({title:'Unlock this entry?',msg:rx.u+' \u2022 '+rx.r[0]+(ST.tab==='co'?' \u2022 '+rx.r[4]+'\n(the collection lock is removed; the user corrects it and posts again)':'\n(the user corrects the visit and posts it again)'),ok:'Unlock'}).then(function(ok){if(ok)send([unlockItem(ST.tab,hit.e,hit.d)],draw)})}));
           }
-          dc.appendChild(actBtn('×','Delete this entry','#fde8e6','#c0392b',function(){RDLUI.ask({title:'Delete this entry?',msg:rx.u+' • '+rx.r[0]+(ST.tab==='co'?' • '+rx.r[4]+'\n(only this company is removed; the other companies stay)':'')+(real?'':'\nUploaded file row: removed from this phone only.'),ok:'Delete',danger:true}).then(function(ok){if(!ok)return;if(real)send([ST.tab==='co'?coRemoveBizSet(hit,[rx.b],rx.k):delItem(ST.tab,hit,rx.k)],draw);else{delKeys([rx.k]);draw()}})}))}
+          dc.appendChild(actBtn('×','Delete this entry','#fde8e6','#c0392b',function(){if(real&&ST.tab==='rv'&&(J('rdl.ledger.v1',{}).dz||[]).some(function(z){return z._u===hit.e._u&&z.ag===[hit.e.bill,hit.e.co,hit.e.cu].join('|')})){RDLUI.alert('মোছা যাবে না','এই বিলের বিপরীতে কালেকশন আছে। আগে ওই কালেকশন মুছুন (Collection ট্যাব), তারপর বিল মুছুন — নইলে বিল ছাড়া কালেকশন পড়ে থাকবে।');return}RDLUI.ask({title:'Delete this entry?',msg:rx.u+' • '+rx.r[0]+(ST.tab==='co'?' • '+rx.r[4]+'\n(only this company is removed; the other companies stay)':'')+(real?'':'\nUploaded file row: removed from this phone only.'),ok:'Delete',danger:true}).then(function(ok){if(!ok)return;if(real)send([ST.tab==='co'?coRemoveBizSet(hit,[rx.b],rx.k):delItem(ST.tab,hit,rx.k)],draw);else{delKeys([rx.k]);draw()}})}))}
         tr.appendChild(dc);tb.appendChild(tr)});wrap.appendChild(tb)}
     var dl=el('button','st-btn',ST.tab==='co'?'Add to my own Excel file (old way)':'Download plain table (one sheet)');dl.type='button';var msg=el('div','stt');
     var tm=el('button','st-btn',ST.tab==='co'?'Download Report Excel (Top Sheet + every user)':'Download DCR Excel (every user, one sheet each)');tm.type='button';tm.style.marginTop='12px';tm.onclick=function(){var ms=(ST.to||td()).slice(0,8)+'01',f0=(ST.from&&ST.from<ms)?ST.from:ms;msg.className='stt';msg.textContent='Collecting the records…';
