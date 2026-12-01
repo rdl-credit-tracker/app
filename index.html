@@ -8746,7 +8746,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     if(!M||!M.cr){say('\u2717 Credit Limit data is not loaded yet','bad');return}
     /* plan: every order not yet sent (or deleted from Pending) becomes a pending sales bill; days limit = the customer's own, from the Credit Limit file */
     const mk=()=>{const X=coGet(),E0=X[day]||[],L=ldX(),plan=[],bad=[];let N=0;
-      E0.forEach(e=>{if(!e.id)e.id=idX();if(!e.cl&&hasC(e))N++;if(coPosted(day,e))return;
+      E0.forEach(e=>{if(!e.id)e.id=idX();if(!e.cl)N++;if(coPosted(day,e))return;
         COL7.forEach(k=>{const amt=+(e.o||{})[k]||0;if(!(amt>0)||coSt(e,k,L))return;
           const cr=M.cr.find(x=>String(x.bp)===String(e.cu)&&String(x.cn).toLowerCase()===k.toLowerCase()),days=cr?parseInt(cr.dl):0;
           if(!cr||!(days>0)){bad.push((e.nm||e.cu)+' ('+k+')');return}
@@ -8756,12 +8756,12 @@ function drawCO(){const B=CP.body;B.textContent='';
     if(q0.bad.length){say('\u2717 No company line / Days Limit in the Credit Limit file for: '+q0.bad.slice(0,4).join(', ')+(q0.bad.length>4?'\u2026':'')+'. Nothing was sent or locked.','bad');return}
     if(!q0.plan.length&&!q0.N){say('Nothing new to send or lock for '+dd(day),'warn');return}
     const tot0=q0.plan.reduce((a,x)=>a+x.amt,0);
-    const ok=await RDLUI.ask({title:'Lock collections & send sales?',msg:(q0.plan.length?q0.plan.length+' sales bill'+(q0.plan.length===1?'':'s')+' to Pending Sales \u2022 '+fm2(tot0)+'/=. Post them from there; until posted you can delete them from Pending Sales and correct the Order.':'')+(q0.plan.length&&q0.N?'\n\n':'')+(q0.N?q0.N+' customer'+(q0.N===1?'':'s')+' with a collection will be locked. You will not be able to change or delete them after this \u2014 only the Admin can.\n\nCollections are not posted from here. Post them in Quick Collection / your software.':''),ok:'Send & lock',cancel:'Not now'});
+    const ok=await RDLUI.ask({title:'Lock collections & send sales?',msg:(q0.plan.length?q0.plan.length+' sales bill'+(q0.plan.length===1?'':'s')+' to Pending Sales \u2022 '+fm2(tot0)+'/=. Post them from there; until posted you can delete them from Pending Sales and correct the Order.':'')+(q0.plan.length&&q0.N?'\n\n':'')+(q0.N?q0.N+' customer'+(q0.N===1?'':'s')+' will be locked (with or without a collection). You will not be able to change or delete them after this \u2014 only the Admin can.\n\nCollections are not posted from here. Post them in Quick Collection / your software.':''),ok:'Send & lock',cancel:'Not now'});
     if(!ok)return;
     const q=mk(),L2=ldX(),n0=L2.sd.length;
     if(q.bad.length){say('\u2717 Could not match: '+q.bad.slice(0,3).join(', '),'bad');return}
     q.plan.forEach(p=>{const id=idX();L2.sd.push({id,co:p.co,cu:p.e.cu,nm:p.e.nm,amt:p.amt,post:day,days:p.days,ds:today(),at:Date.now(),coe:p.e.id+'|'+p.k});p.e.snt=Object.assign({},p.e.snt,{[p.k]:id})});
-    (q.X[day]||[]).forEach(e=>{if(hasC(e)){e.cl=1;delete e.rc}});
+    (q.X[day]||[]).forEach(e=>{e.cl=1;delete e.rc});
     try{svX(L2)}catch(x){say('\u2717 Could not save on this device','bad');return}
     try{coSet(q.X)}catch(x){try{L2.sd.length=n0;svX(L2)}catch(y){}say('\u2717 Could not save on this device','bad');return}
     (CX.rows||[]).forEach(r=>{const e=r.id&&(q.X[day]||[]).find(z=>z.id===r.id);if(e){r.snt=e.snt;r.cl=e.cl?1:0;r.rc=e.rc?1:0;r.oo=0}});
