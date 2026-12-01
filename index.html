@@ -4170,6 +4170,8 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const LK='rdl.ledger.v1',uid=b=>[b.bill,b.co,b.cu].join('|'),bal=b=>Math.max(0,(+b.amt||0)-(+b.collected||0)-(+b.tds||0));
 const ld=()=>{try{const x=JSON.parse(localStorage.getItem(LK));if(x&&x.rv){x.pl=x.pl||{};return x}}catch(e){}return{rv:[],dz:[],n:{RV:0,DZ:0},ps:{},pc:{},pl:{}}};
 const sv=L=>localStorage.setItem(LK,JSON.stringify(L));
+/* send79: amounts already waiting in Pending (drafts) per bill, so the next Quick Collection / Collection & Order entry is not offered the same open balance again */
+const balRaw=bal,resMap=()=>{const r=new Map();try{(ld().dr||[]).forEach(d=>{if(d&&d.ag)r.set(d.ag,(r.get(d.ag)||0)+(+d.col||0)+(+d.tds||0))})}catch(e){}return r};
 const nextNo=(L,k)=>{const used=new Set((k==='RV'?L.rv:L.dz).map(x=>parseInt(String(x.bill).split('-')[1],10)));Object.keys(L.del||{}).forEach(b=>{if(b.indexOf(k+'-')===0)used.add(parseInt(String(b).split('-')[1],10))});   /* a deleted number is never used again, so a deleted post can never be mixed up with a new one */
   let n=(window.RDL_NOBASE||0)+1;while(used.has(n))n++;return n};
 const wk=ref=>{const d=new Date(ref+'T00:00:00'),s=addD(ref,-((d.getDay()+1)%7));return[s,addD(s,6)]};
@@ -4268,6 +4270,7 @@ const QCS=[],QF={cu:[],co:[],bill:[],ty:[],ref:[],date:[],tds:[],col:[],tot:[],l
    /* Quick Collection: collections saved on the page, waiting for one combined Review */
 /* ---------- Collection By Manually: the same options as the Collection & Order collection update, but typed in by hand ---------- */
 function manualPage(P,ttl,bk){
+  let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-(RS.get(uid(b))||0));
   const m=R.master,EPS=0.005,t0=today();const formBack=()=>mState===1?history.back():window.RDL.openUpload();ttl.textContent='Quick Collection';bk.onclick=formBack;
   const form=P.appendChild(el('div')),pv=P.appendChild(el('div'));pv.style.display='none';
   const byDue=(a,b)=>(a.post||'')<(b.post||'')?-1:(a.post||'')>(b.post||'')?1:(a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:String(a.bill)<String(b.bill)?-1:1;  /* oldest Posting date first, same as the date shown in the list */
@@ -4388,7 +4391,7 @@ function manualPage(P,ttl,bk){
     for(const [c,o] of [...blocks])if(!cos.has(c)||bp==null){if(act===o)setActive(null);o.box.remove();blocks.delete(c)}
     [...cos].sort(R.coCmp).forEach(c=>{let o=blocks.get(c);if(!o){o=makeBlock(c);blocks.set(c,o)}holder.appendChild(o.box)});refreshCovered();barUpd()}
   const sumCos=()=>{csum.textContent=cos.size?[...cos].sort(R.coCmp).map(c=>R.coName(c)).join(', '):(bp==null?'Choose a customer first':'Tap to choose companies')};
-  function loadCos(){bp=findBp();copt.textContent='';cos.clear();setActive(null);blocks.forEach(o=>o.box.remove());blocks.clear();
+  function loadCos(){RS=resMap();bp=findBp();copt.textContent='';cos.clear();setActive(null);blocks.forEach(o=>o.box.remove());blocks.clear();
     if(bp!=null){const cs=[...new Set(m.out.filter(b=>String(b.cu)===String(bp)&&bal(b)>0).map(b=>String(b.co)))].sort(R.coCmp);
       cs.forEach(c=>{const b=el('button',null,R.coName(c));b.type='button';b.dataset.c=c;b.onclick=()=>{cos.has(c)?cos.delete(c):cos.add(c);b.classList.toggle('on',cos.has(c));b.setAttribute('aria-pressed',cos.has(c));sumCos();syncBlocks()};copt.appendChild(b)});
       if(cs.length===1){cos.add(cs[0]);const b0=copt.querySelector('button');b0.classList.add('on');b0.setAttribute('aria-pressed',true)}else if(!cs.length)copt.appendChild(el('div','hint','No open bills for this customer'))}
@@ -4490,6 +4493,7 @@ function manualPage(P,ttl,bk){
     groups.forEach(g=>{const rf=g.o.rf.value.trim();if(rf&&L2.dz.some(z=>String(z.cu)===String(g.e.bp)&&z.type===g.o.ty.value&&String(z.ref||'').toLowerCase()===rf.toLowerCase()))warns.push(g.o.ty.value+' no. '+rf+' was already posted for this customer — check for a duplicate.');
       if(g.o.ty.value!=='Cash'&&!rf)warns.push(R.coName(g.o.co)+': '+g.o.ty.value+' number is empty.')});
     if(parts.some(x=>x.b.post&&x.e.f<x.b.post))warns.push('Posting date is earlier than the date of one or more selected bills.');
+    groups.forEach(g=>{const a=+(g.col+g.tds).toFixed(2);if(a>0&&(L2.dz.some(z=>String(z.cu)===String(g.e.bp)&&String(z.co)===String(g.o.co)&&z.date===g.e.f&&+((+z.col||0)+(+z.tds||0)).toFixed(2)===a)||(L2.dr||[]).some(z=>String(z.cu)===String(g.e.bp)&&String(z.co)===String(g.o.co)&&+((+z.col||0)+(+z.tds||0)).toFixed(2)===a)))warns.push(R.coName(g.o.co)+': a collection of the same amount ('+__m(a)+') for this customer is already posted or pending — check for a duplicate.')});
     for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
     try{sv(L2)}catch(e){L2.dr.length=len0;if(errEl){errEl.className='stt bad';errEl.textContent='Could not save on this device'}return}
     QCS.length=0;
@@ -4804,7 +4808,8 @@ function buildDrafts(kind){const P=$('#drf');P.textContent='';const L=ld(),all0=
         const doPost=(used)=>{const v=read();if(!v)return false;const bad=x=>{stt.className='stt bad';stt.textContent=x;opn(true);return false};
           if(!bill)return bad('This bill is no longer open (the database changed). Delete this pending bill.');if(!pd.value)return bad('Choose a posting date');if(pd.value>t)return bad('Posting date cannot be after today');if(bill.post&&pd.value<bill.post)return bad('Posting date cannot be before the bill date ('+dm(bill.post)+')');
           if(v.c+v.tx+((used&&used.get(d.ag))||0)>bal0+EPS)return bad('More than the open balance ('+money(bal0)+')');
-          const L2=ld();if(!L2.dr)return;const x=upd(L2,v);window.RDLDDEL&&RDLDDEL(L2,[d.id]);L2.dr=L2.dr.filter(e=>e.id!==d.id);const n=nextNo(L2,'DZ');blk._res={k:'DZ',cu:x.cu,doc:'DZ-'+String(n).padStart(6,'0'),d:pd.value};
+          const L2=ld();if(!L2.dr)return;
+          {const pd0=(L2.dz||[]).reduce((a,z)=>z.ag===d.ag?a+(+z.col||0)+(+z.tds||0):a,0);if(pd0+v.c+v.tx>(+bill.amt||0)+EPS)return bad('This bill already has '+money(pd0)+' collected against it. This collection would take it above the bill amount ('+money(+bill.amt||0)+').')}   /* send79: checked against the posted collections themselves, not only the screen balance */const x=upd(L2,v);window.RDLDDEL&&RDLDDEL(L2,[d.id]);L2.dr=L2.dr.filter(e=>e.id!==d.id);const n=nextNo(L2,'DZ');blk._res={k:'DZ',cu:x.cu,doc:'DZ-'+String(n).padStart(6,'0'),d:pd.value};
           L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:x.ag,cu:x.cu,co:x.co,nm:x.nm,col:x.col,tds:x.tds,...(x.xt?{xt:x.xt}:{}),type:x.type,ref:x.ref,...(x.rd?{rd:x.rd}:{}),date:pd.value,...(x.dcr?{dcr:x.dcr}:{}),...(x.bd?{bd:x.bd}:{}),...(x.manual?{manual:1}:{})});
           try{sv(L2)}catch(e){return bad('Could not save on this device')}if(used)used.set(d.ag,((used.get(d.ag))||0)+v.c+v.tx);return true};
         blk._post=doPost;blk._amt=()=>(+col.value||0)+(+tds.value||0);blk._id=d.id;blk._info=()=>({bn:d.bn,co:c.co,t:ty.value,c:+col.value||0,x:+tds.value||0});mkB('Post','st-btn').onclick=()=>{if(doPost()){cards();document.dispatchEvent(new Event('visibilitychange'));buildDrafts(kind)}};
@@ -4892,7 +4897,7 @@ function draftHub(P,all0){
 window.RDL.openDrafts=(kind)=>{if(window.RDL_ROLE==='admin')return;buildDrafts(typeof kind==='string'?kind:undefined);document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));$('#drf').classList.add('on');const nb=$('.nav button[data-p="more"]');if(nb)nb.classList.add('on');window.scrollTo(0,0)};
 window.RDL.openPendingCollections=()=>{pcAll();window.RDL.openDrafts('Collections')};
 window.RDL.openPendingSales=()=>window.RDL.openDrafts('Sales');
-function review(w,P,L,ttl,bk){const dates=[...sel[w]].sort(),secs=[],t0=today(),m=R.master,EPS=0.005;
+function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-(RS.get(uid(b))||0));const dates=[...sel[w]].sort(),secs=[],t0=today(),m=R.master,EPS=0.005;
   const byDue=(a,b)=>(a.post||'')<(b.post||'')?-1:(a.post||'')>(b.post||'')?1:(a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:String(a.bill)<String(b.bill)?-1:1;  /* oldest Posting date first, same as the date shown in the list */
   const openBills=(bp,co,lim)=>m.out.filter(b=>b.cu==bp&&b.co==co&&bal(b)>0&&(!lim||!b.post||b.post<=lim)).sort(byDue);
   const dmy=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'—',dmy2=v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(2,4);
@@ -5180,7 +5185,7 @@ function manualSales(P,ttl,bk){
     return{box,am,dl}}
   function syncBlocks(){for(const [c,o] of [...blocks])if(!cos.has(c)||bp==null){o.box.remove();blocks.delete(c)}
     coSorted([...cos]).forEach(c=>{let o=blocks.get(c);if(!o){o=makeBlock(c);blocks.set(c,o)}holder.appendChild(o.box)})}
-  function loadCos(){bp=findBp();cos.clear();coRow.textContent='';syncBlocks();
+  function loadCos(){RS=resMap();bp=findBp();cos.clear();coRow.textContent='';syncBlocks();
     if(bp==null){coRow.appendChild(el('div','hint','Select customer first'));return}
     const cs=[...new Set(m.cr.filter(r=>String(r.bp)===String(bp)).map(r=>String(r.co)))];
     if(!cs.length){coRow.appendChild(el('div','hint','No company in Credit Limit file'));return}
@@ -10027,6 +10032,7 @@ html.rdl-fit,html.rdl-fit body{height:100%;overflow:hidden;overscroll-behavior:n
     if(!home.classList.contains('on')){home.style.height='';reset();return}
     var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&kbOpen())return;   /* skip only while the on-screen keyboard is really open; a focused box alone (PIN, search, desktop) must not leave the screen zoomed in */
     if(home.querySelector('.ov-wrap [aria-expanded="true"]')){root.classList.remove('rdl-fit');return}   /* graph / table open: keep size, allow scrolling */
+    var sy=window.pageYOffset||0;   /* send80: remember where the page was scrolled to, so fit() (run by focus loss / resize / visibilitychange) does not throw a scrolled desktop screen back to the top */
     root.classList.add('rdl-fit');window.scrollTo(0,0);
     var avail=navTop()-3,z=1,lo=MIN,hi=1;app.style.zoom='';home.style.height='';home.style.zoom=1;
     if(bottom()>avail){for(var i=0;i<10;i++){z=(lo+hi)/2;home.style.zoom=z;if(bottom()>avail)hi=z;else lo=z}z=lo;home.style.zoom=z}
@@ -10034,6 +10040,7 @@ html.rdl-fit,html.rdl-fit body{height:100%;overflow:hidden;overscroll-behavior:n
     if(desk()&&root.classList.contains('rdl-fit')){   /* DESKTOP: after fitting, the cards stretch to use the whole free height down to the bottom of the screen */
       var bz=parseFloat(document.body.style.zoom)||1,hz=parseFloat(home.style.zoom)||1,tp=home.getBoundingClientRect().top;
       home.style.height=Math.max(300,(innerHeight-tp-22)/(bz*hz))+'px'}
+    if(sy&&!root.classList.contains('rdl-fit'))window.scrollTo(0,sy)   /* scrolling is allowed here: put the page back where it was */
   }
   function later(ms){clearTimeout(t);t=setTimeout(fit,ms||80)}
   window.__rdlFitNow=function(){try{fit()}catch(e){}};
