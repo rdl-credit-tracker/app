@@ -1850,12 +1850,39 @@ function devLabel(){try{var u=navigator.userAgent||'',m=u.match(/Android[^;)]*;\
 function devId(){var d=LS.getItem('rdlgate.dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.setItem('rdlgate.dev',d)}return d}
 function rowKey(x){return [x.bill,x.co,x.cu].join('|')}
 /* a bill number is 'deleted' only if the delete happened AFTER that bill was posted; a new bill that re-uses an old deleted number is kept */
-function billDeleted(L,x){var t=L.del&&L.del[x.bill];return !!t&&t>=(+x.pt||0)}
+function billDeleted(L,x){var d=L.del;if(!d)return false;var t=d[x.bill];if(!t&&x&&x._u)t=d[String(x._u).toLowerCase()+'|'+x.bill];return !!t&&t>=(+x.pt||0)}   /* on the admin phone many users can have the same RV number, so the admin's 'deleted' mark is kept per user: email|bill */
 /* deleted Sales / Collections are remembered in L.del, so a copy kept by the admin or in an older backup cannot bring them back */
 window.RDLDDEL=function(L,ids){L.ddel=L.ddel||{};var now=Date.now();ids.forEach(function(i){if(i)L.ddel[i]=now});
   var ks=Object.keys(L.ddel);if(ks.length>3000){ks.sort(function(a,b){return L.ddel[a]-L.ddel[b]}).slice(0,ks.length-2500).forEach(function(k){delete L.ddel[k]})}};   /* a draft that was posted or deleted is remembered, so it cannot come back from another device */
 window.RDLDEL=function(L,rows){L.del=L.del||{};var now=Date.now();rows.forEach(function(x){if(x&&x.bill)L.del[x.bill]=now});
   var ks=Object.keys(L.del);if(ks.length>3000){ks.sort(function(a,b){return L.del[a]-L.del[b]}).slice(0,ks.length-2500).forEach(function(k){delete L.del[k]})}};
+
+/* a deleted Sales bill must not leave its Order amount / 'Posted' lock behind in Collection & Order. The order of that customer+company+date is set to what the remaining bills still back (nothing -> removed). Safe to run again and again. */
+window.RDLBILLTRACE=function(L,x,u){
+  try{if(!x||!x.post)return;
+    var CM={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'},COLS=['RPL','RNL','PCL','REXIME','RBCL','Jenphar','NLS'];
+    var N=function(v){return String(v||'').toLowerCase().replace(/\s+/g,' ').trim()};
+    var lb=(x.coe&&String(x.coe).indexOf('|')>0)?String(x.coe).split('|')[1]:(CM[String(x.co)]||'');if(!lb)return;
+    var nm=N(x.nm),key='o|'+x.post+'|'+nm+'|'+lb.toLowerCase(),back=0;
+    var mine=function(y){return y&&String(y.cu)===String(x.cu)&&String(y.co)===String(x.co)&&y.post===x.post&&(!u||String(y._u||'').toLowerCase()===u)};
+    (L.rv||[]).forEach(function(y){if(mine(y))back+=(+y.amt||0)});(L.sd||[]).forEach(function(y){if(mine(y))back+=(+y.amt||0)});
+    back=Math.round(back*100)/100;
+    var X=null;try{X=JSON.parse(localStorage.getItem('rdl.coe.v1')||'null')}catch(e){}
+    var arr=X&&X[x.post],ch=0;
+    if(Array.isArray(arr)){
+      X[x.post]=arr.filter(function(e){
+        if(!e||!(String(e.cu)===String(x.cu)||N(e.nm)===nm))return true;
+        if(u&&String(e._u||'').toLowerCase()!==u)return true;
+        if(!(e.o&&+e.o[lb]>0))return true;
+        if(!((L.pl&&L.pl[key])||(e.snt&&e.snt[lb])))return true;   /* an order that was never posted is not touched */
+        ch=1;
+        if(back>0.005){e.o[lb]=back;return true}
+        delete e.o[lb];if(e.snt)delete e.snt[lb];if(e.sw)e.sw=e.sw.filter(function(b){return String(b.lb||'').toLowerCase()!==lb.toLowerCase()});
+        return COLS.some(function(k){return (+(e.o||{})[k]||0)>0||(+(e.c||{})[k]||0)>0})||!!String(e.rm||'').trim()});
+      if(!X[x.post].length)delete X[x.post]}
+    if(back<=0.005){if(L.pl)delete L.pl[key];if(L.px)delete L.px[key]}
+    if(ch)localStorage.setItem('rdl.coe.v1',JSON.stringify(X))
+  }catch(e){}};
 function mergeOwn(strict,onlyIfOther){
   return api('getOwnBackup',null,true).then(function(j){
     if(!j||j.empty||!j.data)return false;
@@ -2128,6 +2155,7 @@ function mergeBackups(over,inc){
       Object.keys(b.data).forEach(function(k){var inc;try{inc=JSON.parse(b.data[k])}catch(e){return}if(inc==null)return;if(k==='rdl.ledger.v1'&&isObj(inc)){delete inc.del;delete inc.dr;delete inc.sd;delete inc.ddel;if(isLate){['rv','dz'].forEach(function(t){if(Array.isArray(inc[t]))inc[t]=inc[t].filter(function(x){return x&&!x._adm&&String(t==='rv'?x.post:x.date)>cutD})})}}   /* older database on the user's phone: only posts AFTER the cut date of the latest upload are still valid; earlier ones are already inside the new database */   /* users' drafts stay with the user */LS.setItem(k,JSON.stringify(mergeVal(jget(k),inc,b.email)))});
       if(b.dcr){try{mergeUserDcr(b.email,JSON.parse(b.dcr))}catch(e){}}
       (function(){var L=jget('rdl.ledger.v1');if(!L)return;['dr','sd'].forEach(function(k){if(Array.isArray(L[k]))L[k]=L[k].filter(function(x){return !(x&&x._u)})});LS.setItem('rdl.ledger.v1',JSON.stringify(L));L=jget('rdl.ledger.v1');if(!L.del)return;['rv','dz'].forEach(function(k){L[k]=(L[k]||[]).filter(function(x){return !(x._u&&billDeleted(L,x))})});LS.setItem('rdl.ledger.v1',JSON.stringify(L))})();
+      (function(){try{var T=jget('rdl.rvtrace.v1');if(!Array.isArray(T)||!T.length)return;var L3=jget('rdl.ledger.v1');if(!L3)return;T.forEach(function(t){if(t&&t.x&&window.RDLBILLTRACE)RDLBILLTRACE(L3,t.x,t.u)});LS.setItem('rdl.ledger.v1',JSON.stringify(L3))}catch(e){}})();   /* an older backup of the user may bring the order back: clear it again */
       if(isLate)b._part=cutD;done.push(b)});sysW=0;
     try{var mm=jget('rdlgate.merged')||{};done.forEach(function(b){mm[b.email]=+new Date(b.at)||0});jset('rdlgate.merged',mm);setTimeout(pullBkStatus,500)}catch(e){}
     var LG=jget('rdl.ledger.v1')||{},fn=function(n){return Math.round(n).toLocaleString('en-IN')};
@@ -2379,7 +2407,7 @@ function applyAdminEdit(ed){
   else if(ed.kind==='rv'||ed.kind==='dz'){var L=jget('rdl.ledger.v1')||{};L.rv=L.rv||[];L.dz=L.dz||[];var a=L[ed.kind],i=-1;
     a.forEach(function(x,n){if(i<0&&x&&!x._adm&&String(x.bill)===key)i=n});
     if(ent){ent.bill=key;if(i>=0){if(a[i].pt&&!ent.pt)ent.pt=a[i].pt;a[i]=ent}else a.push(ent);L[ed.kind]=a.filter(function(x){return !(x&&x._adm&&String(x.bill)===key)});if(L.del)delete L.del[key]}
-    else{L[ed.kind]=a.filter(function(x){return !(x&&String(x.bill)===key)});L.del=L.del||{};L.del[key]=Date.now()}
+    else{var gone=null;a.forEach(function(x){if(!gone&&x&&String(x.bill)===key)gone=x});L[ed.kind]=a.filter(function(x){return !(x&&String(x.bill)===key)});L.del=L.del||{};L.del[key]=Date.now();if(gone&&ed.kind==='rv'&&window.RDLBILLTRACE)RDLBILLTRACE(L,gone,'')}
     jset('rdl.ledger.v1',L)}}
 /* ---- clear Bengali wording for the correction messages ---- */
 var OPT={relock:'এডমিন আপনার এন্ট্রি আবার লক করেছেন',unlock:'আপনার এন্ট্রি আনলক করা হয়েছে',delete:'আপনার এন্ট্রি মুছে ফেলা হয়েছে',edit:'এডমিন আপনার এন্ট্রি ঠিক করে দিয়েছেন'};
@@ -10841,14 +10869,19 @@ function localApply(it){
   var k=it.kind,ent=it.op==='edit'?Object.assign({},it.entry,{_u:it.userEmail}):null;
   if(k==='co'){var X=J('rdl.coe.v1',{});Object.keys(X).forEach(function(d){X[d]=(X[d]||[]).filter(function(x){return !same(k,x,it)})});if(ent){ent.id=it.key;(X[it.newDate]=X[it.newDate]||[]).push(ent)}LS.setItem('rdl.coe.v1',JSON.stringify(X))}
   else if(k==='dcr'){var V=J('rdl.visit.v1',{});V.visits=(V.visits||[]).filter(function(x){return !same(k,x,it)});if(ent){ent.id=it.key;ent.date=it.newDate;V.visits.push(ent)}LS.setItem('rdl.visit.v1',JSON.stringify(V))}
-  else{var L=J('rdl.ledger.v1',null);if(!L)return;L[k]=(L[k]||[]).filter(function(x){return !same(k,x,it)});if(ent)L[k].push(ent);LS.setItem('rdl.ledger.v1',JSON.stringify(L))}}
+  else{var L=J('rdl.ledger.v1',null);if(!L)return;var gone=null;if(it.op==='delete')(L[k]||[]).forEach(function(x){if(!gone&&same(k,x,it))gone=x});
+    L[k]=(L[k]||[]).filter(function(x){return !same(k,x,it)});if(ent)L[k].push(ent);
+    if(gone){var uk=String(it.userEmail).toLowerCase();L.del=L.del||{};L.del[uk+'|'+it.key]=Date.now();
+      var dk=Object.keys(L.del);if(dk.length>3000){dk.sort(function(a,b){return L.del[a]-L.del[b]}).slice(0,dk.length-2500).forEach(function(q){delete L.del[q]})}
+      if(k==='rv'&&window.RDLBILLTRACE){RDLBILLTRACE(L,gone,uk);try{var T=J('rdl.rvtrace.v1',[]);if(!Array.isArray(T))T=[];var now=Date.now();T=T.filter(function(t){return now-(t.at||0)<60*864e5});T.push({u:uk,at:now,x:{bill:gone.bill,co:gone.co,cu:gone.cu,nm:gone.nm,post:gone.post,coe:gone.coe}});LS.setItem('rdl.rvtrace.v1',JSON.stringify(T.slice(-800)))}catch(e){}}}
+    LS.setItem('rdl.ledger.v1',JSON.stringify(L))}}
 function relockDone(it){var k=it.kind,u=it.userEmail;
   try{var R=J('rdlgate.unlk',{});delete R[ukey(k,u,it.key)];LS.setItem('rdlgate.unlk',JSON.stringify(R))}catch(e){}
   try{if(k==='co'){var X=J('rdl.coe.v1',{});Object.keys(X).forEach(function(d){(X[d]||[]).forEach(function(x){if(same(k,x,it)){x.cl=1;delete x.rc}})});LS.setItem('rdl.coe.v1',JSON.stringify(X))}
     else if(k==='dcr'){var V=J('rdl.visit.v1',{});(V.visits||[]).forEach(function(x){if(same(k,x,it)){x.posted=1;x.postedAt=x.postedAt||Date.now();delete x.rc}});LS.setItem('rdl.visit.v1',JSON.stringify(V))}
     else{var L=J('rdl.ledger.v1',null);if(!L)return;var pa=k==='rv'?(L.sd||[]):(L.dr||[]),i=-1;pa.forEach(function(x,n){if(i<0&&x&&x.ul===it.key&&String(x._u||'').toLowerCase()===u)i=n});
       if(i>=0){var pid=pa[i].id;pa.splice(i,1);L.ddel=L.ddel||{};if(pid)L.ddel[pid]=Date.now()}
-      var en=Object.assign({},it.entry,{_u:u});delete en.rel;en.bill=it.key;L[k]=(L[k]||[]).filter(function(x){return !same(k,x,it)});L[k].push(en);if(L.del)delete L.del[it.key];LS.setItem('rdl.ledger.v1',JSON.stringify(L))}}catch(e){}}
+      var en=Object.assign({},it.entry,{_u:u});delete en.rel;en.bill=it.key;L[k]=(L[k]||[]).filter(function(x){return !same(k,x,it)});L[k].push(en);if(L.del){delete L.del[it.key];delete L.del[String(u).toLowerCase()+'|'+it.key]}LS.setItem('rdl.ledger.v1',JSON.stringify(L))}}catch(e){}}
 function send(items,done){
   var i=0;
   function next(){if(i>=items.length){SRV={};done();return}
