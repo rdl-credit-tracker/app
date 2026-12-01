@@ -2383,7 +2383,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 /* ---------- admin corrections to MY entries: apply on this phone, confirm to the server, reload ---------- */
 var aeBusy=0;
 function relockLocal(ed,key,ent){
-  if(ed.kind==='co'){var X=jget('rdl.coe.v1')||{};Object.keys(X).forEach(function(d){if(Array.isArray(X[d]))X[d].forEach(function(e){if(e&&String(e.id)===key){e.cl=1;delete e.rc}})});jset('rdl.coe.v1',X)}
+  if(ed.kind==='co'){var X=jget('rdl.coe.v1')||{};Object.keys(X).forEach(function(d){if(Array.isArray(X[d]))X[d].forEach(function(e){if(e&&String(e.id)===key){e.cl=1;delete e.rc;if(ent&&ent.ul&&Object.keys(ent.ul).length)e.ul=ent.ul;else delete e.ul}})});jset('rdl.coe.v1',X)}
   else if(ed.kind==='dcr'){var V=jget('rdl.visit.v1')||{};(V.visits||[]).forEach(function(e){if(e&&String(e.id||[e.date,e.cu,e.tin,e.tout].join('~'))===key){e.posted=ent.posted||1;e.postedAt=ent.postedAt||Date.now();delete e.rc}});jset('rdl.visit.v1',V)}
   else{var L=jget('rdl.ledger.v1');if(!L)return;var pa=ed.kind==='rv'?(L.sd||[]):(L.dr||[]),i=-1;pa.forEach(function(x,n){if(i<0&&x&&x.ul===key)i=n});
     if(i>=0){var pid=pa[i].id;pa.splice(i,1);if(window.RDLDDEL)RDLDDEL(L,[pid]);L[ed.kind]=L[ed.kind]||[];ent.bill=key;if(!L[ed.kind].some(function(x){return x&&String(x.bill)===key}))L[ed.kind].push(ent);if(L.del)delete L.del[key];jset('rdl.ledger.v1',L)}}
@@ -2392,7 +2392,7 @@ function applyAdminEdit(ed){
   var ent=null,key=String(ed.key),date=String(ed.date||''),nd=String(ed.newDate||date);
   if(ed.op==='edit'){ent=JSON.parse(ed.json)}
   var rel=!!(ent&&ent.rel);if(rel){delete ent.rel;relockLocal(ed,key,ent);return}   /* rel = the admin LOCKED an unlocked entry again: only the lock comes back, nothing else is overwritten */
-  var unl=!!(ent&&ent.unl);if(unl)delete ent.unl;   /* unl = the admin only unlocked this entry: the user fixes it and posts again */
+  var unl=!!(ent&&ent.unl);if(unl)delete ent.unl;if(ent&&ent.uc)delete ent.uc;   /* uc = the admin opened the Collection of one or more companies (ul) while the entry stays locked */   /* unl = the admin only unlocked this entry: the user fixes it and posts again */
   function up(a,m,e){for(var i=0;i<a.length;i++)if(m(a[i])){a[i]=e;return}a.push(e)}
   if(ed.kind==='co'){var X=jget('rdl.coe.v1')||{},hit=function(e){return e&&String(e.id||(JSON.stringify(e.o||{})+JSON.stringify(e.c||{})+(e.nm||'')))===key};
     Object.keys(X).forEach(function(d){if(!Array.isArray(X[d])||(ent&&d===nd))return;X[d]=X[d].filter(function(e){return !hit(e)})});
@@ -2421,7 +2421,7 @@ function chgList(o,n){var out=[];function one(lab,x,y){if(String(x==null?'':x)!=
   Object.keys(n||{}).concat(Object.keys(o||{})).filter(function(k,i,a){return a.indexOf(k)===i&&!CHSKIP[k]}).forEach(function(k){var x=o?o[k]:undefined,y=n?n[k]:undefined;
     if((x&&typeof x==='object')||(y&&typeof y==='object')){var ks=Object.keys(x||{}).concat(Object.keys(y||{})).filter(function(q,i,a){return a.indexOf(q)===i});ks.forEach(function(q){one((k==='o'?'অর্ডার ':(k==='c'?'কালেকশন ':k+' '))+q,(x||{})[q],(y||{})[q])})}
     else one(CHL[k]||k,x,y)});return out}
-function edInfo(ed){var info={op:ed.op==='delete'?'delete':(/"rel":1/.test(ed.json||'')?'relock':(/"unl":1/.test(ed.json||'')?'unlock':'edit')),nm:'',chg:''},ne=null;
+function edInfo(ed){var info={op:ed.op==='delete'?'delete':(/"rel":1/.test(ed.json||'')?'relock':(/"unl":1/.test(ed.json||'')||/"uc":1/.test(ed.json||'')?'unlock':'edit')),nm:'',chg:''},ne=null;
   try{ne=ed.op==='edit'?JSON.parse(ed.json):null}catch(e){}
   try{if(ne)info.nm=ne.nm||ne.cu||'';var old=null,key=String(ed.key);
     if(ed.kind==='co'){var X=jget('rdl.coe.v1')||{};Object.keys(X).forEach(function(d){(Array.isArray(X[d])?X[d]:[]).forEach(function(e){if(e&&String(e.id)===key)old=e})})}
@@ -2486,7 +2486,7 @@ function checkFixed(){
     var nl=enList(),X=jget('rdl.coe.v1')||{},V=(jget('rdl.visit.v1')||{}).visits||[],ch=0;
     nl.forEach(function(a){if(!a.mine||a.fx||!(a.unl||a.op==='delete'))return;var ok=false;
       if(a.kind==='co'){var arr=Array.isArray(X[a.date])?X[a.date]:[];
-        ok=a.unl?arr.some(function(e){return e&&String(e.id)===a.key&&e.cl&&!e.rc}):arr.some(function(e){return e&&e.cl&&(a.brief?(e.nm===a.brief||e.cu===a.brief):1)&&(+e.at||0)>=0&&String(e.id||'')!==a.key})}
+        ok=a.unl?arr.some(function(e){return e&&String(e.id)===a.key&&e.cl&&!e.rc&&!(e.ul&&Object.keys(e.ul).length)}):arr.some(function(e){return e&&e.cl&&(a.brief?(e.nm===a.brief||e.cu===a.brief):1)&&(+e.at||0)>=0&&String(e.id||'')!==a.key})}
       else if((a.kind==='rv'||a.kind==='dz')&&a.unl){var LL=jget('rdl.ledger.v1');if(LL&&Array.isArray(LL.sd)&&Array.isArray(LL.dr)){var pa=a.kind==='rv'?LL.sd:LL.dr;ok=!pa.some(function(x){return x&&x.ul===a.key})&&(LL[a.kind].some(function(x){return x&&(+x.pt||0)>=(+a.at||0)-60000&&(!a.brief||x.nm===a.brief||x.cu===a.brief)}))}}   /* the pending row must be gone AND a new posted row must exist - deleting the pending row is not 'fixed' */
       else if(a.kind==='dcr'&&a.unl){ok=V.some(function(e){return e&&String(e.id||[e.date,e.cu,e.tin,e.tout].join('~'))===a.key&&e.posted})}
       if(ok){a.fx=1;ch=1;api('userFixed',{kind:a.kind,date:(a.kind==='rv'||a.kind==='dz')?a.key:a.date,brief:a.brief,why:a.unl?'unlock':'delete'},true).catch(function(){a.fx=0;LS.setItem('rdlgate.enotes',JSON.stringify(nl.slice(0,60)))})}});
@@ -8672,7 +8672,7 @@ function drawCO(){const B=CP.body;B.textContent='';
   const di=el('input','list-search');di.type='date';di.value=CX.date;di.max=today();di.onchange=()=>{if(!di.value)return;if(CX.commit)try{CX.commit()}catch(e){}CX.date=di.value;COT.from=COT.to=CX.date;CX.rows=null;CX.dirty=false;CX.open=false;drawCO()};di.classList.add('co-dt');
   const E=coList(CX.date);
   /* ---- Business Wise Order & Collection: ONE input table. A row = one customer; every business has its own column, Order on top, Collection below ---- */
-  if(CX.rowsDate!==CX.date||!CX.rows){CX.rows=E.map(e=>({id:e.id,cu:e.cu,nm:e.nm,o:Object.assign({},e.o||{}),c:Object.assign({},e.c||{}),rm:e.rm||'',saved:true,hid:true,cl:e.cl?1:0,rc:e.rc?1:0,snt:e.snt||{},ost:coOs(e),sw:e.sw||null,wt:(e.sw&&e.sw.length)?1:0,posted:coPosted(CX.date,e)||!!(e.sw&&e.sw.length),oo:((coPosted(CX.date,e)||(e.sw&&e.sw.length))&&!e.cl&&!e.rc&&!coPostedC(CX.date,e))?1:0}));CX.rowsDate=CX.date;CX.dirty=false}
+  if(CX.rowsDate!==CX.date||!CX.rows){CX.rows=E.map(e=>({id:e.id,cu:e.cu,nm:e.nm,o:Object.assign({},e.o||{}),c:Object.assign({},e.c||{}),rm:e.rm||'',saved:true,hid:true,cl:e.cl?1:0,rc:e.rc?1:0,ul:e.ul||null,snt:e.snt||{},ost:coOs(e),sw:e.sw||null,wt:(e.sw&&e.sw.length)?1:0,posted:coPosted(CX.date,e)||!!(e.sw&&e.sw.length),oo:((coPosted(CX.date,e)||(e.sw&&e.sw.length))&&!e.cl&&!e.rc&&!coPostedC(CX.date,e))?1:0}));CX.rowsDate=CX.date;CX.dirty=false}
   const rows=CX.rows,CL=custs();
   const blank=()=>({id:'',cu:'',nm:'',o:{},c:{},rm:'',txt:'',saved:false}),isBlank=r=>!r.cu&&!r.txt&&!Object.keys(r.o).length&&!Object.keys(r.c).length&&!(r.rm||'').trim();
   if(!rows.length||!isBlank(rows[rows.length-1]))rows.push(blank());
@@ -8695,6 +8695,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     r._tr=tr;ci.type='text';ci.placeholder='Code or name';ci.autocomplete='off';ci.value=r.cu||r.txt||'';t0.appendChild(ci);t0.appendChild(cn);t0.appendChild(sg);tr.appendChild(t0);
     if(r.posted){tr.classList.add('co-pst');ci.disabled=true;t0.appendChild(el('div','co-pb'+((r.rc||r.oo)?' cl':''),(r.rc||r.oo)?((r.wt?'SAP order saved':'Order posted')+' \u2022 collection open'):'Posted \u2022 locked'))}
     else if(r.cl){tr.classList.add('co-pst','co-cl');ci.disabled=true;t0.appendChild(el('div','co-pb cl','Collection \u2022 locked'))}
+    if(r.ul&&Object.keys(r.ul).length)t0.appendChild(el('div','co-pb cl','Collection open \u2022 '+Object.keys(r.ul).join(', ')));   /* the Admin opened the Collection of these companies only */
     {const ov=Object.values(r.ost||{});if(!r.posted&&ov.length){ci.disabled=true;const f=ov.every(v=>v==='f');t0.appendChild(el('div','co-pb'+(f?'':' cl'),f?'Sales posted \u2022 locked':'Sales in Pending'))}}
     const pick=c=>{const ex=rows.find(x=>x!==r&&x.cu===c.code);if(ex){r.cu='';r.nm='';r.txt='';ci.value='';cn.textContent='';sg.textContent='';setMsg(ex.posted?'✗ '+c.name+' is already posted for this date. Posted entries are locked — use Quick Sales / Quick Collection for any new amount.':'✗ '+c.name+' is already in the table for this day','bad');return false}
       r.cu=c.code;r.nm=c.name;r.txt='';ci.value=c.code;cn.textContent=c.name+(c.dp?' • '+c.dp:'');ci.classList.remove('bad');sg.textContent='';setMsg('');CX.dirty=true;grow();return true};
@@ -8710,7 +8711,7 @@ function drawCO(){const B=CP.body;B.textContent='';
       const mk=(kind,cls,ph)=>{ph=k+'-'+ph;const i=el('input','co-n '+cls);i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder=ph;const v=r[kind][k];i.value=v?String(v):'';
         i.addEventListener('input',()=>{let t=i.value.replace(/[^0-9.]/g,'');const p=t.indexOf('.');if(p>=0)t=t.slice(0,p+1)+t.slice(p+1).replace(/\./g,'');if(t!==i.value)i.value=t;const n=parseFloat(t);if(n>0)r[kind][k]=n;else delete r[kind][k];CX.dirty=true;grow()});
         i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(i)}});return i};
-      const io=mk('o','o','Order'),ic=mk('c','c','Collection');if(r.posted){io.disabled=true;ic.disabled=!(r.rc||r.oo)}else if(r.cl){ic.disabled=true;io.disabled=true}if(r.ost&&r.ost[k])io.disabled=true;td.appendChild(io);td.appendChild(ic);tr.appendChild(td)});
+      const io=mk('o','o','Order'),ic=mk('c','c','Collection');if(r.posted){io.disabled=true;ic.disabled=!(r.rc||r.oo)}else if(r.cl){ic.disabled=true;io.disabled=true}if(r.ul&&r.ul[k])ic.disabled=false;if(r.ost&&r.ost[k])io.disabled=true;td.appendChild(io);td.appendChild(ic);tr.appendChild(td)});
     const tr0=el('td'),rm=el('input','co-n co-rm');rm.type='text';rm.placeholder='Remarks';rm.value=r.rm||'';if((r.posted&&!r.oo)||r.cl)rm.disabled=true;rm.addEventListener('input',()=>{r.rm=rm.value;CX.dirty=true;grow()});rm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(rm)}});tr0.appendChild(rm);tr.appendChild(tr0);
     const tx=el('td'),x=el('button','co-x','×');x.type='button';x.setAttribute('aria-label','Delete row');
     x.onclick=()=>{const ovs=Object.values(r.ost||{});if(ovs.includes('p')){alert('The sales of this entry are waiting in Pending Sales. Delete them from Pending Sales first.');return}if(r.posted||ovs.includes('f')){if(!confirm('This entry is already posted. Delete it from this table?\n\nThe Sales / Collection already posted in the app stays as it is (remove it from Database Correction if needed).'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}if(r.saved){if(!confirm('Delete this saved entry?'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}
@@ -8729,7 +8730,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     const date=CX.date;if(!date||date>today())return false;
     const old=coList(date),out=[];
     rows.forEach((r,i)=>{if(i<upto&&okRow(r)){r.id=r.id||(Date.now()+'-'+Math.random().toString(36).slice(2,7));r.saved=true;if(r._tr)r._tr.classList.add('co-sv');
-        out.push({id:r.id,cu:r.cu,nm:r.nm,o:Object.assign({},r.o),c:Object.assign({},r.c),rm:(r.rm||'').trim(),...(r.cl?{cl:1}:{}),...(r.rc?{rc:1}:{}),...(r.sw&&r.sw.length?{sw:r.sw}:{}),...(r.snt&&Object.keys(r.snt).length?{snt:r.snt}:{})})}
+        out.push({id:r.id,cu:r.cu,nm:r.nm,o:Object.assign({},r.o),c:Object.assign({},r.c),rm:(r.rm||'').trim(),...(r.cl?{cl:1}:{}),...(r.rc?{rc:1}:{}),...(r.ul&&Object.keys(r.ul).length?{ul:r.ul}:{}),...(r.sw&&r.sw.length?{sw:r.sw}:{}),...(r.snt&&Object.keys(r.snt).length?{snt:r.snt}:{})})}
       else if(r.id){const o=old.find(z=>z.id===r.id);if(o)out.push(o)}});
     CX.dirty=rows.slice(upto).some(r=>!isBlank(r));
     if(JSON.stringify(out)===JSON.stringify(old))return false;
@@ -8774,7 +8775,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     if(!M||!M.cr){say('\u2717 Credit Limit data is not loaded yet','bad');return}
     /* plan: every order not yet sent (or deleted from Pending) becomes a pending sales bill; days limit = the customer's own, from the Credit Limit file */
     const mk=()=>{const X=coGet(),E0=X[day]||[],L=ldX(),plan=[],bad=[],W=[];let N=0;
-      E0.forEach(e=>{if(!e.id)e.id=idX();if(!e.cl)N++;(e.sw||[]).forEach(b=>W.push({e,b}));if(coPosted(day,e)||(e.sw&&e.sw.length))return;
+      E0.forEach(e=>{if(!e.id)e.id=idX();if(!e.cl||(e.ul&&Object.keys(e.ul).length))N++;(e.sw||[]).forEach(b=>W.push({e,b}));if(coPosted(day,e)||(e.sw&&e.sw.length))return;
         COL7.forEach(k=>{const amt=+(e.o||{})[k]||0;if(!(amt>0)||coSt(e,k,L))return;
           const cr=M.cr.find(x=>String(x.bp)===String(e.cu)&&String(x.cn).toLowerCase()===k.toLowerCase()),days=cr?parseInt(cr.dl):0;
           if(!cr||!(days>0)){bad.push((e.nm||e.cu)+' ('+k+')');return}
@@ -8790,7 +8791,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     if(q.bad.length){say('\u2717 Could not match: '+q.bad.slice(0,3).join(', '),'bad');return}
     const plk=[];q.W.forEach(w=>{const b=Object.assign({},w.b);const lb=String(b.lb||'').toLowerCase();delete b.lb;b.ds=today();b.at=Date.now();L2.sd.push(b);const kk='o|'+b.post+'|'+coNorm(b.nm)+'|'+lb;L2.pl=L2.pl||{};if(!L2.pl[kk]){L2.pl[kk]=1;plk.push(kk)}});
     q.plan.forEach(p=>{const id=idX();L2.sd.push({id,co:p.co,cu:p.e.cu,nm:p.e.nm,amt:p.amt,post:day,days:p.days,ds:today(),at:Date.now(),coe:p.e.id+'|'+p.k});p.e.snt=Object.assign({},p.e.snt,{[p.k]:id})});
-    (q.X[day]||[]).forEach(e=>{e.cl=1;delete e.rc;delete e.sw});
+    (q.X[day]||[]).forEach(e=>{e.cl=1;delete e.rc;delete e.sw;delete e.ul});
     try{svX(L2)}catch(x){say('\u2717 Could not save on this device','bad');return}
     try{coSet(q.X)}catch(x){try{L2.sd.length=n0;plk.forEach(k=>delete L2.pl[k]);svX(L2)}catch(y){}say('\u2717 Could not save on this device','bad');return}
     (CX.rows||[]).forEach(r=>{const e=r.id&&(q.X[day]||[]).find(z=>z.id===r.id);if(e){r.snt=e.snt;r.cl=e.cl?1:0;r.rc=e.rc?1:0;r.oo=0}});
@@ -10867,7 +10868,7 @@ function waitBtn(fn){var b=actBtn('\uD83D\uDD13','Unlocked - waiting for the use
 function same(kind,x,it){return x&&String(x._u||'').toLowerCase()===it.userEmail&&rid(kind,x)===it.key}
 function localApply(it){
   var k=it.kind,ent=it.op==='edit'?Object.assign({},it.entry,{_u:it.userEmail}):null;
-  if(k==='co'){var X=J('rdl.coe.v1',{});Object.keys(X).forEach(function(d){X[d]=(X[d]||[]).filter(function(x){return !same(k,x,it)})});if(ent){ent.id=it.key;(X[it.newDate]=X[it.newDate]||[]).push(ent)}LS.setItem('rdl.coe.v1',JSON.stringify(X))}
+  if(k==='co'){var X=J('rdl.coe.v1',{});Object.keys(X).forEach(function(d){X[d]=(X[d]||[]).filter(function(x){return !same(k,x,it)})});if(ent){ent.id=it.key;delete ent.uc;(X[it.newDate]=X[it.newDate]||[]).push(ent)}LS.setItem('rdl.coe.v1',JSON.stringify(X))}
   else if(k==='dcr'){var V=J('rdl.visit.v1',{});V.visits=(V.visits||[]).filter(function(x){return !same(k,x,it)});if(ent){ent.id=it.key;ent.date=it.newDate;V.visits.push(ent)}LS.setItem('rdl.visit.v1',JSON.stringify(V))}
   else{var L=J('rdl.ledger.v1',null);if(!L)return;var gone=null;if(it.op==='delete')(L[k]||[]).forEach(function(x){if(!gone&&same(k,x,it))gone=x});
     L[k]=(L[k]||[]).filter(function(x){return !same(k,x,it)});if(ent)L[k].push(ent);
@@ -10877,7 +10878,7 @@ function localApply(it){
     LS.setItem('rdl.ledger.v1',JSON.stringify(L))}}
 function relockDone(it){var k=it.kind,u=it.userEmail;
   try{var R=J('rdlgate.unlk',{});delete R[ukey(k,u,it.key)];LS.setItem('rdlgate.unlk',JSON.stringify(R))}catch(e){}
-  try{if(k==='co'){var X=J('rdl.coe.v1',{});Object.keys(X).forEach(function(d){(X[d]||[]).forEach(function(x){if(same(k,x,it)){x.cl=1;delete x.rc}})});LS.setItem('rdl.coe.v1',JSON.stringify(X))}
+  try{if(k==='co'){var X=J('rdl.coe.v1',{});Object.keys(X).forEach(function(d){(X[d]||[]).forEach(function(x){if(same(k,x,it)){x.cl=1;delete x.rc;if(it.entry&&it.entry.ul&&Object.keys(it.entry.ul).length)x.ul=it.entry.ul;else delete x.ul}})});LS.setItem('rdl.coe.v1',JSON.stringify(X))}
     else if(k==='dcr'){var V=J('rdl.visit.v1',{});(V.visits||[]).forEach(function(x){if(same(k,x,it)){x.posted=1;x.postedAt=x.postedAt||Date.now();delete x.rc}});LS.setItem('rdl.visit.v1',JSON.stringify(V))}
     else{var L=J('rdl.ledger.v1',null);if(!L)return;var pa=k==='rv'?(L.sd||[]):(L.dr||[]),i=-1;pa.forEach(function(x,n){if(i<0&&x&&x.ul===it.key&&String(x._u||'').toLowerCase()===u)i=n});
       if(i>=0){var pid=pa[i].id;pa.splice(i,1);L.ddel=L.ddel||{};if(pid)L.ddel[pid]=Date.now()}
@@ -10929,6 +10930,9 @@ function entryMap(kind,extra){var m={};
   else (J('rdl.visit.v1',{}).visits||[]).forEach(function(e){add(e.date,e)});
   return m}
 function unlockItem(kind,e,d){var c=strip_(e),orig=Object.assign({},c);if(kind==='co')delete c.cl;else if(kind==='dcr'){delete c.posted;delete c.postedAt}c.unl=1;return{userEmail:String(e._u).toLowerCase(),kind:kind,op:'edit',date:d,newDate:d,key:rid(kind,e),entry:c,orig:orig}}
+/* Collection & Order: unlock / lock again ONE company (or a few) of an entry. The entry stays locked for every other company; the Order part is never touched. */
+function unlockCoItem(e,d,bs){var c=strip_(e),orig=Object.assign({},c);c.ul=Object.assign({},c.ul);bs.forEach(function(b){c.ul[b]=1});c.uc=1;return{userEmail:String(e._u).toLowerCase(),kind:'co',op:'edit',date:d,newDate:d,key:rid('co',e),entry:c,orig:orig}}
+function relockCoItem(e,d,b){var en=strip_(e),ul=Object.assign({},en.ul);delete ul[b];if(Object.keys(ul).length)en.ul=ul;else delete en.ul;en.cl=1;en.rel=1;return{userEmail:String(e._u).toLowerCase(),kind:'co',op:'edit',date:d,newDate:d,key:rid('co',e),entry:en,relock:1}}
 function relockItem(kind,u,key,d,e){var g=J('rdlgate.unlk',{})[ukey(kind,u,key)],en;
   if(kind==='co'){en=Object.assign({},strip_(e||{}),{cl:1,rel:1})}
   else if(kind==='dcr'){en=Object.assign({},strip_(e||{}),{posted:1,postedAt:Date.now(),rel:1})}
@@ -10937,40 +10941,50 @@ function relockItem(kind,u,key,d,e){var g=J('rdlgate.unlk',{})[ukey(kind,u,key)]
 function relockAsk(kind,u,key,d,e,nm,draw0){var it=relockItem(kind,u,key,d,e);if(!it){RDLUI.alert('লক করা যাচ্ছে না','এই আনলকের মূল তথ্য এই ফোনে নেই (অন্য এডমিন আনলক করেছেন বা অনেক দিন আগের)। ইউজার নিজে ঠিক করে পোস্ট করলে লক হয়ে যাবে।');return}
   RDLUI.ask({title:'আবার লক করবেন?',msg:(nm||'')+'\nইউজারের কিছু করতে হবে না — এন্ট্রি আগের মতো লক হয়ে যাবে। ইউজার ইতিমধ্যে কিছু বদলে থাকলে সেটা থাকবে।',ok:'আবার লক করুন'}).then(function(ok){if(ok)send([it],function(){draw0()})})}
 function coRemoveBizSet(hit,biz,k){var e2=strip_(hit.e);e2.o=Object.assign({},e2.o||{});e2.c=Object.assign({},e2.c||{});
-  biz.forEach(function(b){delete e2.o[b];delete e2.c[b]});
+  biz.forEach(function(b){delete e2.o[b];delete e2.c[b];if(e2.snt)delete e2.snt[b];if(e2.ul){delete e2.ul[b];if(!Object.keys(e2.ul).length)delete e2.ul}});
   var left=COL7.filter(function(b){return (+e2.o[b]||0)>0||(+e2.c[b]||0)>0});
   if(!left.length)return delItem('co',hit,k);
   return{userEmail:String(hit.e._u).toLowerCase(),kind:'co',op:'edit',date:hit.d,newDate:hit.d,key:rid('co',hit.e),entry:e2}}
 function colFilterApply(rows,head,prefix){ST.cf=ST.cf||{};head.forEach(function(h,i){var s=ST.cf[prefix+'|'+i];if(s)rows=rows.filter(function(x){return s.indexOf(String(x.r[i]))>=0})});return rows}
+
+/* ---- bottom sheets: column filter (tick the values) and the Action menu of a table ---- */
+function sheetBox(){var ov=el('div');ov.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:99999;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center';
+  var pn=el('div');pn.style.cssText='background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));max-height:84vh;display:flex;flex-direction:column;box-sizing:border-box;box-shadow:0 -10px 30px -12px #0a2f8a88';
+  ov.appendChild(pn);ov.onclick=function(e){if(e.target===ov)ov.remove()};document.body.appendChild(ov);return{ov:ov,pn:pn,close:function(){ov.remove()}}}
+function sheetBtn(txt,bg,fg){var b=el('button',null,txt);b.type='button';b.style.cssText='border:0;border-radius:14px;padding:13px 10px;font-size:15px;font-weight:800;background:'+bg+';color:'+fg+';flex:1';return b}
+function pickSheet(title,items,cur,onApply){
+  var S=sheetBox(),pn=S.pn,sel={};items.forEach(function(it){sel[it.v]=!cur||cur.indexOf(it.v)>=0});
+  var h=el('div',null,title);h.style.cssText='font-weight:900;font-size:17px;color:#2f4a12;margin:2px 4px 8px';pn.appendChild(h);
+  var q=el('input','list-search');q.type='search';q.placeholder='Search…';q.style.marginBottom='8px';pn.appendChild(q);
+  var shown=function(){return items.filter(function(it){return !q.value||it.v.toLowerCase().indexOf(q.value.toLowerCase())>=0})};
+  var sa=el('label');sa.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 14px;background:#d9f99d;border:1.5px solid #a3d34b;border-radius:14px 14px 0 0;font-weight:800;color:#2f4a12;font-size:16px';
+  var sc=el('input');sc.type='checkbox';sc.style.cssText='width:22px;height:22px';sa.appendChild(sc);sa.appendChild(el('span',null,'Select All'));pn.appendChild(sa);
+  var lst=el('div');lst.style.cssText='flex:1;overflow:auto;border:1.5px solid #a3d34b;border-top:0;border-radius:0 0 14px 14px;min-height:120px';pn.appendChild(lst);
+  function paint(){var L=shown();lst.textContent='';sc.checked=L.length>0&&L.every(function(it){return sel[it.v]});
+    L.forEach(function(it,i){var r=el('label');r.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:15px;color:#1e2a78;background:'+(i%2?'#ecfccb':'#f7fee7');
+      var c=el('input');c.type='checkbox';c.checked=!!sel[it.v];c.style.cssText='width:22px;height:22px;flex:none';c.onchange=function(){sel[it.v]=c.checked;sc.checked=shown().every(function(z){return sel[z.v]})};
+      var t=el('span',null,it.v);t.style.cssText='flex:1;min-width:0;word-break:break-word';var n=el('span',null,it.n+(it.a!=null?' • '+fm(it.a):''));n.style.cssText='font-weight:700;font-size:13px;white-space:nowrap';
+      r.appendChild(c);r.appendChild(t);r.appendChild(n);lst.appendChild(r)})}
+  sc.onchange=function(){shown().forEach(function(it){sel[it.v]=sc.checked});paint()};q.oninput=paint;paint();
+  var bar=el('div');bar.style.cssText='display:flex;gap:8px;margin-top:12px';
+  var ok=sheetBtn('Submit','#4d7c0f','#fff'),cl=sheetBtn('Clear','#e6eefb','#0a49b5'),cx=sheetBtn('Close','#e6eefb','#0a49b5');
+  ok.onclick=function(){var ch=items.filter(function(it){return sel[it.v]}).map(function(it){return it.v});S.close();onApply(ch.length===0||ch.length===items.length?null:ch)};
+  cl.onclick=function(){items.forEach(function(it){sel[it.v]=false});paint()};cx.onclick=S.close;
+  bar.appendChild(ok);bar.appendChild(cl);bar.appendChild(cx);pn.appendChild(bar)}
+function actSheet(n,btns){var S=sheetBox(),pn=S.pn;
+  var h=el('div',null,'Action on '+n+' shown row'+(n===1?'':'s'));h.style.cssText='font-weight:900;font-size:17px;color:#2f4a12;margin:2px 4px 4px';pn.appendChild(h);
+  var t=el('div',null,'Choose with the column filters first (customer, company …). The action below works on exactly the rows the table shows.');t.style.cssText='font-size:13px;color:#4a5a78;margin:0 4px 12px';pn.appendChild(t);
+  btns.forEach(function(b){var x=sheetBtn(b.textContent,/c0392b/i.test(b.style.cssText)?'#fde8e6':'#e6f6ec',/c0392b/i.test(b.style.cssText)?'#c0392b':'#0b7a4b');x.style.cssText+=';display:block;width:100%;margin-bottom:10px';
+    if(b.disabled){x.disabled=true;x.style.opacity='.5'}else x.onclick=function(){S.close();b.click()};pn.appendChild(x)});
+  var e=el('div',null,'Edit: use the Edit button of the row (one row at a time).');e.style.cssText='font-size:13px;color:#4a5a78;margin:0 4px 10px';pn.appendChild(e);
+  var cx=sheetBtn('Close','#e6eefb','#0a49b5');cx.style.cssText+=';display:block;width:100%';cx.onclick=S.close;pn.appendChild(cx)}
+function actTh(n,btns){var c=el('th'),b=el('button',null,'Action ▾');b.type='button';b.style.cssText='background:transparent;border:0;color:#fff;font:inherit;font-weight:800;padding:0;cursor:pointer;text-align:left;white-space:nowrap';b.onclick=function(){actSheet(n,btns)};c.appendChild(b);return c}
 function colFilterUI(head,all,prefix,draw){
   ST.cf=ST.cf||{};
-  var fp=el('div');fp.style.cssText='display:none;margin:6px 0;padding:10px;border:1px solid #cfe0fb;border-radius:12px;background:#fff;box-shadow:0 10px 24px -14px #0a2f8a66';
-  var openK=null;
-  function openF(i){
-    if(openK===i){fp.style.display='none';openK=null;return}
-    openK=i;fp.textContent='';
-    var cnt={};all.forEach(function(x){var v=String(x.r[i]);cnt[v]=(cnt[v]||0)+1});
-    var vals=Object.keys(cnt).sort(function(a,b){return a>b?1:-1});
-    var key=prefix+'|'+i,cur=ST.cf[key],sel={};vals.forEach(function(v){sel[v]=!cur||cur.indexOf(v)>=0});
-    var h=el('div',null,head[i]+' filter');h.style.cssText='font-weight:800;margin-bottom:6px';fp.appendChild(h);
-    var s=el('input','list-search');s.type='search';s.placeholder='Search…';fp.appendChild(s);
-    var lst=el('div');lst.style.cssText='max-height:220px;overflow:auto;margin:6px 0';fp.appendChild(lst);
-    function paint(){lst.textContent='';vals.filter(function(v){return !s.value||v.toLowerCase().indexOf(s.value.toLowerCase())>=0}).forEach(function(v){
-      var r=el('div');r.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px';
-      var cb=el('input');cb.type='checkbox';cb.checked=!!sel[v];cb.onchange=function(){sel[v]=cb.checked};
-      var t=el('span',null,v+' ('+cnt[v]+')');t.style.flex='1';
-      var only=el('button','st-btn','only this');only.type='button';only.style.cssText='padding:3px 8px;font-size:11px';
-      only.onclick=function(){vals.forEach(function(w){sel[w]=w===v});paint()};
-      r.appendChild(cb);r.appendChild(t);r.appendChild(only);lst.appendChild(r)})}
-    s.oninput=paint;paint();
-    var bar=el('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
-    var sa=el('button','st-btn','Select all'),cl=el('button','st-btn','Clear'),ap=el('button','st-btn','Apply');
-    sa.type='button';cl.type='button';ap.type='button';
-    sa.onclick=function(){vals.forEach(function(v){sel[v]=true});paint()};
-    cl.onclick=function(){vals.forEach(function(v){sel[v]=false});paint()};
-    ap.onclick=function(){var chosen=vals.filter(function(v){return sel[v]});if(chosen.length===vals.length)delete ST.cf[key];else ST.cf[key]=chosen;openK=null;draw()};
-    bar.appendChild(sa);bar.appendChild(cl);bar.appendChild(ap);fp.appendChild(bar);fp.style.display='block';
-  }
+  var fp=el('div');fp.style.display='none';
+  function openF(i){var cnt={};all.forEach(function(x){var v=String(x.r[i]);cnt[v]=(cnt[v]||0)+1});
+    var items=Object.keys(cnt).sort(function(a,b){return a>b?1:-1}).map(function(v){return{v:v,n:cnt[v]}}),key=prefix+'|'+i;
+    pickSheet(head[i],items,ST.cf[key],function(ch){if(ch)ST.cf[key]=ch;else delete ST.cf[key];draw()})}
   function th(i){var on=!!ST.cf[prefix+'|'+i];var c=el('th');var b=el('button',null,head[i]+(on?' ●':'')+' ▾');b.type='button';b.style.cssText='background:transparent;border:0;color:#fff;font:inherit;font-weight:800;padding:0;cursor:pointer;text-align:left';b.onclick=function(){openF(i)};c.appendChild(b);return c}
   return{fp:fp,th:th};
 }
@@ -11032,42 +11046,19 @@ function drawLedger(box,draw){
   /* ---- Admin bulk actions + customer-wise / company-wise account ---- */
   {var okR=rows.filter(function(x){return !(x.orphan||x.nx)}),hasDz=function(x){return kind==='rv'&&(L.dz||[]).some(function(z){return z._u===x._u&&z.ag===[x.bill,x.co,x.cu].join('|')})};
    var dels=okR.filter(function(x){return !hasDz(x)}),unl=okR.filter(function(x){return !hasDz(x)&&!(kind==='rv'&&x.sap)});
-   var bd=el('button','st-btn','Delete all '+dels.length+' shown row'+(dels.length===1?'':'s'));bd.type='button';bd.style.cssText='background:#fde8e6;color:#c0392b;margin-top:10px';
+   var bd=el('button','st-btn','Delete all '+dels.length+' shown row'+(dels.length===1?'':'s'));bd.type='button';bd.style.cssText='background:#fde8e6;color:#c0392b;margin-top:10px;display:none';
    bd.onclick=function(){RDLUI.ask({title:'Delete '+dels.length+' row(s)?',msg:'Only what the current filter shows'+(rows.length>dels.length?' ('+(rows.length-dels.length)+' skipped: settled or has collections applied)':'')+'. This changes the users’ data and cannot be undone.',ok:'Delete',danger:true}).then(function(ok){if(ok)send(dels.map(function(x){return{userEmail:String(x._u).toLowerCase(),kind:kind,op:'delete',date:x[df],key:String(x.bill)}}),draw)})};
-   var bu=el('button','st-btn','Unlock all '+unl.length+' shown row'+(unl.length===1?'':'s'));bu.type='button';bu.style.cssText='background:#e6f6ec;color:#0b7a4b;margin-top:10px';
+   var bu=el('button','st-btn','Unlock all '+unl.length+' shown row'+(unl.length===1?'':'s'));bu.type='button';bu.style.cssText='background:#e6f6ec;color:#0b7a4b;margin-top:10px;display:none';
    bu.onclick=function(){RDLUI.ask({title:'Unlock '+unl.length+' row(s)?',msg:'Only what the current filter shows'+(rows.length>unl.length?' ('+(rows.length-unl.length)+' skipped: SAP bills, settled, or have collections applied)':'')+'. They go back to the users’ Pending '+(kind==='rv'?'Sales':'Collections')+'.',ok:'Unlock all'}).then(function(ok){if(ok)send(unl.map(function(x){return unlockItem(kind,x,x[df])}),draw)})};
    if(!dels.length)bd.disabled=true;if(!unl.length)bu.disabled=true;box.appendChild(bd);box.appendChild(bu);
    var gm={};rows.forEach(function(x){var k=(x.nm||x.cu)+'\u0001'+ledCo(x),g=gm[k]||(gm[k]={a:x.nm||x.cu,b:ledCo(x),n:0,t:0});g.n++;g.t+=kind==='rv'?(+x.amt||0):(+x.col||0)+(+x.tds||0)});
    (function(){}).call(null,box,'',['Customer','Company','Bills',kind==='rv'?'Sales amount':'Collected + TDS'],Object.keys(gm).map(function(k){return gm[k]}).sort(function(a,b){return a.a===b.a?(a.b>b.b?1:-1):(a.a>b.a?1:-1)}).map(function(g){return[g.a,g.b,g.n,g.t]}))}
   var fp=el('div');fp.style.cssText='display:none;margin:6px 0;padding:10px;border:1px solid #cfe0fb;border-radius:12px;background:#fff;box-shadow:0 10px 24px -14px #0a2f8a66';box.appendChild(fp);
-  var openK=null;
-  function openF(c){
-    if(openK===c.k){fp.style.display='none';openK=null;return}
-    openK=c.k;fp.textContent='';
-    var all={};base.forEach(function(x){var v=c.f(x);all[v]=(all[v]||0)+1});
-    var vals=Object.keys(all).sort(function(a,b){return a>b?1:-1});
-    var cur=ST.cf[kind+'|'+c.k],sel={};vals.forEach(function(v){sel[v]=!cur||cur.indexOf(v)>=0});
-    var h=el('div',null,c.t+' filter');h.style.cssText='font-weight:800;margin-bottom:6px';fp.appendChild(h);
-    var s=el('input','list-search');s.type='search';s.placeholder='Search…';fp.appendChild(s);
-    var lst=el('div');lst.style.cssText='max-height:220px;overflow:auto;margin:6px 0';fp.appendChild(lst);
-    function paint(){lst.textContent='';vals.filter(function(v){return !s.value||v.toLowerCase().indexOf(s.value.toLowerCase())>=0}).forEach(function(v){
-      var r=el('div');r.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px';
-      var cb=el('input');cb.type='checkbox';cb.checked=!!sel[v];cb.onchange=function(){sel[v]=cb.checked};
-      var t=el('span',null,v+' ('+all[v]+')');t.style.flex='1';
-      var only=el('button','st-btn','only this');only.type='button';only.style.cssText='padding:3px 8px;font-size:11px';
-      only.onclick=function(){vals.forEach(function(w){sel[w]=w===v});paint()};
-      r.appendChild(cb);r.appendChild(t);r.appendChild(only);lst.appendChild(r)})}
-    s.oninput=paint;paint();
-    var bar=el('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
-    var sa=el('button','st-btn','Select all'),cl=el('button','st-btn','Clear'),ap=el('button','st-btn','Apply');
-    sa.type='button';cl.type='button';ap.type='button';
-    sa.onclick=function(){vals.forEach(function(v){sel[v]=true});paint()};
-    cl.onclick=function(){vals.forEach(function(v){sel[v]=false});paint()};
-    ap.onclick=function(){var chosen=vals.filter(function(v){return sel[v]});if(chosen.length===vals.length)delete ST.cf[kind+'|'+c.k];else ST.cf[kind+'|'+c.k]=chosen;openK=null;draw()};
-    bar.appendChild(sa);bar.appendChild(cl);bar.appendChild(ap);fp.appendChild(bar);fp.style.display='block';
-  }
+  function openF(c){var cnt={},amt={};base.forEach(function(x){var v=c.f(x);cnt[v]=(cnt[v]||0)+1;amt[v]=(amt[v]||0)+(kind==='rv'?(+x.amt||0):(+x.col||0)+(+x.tds||0))});
+    var items=Object.keys(cnt).sort(function(a,b){return a>b?1:-1}).map(function(v){return{v:v,n:cnt[v],a:amt[v]}}),key=kind+'|'+c.k;
+    pickSheet(c.t,items,ST.cf[key],function(ch){if(ch)ST.cf[key]=ch;else delete ST.cf[key];draw()})}
   var wrap=el('div');wrap.style.cssText='overflow-x:auto;margin:8px 0';var tb=el('table','mv-tbl'),th=el('tr');
-  th.appendChild(el('th',null,''));
+  th.appendChild(actTh(rows.length,[bd,bu]));
   COLS.forEach(function(c){var on=!!ST.cf[kind+'|'+c.k];var hc=el('th');var b=el('button',null,c.t+(on?' ●':'')+' ▾');b.type='button';b.style.cssText='background:transparent;border:0;color:#fff;font:inherit;font-weight:800;padding:0;cursor:pointer;text-align:left';b.onclick=function(){openF(c)};hc.appendChild(b);th.appendChild(hc)});
   tb.appendChild(th);
   rows.forEach(function(x){var tr=el('tr'),a=el('td');a.style.whiteSpace='nowrap';
@@ -11126,16 +11117,16 @@ function open(){
     else tot=['Total',rows.length+' visit'+(rows.length===1?'':'s'),'','','','','',''];
     var info=el('div','stt',rows.length+' row'+(rows.length===1?'':'s')+' • '+(sc.st==='load'?'loading saved records from the server…':sc.st==='ok'?'server records included'+(sc.trunc?' (too many — narrow the dates)':''):'server not reachable: only entries on this phone are shown'));info.style.margin='6px 0';box.appendChild(info);
     /* ---- Admin bulk actions (act on exactly what the filter shows) ---- */
-    if(rows.length){var da=el('button','st-btn','Delete all '+rows.length+' shown row'+(rows.length===1?'':'s'));da.type='button';da.style.cssText='background:#fde8e6;color:#c0392b;margin-top:10px';
+    if(rows.length){var da=el('button','st-btn','Delete all '+rows.length+' shown row'+(rows.length===1?'':'s'));da.type='button';da.style.cssText='background:#fde8e6;color:#c0392b;margin-top:10px;display:none';
       da.onclick=function(){RDLUI.ask({title:'Delete all '+rows.length+' shown row(s)?',msg:'Only what the current filter shows. This changes the users’ data and cannot be undone.',ok:'Delete',danger:true}).then(function(ok){if(!ok)return;
         var m=entryMap(ST.tab,sc.rows),byK={},items=[],local=[];rows.forEach(function(x){var h=m[x.k];if(h&&h.e._u&&String(h.e.id||'').indexOf('up|')!==0){var g=byK[x.k]=byK[x.k]||{h:h,b:[]};if(ST.tab==='co')g.b.push(x.b)}else local.push(x.k)});Object.keys(byK).forEach(function(kk){var g=byK[kk];items.push(ST.tab==='co'?coRemoveBizSet(g.h,g.b,kk):delItem(ST.tab,g.h,kk))});
         delKeys(local);send(items,draw)})};box.appendChild(da)}
     /* ---- Admin: unlock everything the filter shows (e.g. one customer + one date) ---- */
     if(rows.length&&(ST.tab==='co'||ST.tab==='dcr')){
-      var m2=entryMap(ST.tab,sc.rows),seen2={},un=[];
+      var m2=entryMap(ST.tab,sc.rows),seen2={},un=[],bsOf={};rows.forEach(function(x){(bsOf[x.k]=bsOf[x.k]||[]).push(x.b)});
       rows.forEach(function(x){if(seen2[x.k])return;seen2[x.k]=1;var h=m2[x.k];if(!h||!h.e._u||String(h.e.id||'').indexOf('up|')===0)return;
-        var locked=ST.tab==='co'?!!h.e.cl:!!h.e.posted;if(!locked)return;if(unlWait(ST.tab,h.e._u,rid(ST.tab,h.e),h.e))return;un.push(unlockItem(ST.tab,h.e,h.d))});
-      var ua=el('button','st-btn','Unlock all '+un.length+' locked entr'+(un.length===1?'y':'ies')+' shown');ua.type='button';ua.style.cssText='background:#e6f6ec;color:#0b7a4b;margin-top:10px';
+        var locked=ST.tab==='co'?!!h.e.cl:!!h.e.posted;if(!locked)return;if(ST.tab==='co'){var bb=(bsOf[x.k]||[]).filter(function(b){return b&&!(h.e.ul&&h.e.ul[b])});if(h.e.rc||!bb.length)return;un.push(unlockCoItem(h.e,h.d,bb));return}if(unlWait(ST.tab,h.e._u,rid(ST.tab,h.e),h.e))return;un.push(unlockItem(ST.tab,h.e,h.d))});
+      var ua=el('button','st-btn','Unlock all '+un.length+' locked entr'+(un.length===1?'y':'ies')+' shown');ua.type='button';ua.style.cssText='background:#e6f6ec;color:#0b7a4b;margin-top:10px;display:none';
       if(!un.length){ua.disabled=true;ua.textContent='Nothing locked in the shown rows'}
       ua.onclick=function(){RDLUI.ask({title:'Unlock '+un.length+' entr'+(un.length===1?'y':'ies')+'?',msg:'Only the locked entries the current filter shows'+(ST.q?' (customer: '+ST.q+')':'')+(ST.from?' ('+fd(ST.from)+(ST.to&&ST.to!==ST.from?' – '+fd(ST.to):'')+')':'')+'. The users correct them and post again.',ok:'Unlock all'}).then(function(ok){if(ok)send(un,draw)})};
       box.appendChild(ua)}
@@ -11149,11 +11140,16 @@ function open(){
     var cfu=colFilterUI(head,all,ST.tab,draw);box.appendChild(cfu.fp);
     var wrap=el('div');wrap.style.cssText='overflow-x:auto;margin:8px 0';box.appendChild(wrap);
     if(!rows.length){wrap.appendChild(el('div','mv-empty','No entry for this filter. Users’ entries come here after their backup is merged (it happens by itself on the Home page, or use Data Hub).'))}
-    else{var tb=el('table','mv-tbl'),th=el('tr');head.forEach(function(x,i){th.appendChild(cfu.th(i))});th.appendChild(el('th',null,''));tb.appendChild(th);
+    else{var tb=el('table','mv-tbl'),th=el('tr');head.forEach(function(x,i){th.appendChild(cfu.th(i))});th.appendChild(actTh(rows.length,[da,ua].filter(Boolean)));tb.appendChild(th);
       data.concat([tot]).forEach(function(rw,i){var tr=el('tr',i===data.length?'tot':null);rw.forEach(function(v){var c=el('td',null,typeof v==='number'?fm(v):String(v));if(typeof v==='number')c.style.textAlign='right';tr.appendChild(c)});
         var dc=el('td');dc.style.whiteSpace='nowrap';if(i<data.length){var rx=rows[i],hit=entryMap(ST.tab,sc.rows)[rx.k],real=hit&&hit.e._u&&String(hit.e.id||'').indexOf('up|')!==0;
           if(real)dc.appendChild(actBtn('✎','Edit this entry','#e8f0fe','#0a49b5',function(){editForm(ST.tab,hit.e,hit.d,draw)}));
-          if(real&&unlWait(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.e))dc.appendChild(waitBtn(function(){relockAsk(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.d,hit.e,rx.u+' • '+rx.r[0],draw)}));else if(real)dc.appendChild(actBtn('\uD83D\uDD13','Unlock for the user','#e6f6ec','#0b7a4b',function(){RDLUI.ask({title:'Unlock this entry?',msg:rx.u+' \u2022 '+rx.r[0]+(ST.tab==='co'?' \u2022 '+rx.r[4]+'\n(the collection lock is removed; the user corrects it and posts again)':'\n(the user corrects the visit and posts it again)'),ok:'Unlock'}).then(function(ok){if(ok)send([unlockItem(ST.tab,hit.e,hit.d)],draw)})}));
+          if(ST.tab==='co'){
+            if(real&&hit.e.rc){dc.appendChild(waitBtn(function(){relockAsk(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.d,hit.e,rx.u+' • '+rx.r[0],draw)}))}
+            else if(real&&hit.e.ul&&hit.e.ul[rx.b]){dc.appendChild(waitBtn(function(){RDLUI.ask({title:'আবার লক করবেন?',msg:rx.u+' • '+rx.r[0]+' • '+rx.r[4]+' • '+rx.b+'\nশুধু এই কোম্পানির কালেকশন আবার লক হবে। ইউজারের কিছু করতে হবে না।',ok:'আবার লক করুন'}).then(function(ok){if(ok)send([relockCoItem(hit.e,hit.d,rx.b)],draw)})}))}
+            else if(real&&hit.e.cl){dc.appendChild(actBtn('\uD83D\uDD13','Unlock for the user','#e6f6ec','#0b7a4b',function(){RDLUI.ask({title:'Unlock this company?',msg:rx.u+' \u2022 '+rx.r[0]+' \u2022 '+rx.r[4]+' \u2022 '+rx.b+'\n(only the Collection of this company is opened; the other companies stay locked and the Order is not touched)',ok:'Unlock'}).then(function(ok){if(ok)send([unlockCoItem(hit.e,hit.d,[rx.b])],draw)})}))}
+          }else{if(real&&unlWait(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.e))dc.appendChild(waitBtn(function(){relockAsk(ST.tab,hit.e._u,rid(ST.tab,hit.e),hit.d,hit.e,rx.u+' • '+rx.r[0],draw)}));else if(real)dc.appendChild(actBtn('\uD83D\uDD13','Unlock for the user','#e6f6ec','#0b7a4b',function(){RDLUI.ask({title:'Unlock this entry?',msg:rx.u+' \u2022 '+rx.r[0]+(ST.tab==='co'?' \u2022 '+rx.r[4]+'\n(the collection lock is removed; the user corrects it and posts again)':'\n(the user corrects the visit and posts it again)'),ok:'Unlock'}).then(function(ok){if(ok)send([unlockItem(ST.tab,hit.e,hit.d)],draw)})}));
+          }
           dc.appendChild(actBtn('×','Delete this entry','#fde8e6','#c0392b',function(){RDLUI.ask({title:'Delete this entry?',msg:rx.u+' • '+rx.r[0]+(ST.tab==='co'?' • '+rx.r[4]+'\n(only this company is removed; the other companies stay)':'')+(real?'':'\nUploaded file row: removed from this phone only.'),ok:'Delete',danger:true}).then(function(ok){if(!ok)return;if(real)send([ST.tab==='co'?coRemoveBizSet(hit,[rx.b],rx.k):delItem(ST.tab,hit,rx.k)],draw);else{delKeys([rx.k]);draw()}})}))}
         tr.appendChild(dc);tb.appendChild(tr)});wrap.appendChild(tb)}
     var dl=el('button','st-btn',ST.tab==='co'?'Add to my own Excel file (old way)':'Download plain table (one sheet)');dl.type='button';var msg=el('div','stt');
