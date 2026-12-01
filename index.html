@@ -10947,6 +10947,7 @@ function unlockItem(kind,e,d){var c=strip_(e),orig=Object.assign({},c);if(kind==
 /* Collection & Order: unlock / lock again ONE company (or a few) of an entry. The entry stays locked for every other company; the Order part is never touched. */
 function unlockCoItem(e,d,bs){var c=strip_(e),orig=Object.assign({},c);c.ul=Object.assign({},c.ul);bs.forEach(function(b){c.ul[b]=1});c.uc=1;return{userEmail:String(e._u).toLowerCase(),kind:'co',op:'edit',date:d,newDate:d,key:rid('co',e),entry:c,orig:orig}}
 function relockCoItem(e,d,b){var en=strip_(e),ul=Object.assign({},en.ul);delete ul[b];if(Object.keys(ul).length)en.ul=ul;else delete en.ul;en.cl=1;en.rel=1;return{userEmail:String(e._u).toLowerCase(),kind:'co',op:'edit',date:d,newDate:d,key:rid('co',e),entry:en,relock:1}}
+function relockCoSet(e,d,bs){var en=strip_(e),ul=Object.assign({},en.ul);bs.forEach(function(b){delete ul[b]});if(Object.keys(ul).length)en.ul=ul;else delete en.ul;en.cl=1;en.rel=1;return{userEmail:String(e._u).toLowerCase(),kind:'co',op:'edit',date:d,newDate:d,key:rid('co',e),entry:en,relock:1}}
 function relockItem(kind,u,key,d,e){var g=J('rdlgate.unlk',{})[ukey(kind,u,key)],en;
   if(kind==='co'){en=Object.assign({},strip_(e||{}),{cl:1,rel:1})}
   else if(kind==='dcr'){en=Object.assign({},strip_(e||{}),{posted:1,postedAt:Date.now(),rel:1})}
@@ -11003,7 +11004,7 @@ function colFilterUI(head,all,prefix,draw){
   return{fp:fp,th:th};
 }
 function delItem(kind,hit,k){return{userEmail:String(hit.e._u).toLowerCase(),kind:kind,op:'delete',date:hit.d,newDate:hit.d,key:rid(kind,hit.e),tomb:k}}
-function actBtn(txt,label,bg,fg,fn){var word=/^Unlocked/.test(label)?'Unlocked':/^Unlock/.test(label)?'Unlock':/^Edit/.test(label)?'Edit':/^Delete/.test(label)?'Delete':txt;var b=el('button',null,word);b.type='button';b.setAttribute('aria-label',label);b.style.cssText='border:0;background:'+bg+';color:'+fg+';font-size:12px;height:30px;padding:0 10px;border-radius:9px;font-weight:800;margin:2px 4px 2px 0;white-space:nowrap';b.onclick=fn;return b}
+function actBtn(txt,label,bg,fg,fn){var word=/^Unlocked/.test(label)?'Unlocked':/^Unlock/.test(label)?'Locked':/^Edit/.test(label)?'Edit':/^Delete/.test(label)?'Delete':txt;var b=el('button',null,word);b.type='button';b.setAttribute('aria-label',label);b.style.cssText='border:0;background:'+bg+';color:'+fg+';font-size:12px;height:30px;padding:0 10px;border-radius:9px;font-weight:800;margin:2px 4px 2px 0;white-space:nowrap';b.onclick=fn;return b}
 /* Sales (RV) and Collection (DZ) posted by users */
 /* Admin adds an Order / Collection for one user, one date, one customer, one business. If the user already has an entry for that customer and date, the business is added to it (that business is replaced if it was there). */
 function addForm(extra,done){
@@ -11055,6 +11056,11 @@ function drawLedger(box,draw){
   {var UR=J('rdlgate.unlk',{}),wl=Object.keys(UR).map(function(k){return UR[k]}).filter(function(g){return g.kind===kind&&unlWait(kind,g.u,g.key,null)});
    if(wl.length){var wb=el('div');wb.style.cssText='margin:10px 0;padding:8px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74';
      wb.appendChild(el('b',null,'ইউজারের অপেক্ষায় (আনলক করা) — '+wl.length+' টি'));
+     var lk=el('button','st-btn','সব '+wl.length+' টি আবার লক করুন');lk.type='button';lk.style.cssText='background:#fff1dc;color:#c2410c;box-shadow:inset 0 0 0 2px #fb923c;margin:8px 0 2px;width:100%';
+     lk.onclick=function(){var its=[],skip=0;wl.forEach(function(g){var it=relockItem(kind,g.u,g.key,g.date,null);if(it)its.push(it);else skip++});
+       if(!its.length){RDLUI.alert('লক করা যাচ্ছে না','এই আনলকগুলোর মূল তথ্য এই ফোনে নেই। ইউজার নিজে ঠিক করে পোস্ট করলে লক হয়ে যাবে।');return}
+       RDLUI.ask({title:'সব '+its.length+' টি আবার লক করবেন?',msg:'ইউজারের কিছু করতে হবে না — এন্ট্রিগুলো আগের মতো লক হয়ে যাবে। ইউজার ইতিমধ্যে কিছু বদলে থাকলে সেটা থাকবে।'+(skip?'\n('+skip+' টি বাদ: মূল তথ্য এই ফোনে নেই)':''),ok:'সব লক করুন'}).then(function(ok){if(ok)send(its,draw)})};
+     wb.appendChild(lk);
      wl.forEach(function(g){var r=el('div');r.style.cssText='display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px';r.appendChild(waitBtn(function(){relockAsk(kind,g.u,g.key,g.date,null,who(g.u).name+' • '+g.nm,draw)}));r.appendChild(el('span',null,fd(g.date)+' • '+who(g.u).name+' • '+g.key+' • '+g.nm+' • '+fm(g.amt)));wb.appendChild(r)});box.appendChild(wb)}}
   if(!rows.length){box.appendChild(el('div','mv-empty','No entry for this filter. Users’ entries come here after their backup is merged.'));return}
   /* ---- Admin bulk actions + customer-wise / company-wise account ---- */
@@ -11122,6 +11128,7 @@ function open(){
     box.appendChild(sel('Depot','dp',uniq(all.map(function(x){return x.dp}))));
     box.appendChild(sel('User','u',uniq(all.filter(function(x){return !ST.dp||x.dp===ST.dp}).map(function(x){return x.u}))));
     if(ST.tab==='co')box.appendChild(sel('Business','b',COL7));
+    var la=null;
     var rows=all.filter(function(x){return !((ST.from&&x.d<ST.from)||(ST.to&&x.d>ST.to)||(ST.dp&&x.dp!==ST.dp)||(ST.u&&x.u!==ST.u)||(ST.b&&x.b!==ST.b)||(ST.q&&(String(x.cu).toLowerCase()+' '+String(x.nm||x.nmv||'').toLowerCase()).indexOf(ST.q.toLowerCase())<0))});
     rows.sort(function(a,b){return a.d===b.d?(a.dp+a.u>b.dp+b.u?1:-1):(a.d<b.d?1:-1)});
     var head=ST.tab==='co'?['Date','Depot','User','Business','Customer','Order','Collection']:['Date','Depot','User','Customer','Time','Visit Point','Visited With','Remarks'];
@@ -11144,6 +11151,17 @@ function open(){
       if(!un.length){ua.disabled=true;ua.textContent='Nothing locked in the shown rows'}
       ua.onclick=function(){RDLUI.ask({title:'Unlock '+un.length+' entr'+(un.length===1?'y':'ies')+'?',msg:'Only the locked entries the current filter shows'+(ST.q?' (customer: '+ST.q+')':'')+(ST.from?' ('+fd(ST.from)+(ST.to&&ST.to!==ST.from?' – '+fd(ST.to):'')+')':'')+'. The users correct them and post again.',ok:'Unlock all'}).then(function(ok){if(ok)send(un,draw)})};
       box.appendChild(ua)}
+    /* ---- Admin: lock again everything the filter shows that is unlocked ---- */
+    if(rows.length&&(ST.tab==='co'||ST.tab==='dcr')){
+      var m3=entryMap(ST.tab,sc.rows),seen3={},lkI=[],bs3={};rows.forEach(function(x){(bs3[x.k]=bs3[x.k]||[]).push(x.b)});
+      rows.forEach(function(x){if(seen3[x.k])return;seen3[x.k]=1;var h=m3[x.k];if(!h||!h.e._u||String(h.e.id||'').indexOf('up|')===0)return;
+        if(ST.tab==='co'){if(h.e.rc){lkI.push(relockItem('co',h.e._u,rid('co',h.e),h.d,h.e));return}
+          var ub=(bs3[x.k]||[]).filter(function(b){return b&&h.e.ul&&h.e.ul[b]});if(ub.length)lkI.push(relockCoSet(h.e,h.d,ub))}
+        else if(unlWait('dcr',h.e._u,rid('dcr',h.e),h.e))lkI.push(relockItem('dcr',h.e._u,rid('dcr',h.e),h.d,h.e))});
+      la=el('button','st-btn','Lock all '+lkI.length+' unlocked entr'+(lkI.length===1?'y':'ies')+' shown');la.type='button';la.style.cssText='background:#fff1dc;color:#c2410c;margin-top:10px;display:none';
+      if(!lkI.length){la.disabled=true;la.textContent='Nothing unlocked in the shown rows'}
+      la.onclick=function(){RDLUI.ask({title:'সব '+lkI.length+' টি আবার লক করবেন?',msg:'শুধু যেগুলো আনলক করা আছে এবং এখন ফিল্টারে দেখা যাচ্ছে। ইউজারের কিছু করতে হবে না।',ok:'সব লক করুন'}).then(function(ok){if(ok)send(lkI,draw)})};
+      box.appendChild(la)}
     /* ---- Admin: add one account (date + customer + business) for a user ---- */
     if(ST.tab==='co'){
       var ad=el('button','st-btn','+ Add Order / Collection for a user');ad.type='button';ad.style.cssText='background:#e8f0fe;color:#0a49b5;margin-top:10px';
@@ -11154,7 +11172,7 @@ function open(){
     var cfu=colFilterUI(head,all,ST.tab,draw);box.appendChild(cfu.fp);
     var wrap=el('div');wrap.style.cssText='overflow-x:auto;margin:8px 0';box.appendChild(wrap);
     if(!rows.length){wrap.appendChild(el('div','mv-empty','No entry for this filter. Users’ entries come here after their backup is merged (it happens by itself on the Home page, or use Data Hub).'))}
-    else{var tb=el('table','mv-tbl'),th=el('tr');head.forEach(function(x,i){th.appendChild(cfu.th(i))});th.appendChild(actTh(rows.length,[da,ua].filter(Boolean)));tb.appendChild(th);
+    else{var tb=el('table','mv-tbl'),th=el('tr');head.forEach(function(x,i){th.appendChild(cfu.th(i))});th.appendChild(actTh(rows.length,[da,ua,la].filter(Boolean)));tb.appendChild(th);
       data.concat([tot]).forEach(function(rw,i){var tr=el('tr',i===data.length?'tot':null);rw.forEach(function(v){var c=el('td',null,typeof v==='number'?fm(v):String(v));if(typeof v==='number')c.style.textAlign='right';tr.appendChild(c)});
         var dc=el('td');dc.style.whiteSpace='nowrap';if(i<data.length){var rx=rows[i],hit=entryMap(ST.tab,sc.rows)[rx.k],real=hit&&hit.e._u&&String(hit.e.id||'').indexOf('up|')!==0;
           if(real)dc.appendChild(actBtn('✎','Edit this entry','#e8f0fe','#0a49b5',function(){editForm(ST.tab,hit.e,hit.d,draw)}));
