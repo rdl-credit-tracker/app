@@ -8644,7 +8644,7 @@ function drawCO(){const B=CP.body;B.textContent='';
   const di=el('input','list-search');di.type='date';di.value=CX.date;di.max=today();di.onchange=()=>{if(!di.value)return;if(CX.commit)try{CX.commit()}catch(e){}CX.date=di.value;COT.from=COT.to=CX.date;CX.rows=null;CX.dirty=false;CX.open=false;drawCO()};di.classList.add('co-dt');
   const E=coList(CX.date);
   /* ---- Business Wise Order & Collection: ONE input table. A row = one customer; every business has its own column, Order on top, Collection below ---- */
-  if(CX.rowsDate!==CX.date||!CX.rows){CX.rows=E.map(e=>({id:e.id,cu:e.cu,nm:e.nm,o:Object.assign({},e.o||{}),c:Object.assign({},e.c||{}),rm:e.rm||'',saved:true,hid:true,cl:e.cl?1:0,rc:e.rc?1:0,snt:e.snt||{},ost:coOs(e),posted:coPosted(CX.date,e),oo:(coPosted(CX.date,e)&&!e.cl&&!e.rc&&!coPostedC(CX.date,e))?1:0}));CX.rowsDate=CX.date;CX.dirty=false}
+  if(CX.rowsDate!==CX.date||!CX.rows){CX.rows=E.map(e=>({id:e.id,cu:e.cu,nm:e.nm,o:Object.assign({},e.o||{}),c:Object.assign({},e.c||{}),rm:e.rm||'',saved:true,hid:true,cl:e.cl?1:0,rc:e.rc?1:0,snt:e.snt||{},ost:coOs(e),sw:e.sw||null,wt:(e.sw&&e.sw.length)?1:0,posted:coPosted(CX.date,e)||!!(e.sw&&e.sw.length),oo:((coPosted(CX.date,e)||(e.sw&&e.sw.length))&&!e.cl&&!e.rc&&!coPostedC(CX.date,e))?1:0}));CX.rowsDate=CX.date;CX.dirty=false}
   const rows=CX.rows,CL=custs();
   const blank=()=>({id:'',cu:'',nm:'',o:{},c:{},rm:'',txt:'',saved:false}),isBlank=r=>!r.cu&&!r.txt&&!Object.keys(r.o).length&&!Object.keys(r.c).length&&!(r.rm||'').trim();
   if(!rows.length||!isBlank(rows[rows.length-1]))rows.push(blank());
@@ -8665,7 +8665,7 @@ function drawCO(){const B=CP.body;B.textContent='';
   function mkRow(r){
     const tr=el('tr',(r.saved?'co-sv':'')+(r.hid?' co-hid':'')),t0=el('td','co-c0'),ci=el('input','co-cu'),cn=el('div','co-cn',r.cu?r.nm:''),sg=el('div','od-suggestions co-sg');
     r._tr=tr;ci.type='text';ci.placeholder='Code or name';ci.autocomplete='off';ci.value=r.cu||r.txt||'';t0.appendChild(ci);t0.appendChild(cn);t0.appendChild(sg);tr.appendChild(t0);
-    if(r.posted){tr.classList.add('co-pst');ci.disabled=true;t0.appendChild(el('div','co-pb'+((r.rc||r.oo)?' cl':''),(r.rc||r.oo)?'Order posted \u2022 collection open':'Posted \u2022 locked'))}
+    if(r.posted){tr.classList.add('co-pst');ci.disabled=true;t0.appendChild(el('div','co-pb'+((r.rc||r.oo)?' cl':''),(r.rc||r.oo)?((r.wt?'SAP order saved':'Order posted')+' \u2022 collection open'):'Posted \u2022 locked'))}
     else if(r.cl){tr.classList.add('co-pst','co-cl');ci.disabled=true;t0.appendChild(el('div','co-pb cl','Collection \u2022 locked'))}
     {const ov=Object.values(r.ost||{});if(!r.posted&&ov.length){ci.disabled=true;const f=ov.every(v=>v==='f');t0.appendChild(el('div','co-pb'+(f?'':' cl'),f?'Sales posted \u2022 locked':'Sales in Pending'))}}
     const pick=c=>{const ex=rows.find(x=>x!==r&&x.cu===c.code);if(ex){r.cu='';r.nm='';r.txt='';ci.value='';cn.textContent='';sg.textContent='';setMsg(ex.posted?'✗ '+c.name+' is already posted for this date. Posted entries are locked — use Quick Sales / Quick Collection for any new amount.':'✗ '+c.name+' is already in the table for this day','bad');return false}
@@ -8682,7 +8682,7 @@ function drawCO(){const B=CP.body;B.textContent='';
       const mk=(kind,cls,ph)=>{ph=k+'-'+ph;const i=el('input','co-n '+cls);i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder=ph;const v=r[kind][k];i.value=v?String(v):'';
         i.addEventListener('input',()=>{let t=i.value.replace(/[^0-9.]/g,'');const p=t.indexOf('.');if(p>=0)t=t.slice(0,p+1)+t.slice(p+1).replace(/\./g,'');if(t!==i.value)i.value=t;const n=parseFloat(t);if(n>0)r[kind][k]=n;else delete r[kind][k];CX.dirty=true;grow()});
         i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(i)}});return i};
-      const io=mk('o','o','Order'),ic=mk('c','c','Collection');if(r.posted){io.disabled=true;ic.disabled=!(r.rc||r.oo)}else if(r.cl)ic.disabled=true;if(r.ost&&r.ost[k])io.disabled=true;td.appendChild(io);td.appendChild(ic);tr.appendChild(td)});
+      const io=mk('o','o','Order'),ic=mk('c','c','Collection');if(r.posted){io.disabled=true;ic.disabled=!(r.rc||r.oo)}else if(r.cl){ic.disabled=true;io.disabled=true}if(r.ost&&r.ost[k])io.disabled=true;td.appendChild(io);td.appendChild(ic);tr.appendChild(td)});
     const tr0=el('td'),rm=el('input','co-n co-rm');rm.type='text';rm.placeholder='Remarks';rm.value=r.rm||'';if((r.posted&&!r.oo)||r.cl)rm.disabled=true;rm.addEventListener('input',()=>{r.rm=rm.value;CX.dirty=true;grow()});rm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextFrom(rm)}});tr0.appendChild(rm);tr.appendChild(tr0);
     const tx=el('td'),x=el('button','co-x','×');x.type='button';x.setAttribute('aria-label','Delete row');
     x.onclick=()=>{const ovs=Object.values(r.ost||{});if(ovs.includes('p')){alert('The sales of this entry are waiting in Pending Sales. Delete them from Pending Sales first.');return}if(r.posted||ovs.includes('f')){if(!confirm('This entry is already posted. Delete it from this table?\n\nThe Sales / Collection already posted in the app stays as it is (remove it from Database Correction if needed).'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}if(r.saved){if(!confirm('Delete this saved entry?'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}
@@ -8701,7 +8701,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     const date=CX.date;if(!date||date>today())return false;
     const old=coList(date),out=[];
     rows.forEach((r,i)=>{if(i<upto&&okRow(r)){r.id=r.id||(Date.now()+'-'+Math.random().toString(36).slice(2,7));r.saved=true;if(r._tr)r._tr.classList.add('co-sv');
-        out.push({id:r.id,cu:r.cu,nm:r.nm,o:Object.assign({},r.o),c:Object.assign({},r.c),rm:(r.rm||'').trim(),...(r.cl?{cl:1}:{}),...(r.rc?{rc:1}:{}),...(r.snt&&Object.keys(r.snt).length?{snt:r.snt}:{})})}
+        out.push({id:r.id,cu:r.cu,nm:r.nm,o:Object.assign({},r.o),c:Object.assign({},r.c),rm:(r.rm||'').trim(),...(r.cl?{cl:1}:{}),...(r.rc?{rc:1}:{}),...(r.sw&&r.sw.length?{sw:r.sw}:{}),...(r.snt&&Object.keys(r.snt).length?{snt:r.snt}:{})})}
       else if(r.id){const o=old.find(z=>z.id===r.id);if(o)out.push(o)}});
     CX.dirty=rows.slice(upto).some(r=>!isBlank(r));
     if(JSON.stringify(out)===JSON.stringify(old))return false;
@@ -8745,25 +8745,26 @@ function drawCO(){const B=CP.body;B.textContent='';
     const day=CX.date,M=R.master,hasC=e=>COL7.some(k=>(+(e.c||{})[k]||0)>0);
     if(!M||!M.cr){say('\u2717 Credit Limit data is not loaded yet','bad');return}
     /* plan: every order not yet sent (or deleted from Pending) becomes a pending sales bill; days limit = the customer's own, from the Credit Limit file */
-    const mk=()=>{const X=coGet(),E0=X[day]||[],L=ldX(),plan=[],bad=[];let N=0;
-      E0.forEach(e=>{if(!e.id)e.id=idX();if(!e.cl)N++;if(coPosted(day,e))return;
+    const mk=()=>{const X=coGet(),E0=X[day]||[],L=ldX(),plan=[],bad=[],W=[];let N=0;
+      E0.forEach(e=>{if(!e.id)e.id=idX();if(!e.cl)N++;(e.sw||[]).forEach(b=>W.push({e,b}));if(coPosted(day,e)||(e.sw&&e.sw.length))return;
         COL7.forEach(k=>{const amt=+(e.o||{})[k]||0;if(!(amt>0)||coSt(e,k,L))return;
           const cr=M.cr.find(x=>String(x.bp)===String(e.cu)&&String(x.cn).toLowerCase()===k.toLowerCase()),days=cr?parseInt(cr.dl):0;
           if(!cr||!(days>0)){bad.push((e.nm||e.cu)+' ('+k+')');return}
           plan.push({e,k,co:cr.co,amt,days})})});
-      return{X,plan,bad,N}};
+      return{X,plan,bad,N,W}};
     const q0=mk();
     if(q0.bad.length){say('\u2717 No company line / Days Limit in the Credit Limit file for: '+q0.bad.slice(0,4).join(', ')+(q0.bad.length>4?'\u2026':'')+'. Nothing was sent or locked.','bad');return}
-    if(!q0.plan.length&&!q0.N){say('Nothing new to send or lock for '+dd(day),'warn');return}
-    const tot0=q0.plan.reduce((a,x)=>a+x.amt,0);
-    const ok=await RDLUI.ask({title:'Lock collections & send sales?',msg:(q0.plan.length?q0.plan.length+' sales bill'+(q0.plan.length===1?'':'s')+' to Pending Sales \u2022 '+fm2(tot0)+'/=. Post them from there; until posted you can delete them from Pending Sales and correct the Order.':'')+(q0.plan.length&&q0.N?'\n\n':'')+(q0.N?q0.N+' customer'+(q0.N===1?'':'s')+' will be locked (with or without a collection). You will not be able to change or delete them after this \u2014 only the Admin can.\n\nCollections are not posted from here. Post them in Quick Collection / your software.':''),ok:'Send & lock',cancel:'Not now'});
+    if(!q0.plan.length&&!q0.N&&!q0.W.length){say('Nothing new to send or lock for '+dd(day),'warn');return}
+    const tot0=q0.plan.reduce((a,x)=>a+x.amt,0)+q0.W.reduce((a,x)=>a+(+x.b.amt||0),0),nb0=q0.plan.length+q0.W.length;
+    const ok=await RDLUI.ask({title:'Lock collections & send sales?',msg:(nb0?nb0+' sales bill'+(nb0===1?'':'s')+' to Pending Sales \u2022 '+fm2(tot0)+'/=. Post them from there; until posted you can delete them from Pending Sales and correct the Order.':'')+(nb0&&q0.N?'\n\n':'')+(q0.N?q0.N+' customer'+(q0.N===1?'':'s')+' will be locked (with or without a collection). You will not be able to change or delete them after this \u2014 only the Admin can.\n\nCollections are not posted from here. Post them in Quick Collection / your software.':''),ok:'Send & lock',cancel:'Not now'});
     if(!ok)return;
     const q=mk(),L2=ldX(),n0=L2.sd.length;
     if(q.bad.length){say('\u2717 Could not match: '+q.bad.slice(0,3).join(', '),'bad');return}
+    const plk=[];q.W.forEach(w=>{const b=Object.assign({},w.b);const lb=String(b.lb||'').toLowerCase();delete b.lb;b.ds=today();b.at=Date.now();L2.sd.push(b);const kk='o|'+b.post+'|'+coNorm(b.nm)+'|'+lb;L2.pl=L2.pl||{};if(!L2.pl[kk]){L2.pl[kk]=1;plk.push(kk)}});
     q.plan.forEach(p=>{const id=idX();L2.sd.push({id,co:p.co,cu:p.e.cu,nm:p.e.nm,amt:p.amt,post:day,days:p.days,ds:today(),at:Date.now(),coe:p.e.id+'|'+p.k});p.e.snt=Object.assign({},p.e.snt,{[p.k]:id})});
-    (q.X[day]||[]).forEach(e=>{e.cl=1;delete e.rc});
+    (q.X[day]||[]).forEach(e=>{e.cl=1;delete e.rc;delete e.sw});
     try{svX(L2)}catch(x){say('\u2717 Could not save on this device','bad');return}
-    try{coSet(q.X)}catch(x){try{L2.sd.length=n0;svX(L2)}catch(y){}say('\u2717 Could not save on this device','bad');return}
+    try{coSet(q.X)}catch(x){try{L2.sd.length=n0;plk.forEach(k=>delete L2.pl[k]);svX(L2)}catch(y){}say('\u2717 Could not save on this device','bad');return}
     (CX.rows||[]).forEach(r=>{const e=r.id&&(q.X[day]||[]).find(z=>z.id===r.id);if(e){r.snt=e.snt;r.cl=e.cl?1:0;r.rc=e.rc?1:0;r.oo=0}});
     CX.rows=null;CX.rowsDate=null;
     try{document.dispatchEvent(new Event('visibilitychange'))}catch(e){}
@@ -10905,6 +10906,34 @@ function relockAsk(kind,u,key,d,e,nm,draw0){var it=relockItem(kind,u,key,d,e);if
 function delItem(kind,hit,k){return{userEmail:String(hit.e._u).toLowerCase(),kind:kind,op:'delete',date:hit.d,newDate:hit.d,key:rid(kind,hit.e),tomb:k}}
 function actBtn(txt,label,bg,fg,fn){var b=el('button',null,txt);b.type='button';b.setAttribute('aria-label',label);b.style.cssText='border:0;background:'+bg+';color:'+fg+';font-size:18px;width:34px;height:34px;border-radius:10px;font-weight:700;margin-right:4px';b.onclick=fn;return b}
 /* Sales (RV) and Collection (DZ) posted by users */
+/* Admin adds an Order / Collection for one user, one date, one customer, one business. If the user already has an entry for that customer and date, the business is added to it (that business is replaced if it was there). */
+function addForm(extra,done){
+  var w=el('div'),inp={};w.style.cssText='max-height:60vh;overflow:auto';
+  var um=umap(),users={};Object.keys(um).forEach(function(k){var em=String(k).toLowerCase();if(em.indexOf('@')>0&&!users[em])users[em]=um[k]&&um[k].name||em});
+  function mk(key,label,node){w.appendChild(el('label','od-label',label));w.appendChild(node);inp[key]=node;return node}
+  var us=el('select','list-search');us.appendChild(new Option('Choose a user',''));Object.keys(users).sort(function(a,b){return users[a]>users[b]?1:-1}).forEach(function(em){us.appendChild(new Option(users[em]+' ('+((um[em]||{}).depot||'—')+')',em))});if(ST.u){Object.keys(users).forEach(function(em){if(users[em]===ST.u)us.value=em})}
+  mk('u','User',us);
+  var di=el('input','list-search');di.type='date';di.max=td();di.value=ST.from&&ST.from===ST.to?ST.from:'';mk('d','Date',di);
+  var ci=el('input','list-search');ci.type='text';ci.placeholder='Customer code or name';ci.setAttribute('list','et-addcu');mk('c','Customer (code or name)',ci);
+  var dl=el('datalist');dl.id='et-addcu';var M=null;try{M=window.RDL&&RDL.master}catch(e){}var cl=[];
+  if(M&&M.cr){var sn={};M.cr.forEach(function(r){var k=String(r.bp);if(!sn[k]){sn[k]=1;cl.push({code:k,name:r.nm||''});dl.appendChild(new Option(k+' — '+(r.nm||''),k))}})}w.appendChild(dl);
+  var bs=el('select','list-search');COL7.forEach(function(k){bs.appendChild(new Option(k,k))});if(ST.b)bs.value=ST.b;mk('b','Business',bs);
+  var io=el('input','list-search');io.type='number';io.step='any';mk('o','Order',io);
+  var ic=el('input','list-search');ic.type='number';ic.step='any';mk('cc','Collection',ic);
+  var ir=el('input','list-search');ir.type='text';mk('rm','Remarks (optional)',ir);
+  RDLUI.ask({title:'Add Order / Collection',msg:'Admin entry for one user, one date, one customer and one business.',node:w,ok:'Save'}).then(function(go){
+    if(!go)return;
+    var em=us.value,d=di.value,q=ci.value.trim(),k=bs.value,o=+io.value||0,c=+ic.value||0,err='';
+    var cu='',nm='';if(q){var lq=q.toLowerCase(),f=cl.filter(function(x){return x.code.toLowerCase()===lq})[0]||cl.filter(function(x){return x.name.toLowerCase()===lq})[0];
+      if(f){cu=f.code;nm=f.name}else if(cl.length){err='Customer not found in the customer list.'}else{nm=q}}
+    if(!em)err='Choose a user.';else if(!d||d>td())err='Choose a date (not after today).';else if(!q)err='Enter the customer.';else if(!(o>0||c>0))err=err||'Enter an Order or a Collection amount.';
+    if(err){RDLUI.alert('Cannot save',err).then(function(){addForm(extra,done)});return}
+    var m=entryMap('co',extra),hit=null;Object.keys(m).forEach(function(kk){var h=m[kk];if(!hit&&h.d===d&&String(h.e._u||'').toLowerCase()===em&&((cu&&String(h.e.cu)===cu)||String(h.e.nm||'').toLowerCase()===nm.toLowerCase()))hit=h});
+    var e,key;
+    if(hit){e=strip_(hit.e);e.o=Object.assign({},e.o||{});e.c=Object.assign({},e.c||{});key=rid('co',hit.e)}
+    else{key='adm-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);e={id:key,cu:cu,nm:nm,o:{},c:{},rm:''}}
+    if(o>0)e.o[k]=o;else delete e.o[k];if(c>0)e.c[k]=c;else delete e.c[k];if(ir.value.trim())e.rm=ir.value.trim();
+    send([{userEmail:em,kind:'co',op:'edit',date:d,newDate:d,key:key,entry:e}],done)})}
 function drawLedger(box,draw){
   var kind=ST.tab,L=J('rdl.ledger.v1',{}),seen={},df=kind==='rv'?'post':'date';
   var rows=(L[kind]||[]).filter(function(x){if(!x||!x._u||seen[x._u+'|'+x.bill])return false;seen[x._u+'|'+x.bill]=1;
@@ -10989,6 +11018,19 @@ function open(){
       da.onclick=function(){RDLUI.ask({title:'Delete all '+rows.length+' shown row(s)?',msg:'Only what the current filter shows. This changes the users’ data and cannot be undone.',ok:'Delete',danger:true}).then(function(ok){if(!ok)return;
         var m=entryMap(ST.tab,sc.rows),done={},items=[],local=[];rows.forEach(function(x){if(done[x.k])return;done[x.k]=1;var h=m[x.k];if(h&&h.e._u&&String(h.e.id||'').indexOf('up|')!==0)items.push(delItem(ST.tab,h,x.k));else local.push(x.k)});
         delKeys(local);send(items,draw)})};box.appendChild(da)}
+    /* ---- Admin: unlock everything the filter shows (e.g. one customer + one date) ---- */
+    if(rows.length&&(ST.tab==='co'||ST.tab==='dcr')){
+      var m2=entryMap(ST.tab,sc.rows),seen2={},un=[];
+      rows.forEach(function(x){if(seen2[x.k])return;seen2[x.k]=1;var h=m2[x.k];if(!h||!h.e._u||String(h.e.id||'').indexOf('up|')===0)return;
+        var locked=ST.tab==='co'?!!h.e.cl:!!h.e.posted;if(!locked)return;if(unlWait(ST.tab,h.e._u,rid(ST.tab,h.e),h.e))return;un.push(unlockItem(ST.tab,h.e,h.d))});
+      var ua=el('button','st-btn','Unlock all '+un.length+' locked entr'+(un.length===1?'y':'ies')+' shown');ua.type='button';ua.style.cssText='background:#e6f6ec;color:#0b7a4b;margin-top:10px';
+      if(!un.length){ua.disabled=true;ua.textContent='Nothing locked in the shown rows'}
+      ua.onclick=function(){RDLUI.ask({title:'Unlock '+un.length+' entr'+(un.length===1?'y':'ies')+'?',msg:'Only the locked entries the current filter shows'+(ST.q?' (customer: '+ST.q+')':'')+(ST.from?' ('+fd(ST.from)+(ST.to&&ST.to!==ST.from?' – '+fd(ST.to):'')+')':'')+'. The users correct them and post again.',ok:'Unlock all'}).then(function(ok){if(ok)send(un,draw)})};
+      box.appendChild(ua)}
+    /* ---- Admin: add one account (date + customer + business) for a user ---- */
+    if(ST.tab==='co'){
+      var ad=el('button','st-btn','+ Add Order / Collection for a user');ad.type='button';ad.style.cssText='background:#e8f0fe;color:#0a49b5;margin-top:10px';
+      ad.onclick=function(){addForm(sc.rows,draw)};box.appendChild(ad)}
     if(ST.tab==='co'){box.appendChild(msg);return}   /* the old 'choose your own Excel file' way is gone: the Report Excel above needs no file */
     if(false){
       /* default-format Excel: your own Collection & Order file (kept on Drive) + the dates and customers of the filtered rows */
@@ -11348,7 +11390,8 @@ function analyze(P){
   var ledK=new Set((L.rv||[]).map(function(z){return z.bill+'|'+z.co+'|'+z.cu})),
       outK=new Set((raw.out||[]).map(function(z){return z.bill+'|'+z.co+'|'+z.cu})),
       sdK=new Set((L.sd||[]).filter(function(z){return z.doc}).map(function(z){return z.doc+'|'+z.co+'|'+z.cu})),
-      man={};
+      man={},wK=new Set();
+  (function(){var X=J(CKEY,{});Object.keys(X).forEach(function(d){(X[d]||[]).forEach(function(e){(e.sw||[]).forEach(function(b){wK.add(b.doc+'|'+b.co+'|'+b.cu)})})})})();
   (L.rv||[]).forEach(function(z){if(z.sap||!/^RV-\d/.test(String(z.bill)))return;var k=z.cu+'|'+z.co+'|'+z.post+'|'+z.amt;man[k]=(man[k]||0)+1});
   var out=P.rows.map(function(r){
     var o=Object.assign({},r),lb=COMAP[r.co],cu=names.get(r.cu);o.lb=lb||'';
@@ -11360,18 +11403,18 @@ function analyze(P){
     var k3=r.bill+'|'+o.coT+'|'+o.cuT,k3b=r.bill+'|'+r.co+'|'+r.cu;
     if(ledK.has(k3)||ledK.has(k3b)){o.st='posted';o.why='Already posted';return o}
     if(sdK.has(k3)||sdK.has(k3b)){o.st='indraft';o.why='Already in Pending Sales';return o}
+    if(wK.has(k3)||wK.has(k3b)){o.st='waiting';o.why='Already saved in the app (goes to Pending Sales at the final lock)';return o}
     if(outK.has(k3)||outK.has(k3b)){o.st='inout';o.why='Already in the Outstanding data';return o}
     var mk=o.cuT+'|'+o.coT+'|'+r.post+'|'+r.amt;if(man[mk]>0){man[mk]--;o.st='manual';o.why='Same customer, company, date and amount is already posted by hand';return o}
     o.st='new';o.why='';return o});
   return out}
-var STL={new:['Will go to Pending Sales','#0b6b3a','#d8f7ea'],posted:['Already posted','#555','#eee'],indraft:['Already in Pending Sales','#555','#eee'],inout:['Already in Outstanding','#555','#eee'],manual:['Posted by hand already','#8a5a00','#fff1cf'],nocust:['Customer not found','#a11','#fde8e6'],badco:['Unknown company','#a11','#fde8e6'],future:['Future date','#a11','#fde8e6']};
+var STL={new:['Will be saved in the app','#0b6b3a','#d8f7ea'],waiting:['Already saved in the app','#555','#eee'],posted:['Already posted','#555','#eee'],indraft:['Already in Pending Sales','#555','#eee'],inout:['Already in Outstanding','#555','#eee'],manual:['Posted by hand already','#8a5a00','#fff1cf'],nocust:['Customer not found','#a11','#fde8e6'],badco:['Unknown company','#a11','#fde8e6'],future:['Future date','#a11','#fde8e6']};
 
 /* ---- 3. save: Drafts + Collection & Order entries ---- */
-function counted(r){return r.st==='new'||r.st==='posted'||r.st==='indraft'||r.st==='inout'||r.st==='manual'}
+function counted(r){return r.st==='new'||r.st==='waiting'||r.st==='posted'||r.st==='indraft'||r.st==='inout'||r.st==='manual'}
 function apply(rows){
   var L=ledger(),nw=rows.filter(function(r){return r.st==='new'}),all=rows.filter(counted),i;
-  nw.forEach(function(r){L.sd.push({id:nowId(),co:r.coT,cu:r.cuT,nm:r.nmApp,amt:r.amt,post:r.post,days:r.days,due:r.due,doc:r.bill,sap:1,ds:today(),at:Date.now()})});
-  all.forEach(function(r){L.pl['o|'+r.post+'|'+norm(r.nmApp)+'|'+r.lb.toLowerCase()]=1});
+  /* SAP bills are only SAVED in the app (inside the day's entry, e.sw). They go to Pending Sales when the final 'Lock collections & send sales to Pending Sales' button is pressed. */
   var S=J(SKEY,null);if(!S||!S.b)S={b:{}};
   all.forEach(function(r){S.b[r.coT+'|'+r.bill+'|'+r.cuT]={d:r.post,cu:r.cuT,nm:r.nmApp,lb:r.lb,amt:r.amt}});
   var aff={};all.forEach(function(r){aff[r.post+'|'+r.cuT]={d:r.post,cu:r.cuT,nm:r.nmApp}});
@@ -11380,7 +11423,8 @@ function apply(rows){
   Object.keys(aff).forEach(function(g){var a=aff[g],o={};Object.keys(sums[g]||{}).forEach(function(k){o[k]=r2(sums[g][k])});
     var list=X[a.d]||(X[a.d]=[]),e=null;
     for(i=0;i<list.length;i++){if(String(list[i].cu)===String(a.cu)||norm(list[i].nm)===norm(a.nm)){e=list[i];break}}
-    if(e){e.o=Object.assign({},e.o||{},o);if(!e.cu)e.cu=a.cu}else list.push({id:'sap|'+a.d+'|'+a.cu,cu:a.cu,nm:a.nm,o:o,c:{},rm:''});
+    if(e){e.o=Object.assign({},e.o||{},o);if(!e.cu)e.cu=a.cu}else{e={id:'sap|'+a.d+'|'+a.cu,cu:a.cu,nm:a.nm,o:o,c:{},rm:''};list.push(e)}
+    nw.forEach(function(r){if(r.post!==a.d||String(r.cuT)!==String(a.cu))return;e.sw=e.sw||[];if(e.sw.some(function(b){return b.doc===r.bill&&String(b.co)===String(r.coT)&&String(b.cu)===String(r.cuT)}))return;e.sw.push({id:nowId(),co:r.coT,cu:r.cuT,nm:r.nmApp,lb:r.lb,amt:r.amt,post:r.post,days:r.days,due:r.due,doc:r.bill,sap:1})});
     if(ord.indexOf(a.d)<0)ord.push(a.d)});
   /* write: the ledger first (the important one); nothing else is touched if it fails */
   try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){throw new Error('Could not save on this device (storage full?). Nothing was changed.')}
@@ -11418,7 +11462,7 @@ function draw(state){
   top.appendChild(bk);top.appendChild(el('h2',null,'Daily Collection & Order (SAP)'));P.appendChild(top);
   var c=el('div','st-card');P.appendChild(c);
   c.appendChild(el('h3',null,'SAP Sales File'));
-  c.appendChild(el('p','hint','Upload the sales file downloaded from SAP (Document type RV). Every bill keeps its real Billing Document number and goes to Pending Sales. The day’s Collection & Order entries are made from it, so you get the same Excel. Nothing is posted until you press Post in Pending Sales.'));
+  c.appendChild(el('p','hint','Upload the sales file downloaded from SAP (Document type RV). Every bill keeps its real Billing Document number and is saved in the app. The day’s Collection & Order entries are made from it. Then write the collections in Collection & Order and press Lock collections & send sales to Pending Sales: that sends the bills to Pending Sales. Nothing is posted until you press Post there.'));
   var fi=el('input');fi.type='file';fi.accept='.xlsx';fi.hidden=true;
   var pick=el('button','st-btn',state&&state.rows?'Choose another file':'Choose the SAP sales file');pick.type='button';pick.onclick=function(){fi.click()};c.appendChild(pick);c.appendChild(fi);
   var msg=el('div','stt');c.appendChild(msg);
@@ -11438,7 +11482,7 @@ function preview(P,S){
   var c=el('div','st-card');P.appendChild(c);c.appendChild(el('h3',null,S.name));
   var sm=el('div','hint');sm.style.cssText='font-size:14px;line-height:1.7';
   var lines=[rows.length+' bill'+(rows.length===1?'':'s')+' read from the file • '+money(tot(rows)),
-    nw.length+' new bill'+(nw.length===1?'':'s')+' → Pending Sales • '+money(tot(nw))];
+    nw.length+' new bill'+(nw.length===1?'':'s')+' → saved in the app • '+money(tot(nw))];
   var oth=ok.length-nw.length;if(oth)lines.push(oth+' already in the app (not added again) — still counted in the Excel');
   if(skipBad.length||S.bad.length)lines.push('⚠ '+(skipBad.length+S.bad.length)+' line'+(skipBad.length+S.bad.length===1?'':'s')+' NOT taken (see the red lines below)');
   lines.forEach(function(t){var d=el('div',null,t);if(t.charAt(0)==='⚠'){d.style.color='#a11';d.style.fontWeight='700'}sm.appendChild(d)});c.appendChild(sm);
@@ -11460,13 +11504,13 @@ function preview(P,S){
   if(S.bad.length){var bx=el('div','stt bad');bx.style.textAlign='left';bx.appendChild(el('div',null,'These lines of the file are NOT taken:'));
     S.bad.forEach(function(b){bx.appendChild(el('div',null,'• Row '+b.line+(b.bill?' • '+b.bill:'')+(b.nm?' • '+b.nm:'')+' — '+b.why))});c.appendChild(bx)}
   var act=el('div','od-actions');c.appendChild(act);
-  var go=el('button','st-btn',nw.length?'Save '+nw.length+' bill'+(nw.length===1?'':'s')+' to Pending Sales + make Excel entries':'Make the Excel entries only (nothing new for Pending Sales)');go.type='button';
+  var go=el('button','st-btn',nw.length?'Save '+nw.length+' bill'+(nw.length===1?'':'s')+' in the app + make Excel entries':'Make the Excel entries only (nothing new to save)');go.type='button';
   if(!ok.length){go.disabled=true;go.textContent='Nothing to save'}
   var cn=el('button','st-btn od-clear','Cancel');cn.type='button';cn.onclick=function(){draw(null)};act.appendChild(go);act.appendChild(cn);
   var st=el('div','stt');c.appendChild(st);
   go.onclick=async function(){
     var ds=ok.map(function(r){return r.post}).filter(function(d,i,a){return a.indexOf(d)===i}).sort();
-    var q='Bills to Pending Sales: '+nw.length+' ('+money(tot(nw))+')\nCollection & Order entries for: '+ds.map(dmy).join(', ')+'\n\nNothing is posted now. You post each bill from Pending Sales.';
+    var q='Bills to save in the app: '+nw.length+' ('+money(tot(nw))+')\nCollection & Order entries for: '+ds.map(dmy).join(', ')+'\n\nNothing goes to Pending Sales now. Write the collections in Collection & Order, then press Lock collections & send sales to Pending Sales.';
     var yes=window.RDLUI&&RDLUI.ask?await RDLUI.ask({title:'Save this SAP file?',msg:q,ok:'Save'}):confirm(q);if(!yes)return;
     go.disabled=true;
     try{var res=apply(rows);try{window.dispatchEvent(new Event('rdl:dcr'))}catch(e){}try{document.dispatchEvent(new Event('visibilitychange'))}catch(e){}
@@ -11475,7 +11519,7 @@ function preview(P,S){
 function done(P,S){
   var c=el('div','st-card');P.appendChild(c);var r=S.done,to=r.dates[r.dates.length-1];
   c.appendChild(el('h3',null,'✓ Saved'));
-  c.appendChild(el('p','hint',r.drafts+' bill'+(r.drafts===1?'':'s')+' saved in Pending Sales • '+r.entries+' customer entr'+(r.entries===1?'y':'ies')+' made for '+r.dates.map(dmy).join(', ')+'.'));
+  c.appendChild(el('p','hint',r.drafts+' bill'+(r.drafts===1?'':'s')+' saved in the app (not in Pending Sales yet) • '+r.entries+' customer entr'+(r.entries===1?'y':'ies')+' made for '+r.dates.map(dmy).join(', ')+'.'));
   var act=el('div','od-actions');c.appendChild(act);var st=el('div','stt');
   var dl=el('button','st-btn','Download Excel');dl.type='button';
   dl.onclick=async function(){st.className='stt';st.textContent='Making the file…';try{var x=await makeExcel(to);st.className='stt ok';st.textContent='✓ '+x.days+' day'+(x.days===1?'':'s')+' • '+x.n+' entr'+(x.n===1?'y':'ies')+' downloaded'+(x.r.missing?' • Your official name / SAP ID is not in your Profile yet':'')+(x.r.partial?' • Earlier months could not be loaded from the server':'')}catch(e){st.className='stt bad';st.textContent='✗ '+(e&&e.message||'Could not make the file')}};
