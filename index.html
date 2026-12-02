@@ -2479,7 +2479,7 @@ function applyTombsLocal(tombs){
   if(!Array.isArray(tombs)||!tombs.length)return 0;
   var n=0,X=jget('rdl.coe.v1'),V=jget('rdl.visit.v1'),L=jget('rdl.ledger.v1'),cx=0,cv=0,cl=0;
   tombs.forEach(function(t){if(!t||!t.key)return;
-    if(t.kind==='co'&&X&&typeof X==='object'){Object.keys(X).forEach(function(d){if(!Array.isArray(X[d]))return;var a=X[d].filter(function(e){return !(e&&e.id&&String(e.id)===String(t.key)&&!((+e.at||0)>(+t.at||0)))});   /* an entry made AFTER the delete (same SAP id, entered again) stays */if(a.length!==X[d].length){n+=X[d].length-a.length;X[d]=a;cx=1}})}
+    if(t.kind==='co'&&X&&typeof X==='object'){Object.keys(X).forEach(function(d){if(!Array.isArray(X[d]))return;if(t.date&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&d!==t.date)return;var a=X[d].filter(function(e){return !(e&&e.id&&String(e.id)===String(t.key)&&!((+e.at||0)>(+t.at||0)))});   /* an entry made AFTER the delete (same SAP id, entered again) stays */if(a.length!==X[d].length){n+=X[d].length-a.length;X[d]=a;cx=1}})}
     else if(t.kind==='dcr'&&V&&Array.isArray(V.visits)){var b=V.visits.filter(function(e){return !(e&&String(e.id||[e.date,e.cu,e.tin,e.tout].join('~'))===String(t.key)&&!((+e.at||0)>(+t.at||0)))});if(b.length!==V.visits.length){n+=V.visits.length-b.length;V.visits=b;cv=1}}
     else if((t.kind==='rv'||t.kind==='dz')&&L&&Array.isArray(L[t.kind])){var gone=[];
       L[t.kind]=L[t.kind].filter(function(x){var hit=x&&!x._adm&&String(x.bill)===String(t.key)&&(+x.pt||0)<=(+t.at||0);if(hit)gone.push(x);return !hit});
