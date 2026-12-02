@@ -4750,14 +4750,14 @@ function pendSummary(sx,GS,o){
   if(o.chips){const row=sx.appendChild(el('div','rq'));o.chips.forEach(([lab,key])=>{const b=el('button',null,lab),on=PCF.has(key);b.type='button';if(on)b.className='on';b.setAttribute('aria-pressed',on);
     b.onclick=()=>{if(PCF.has(key)){if(PCF.size<2)return;PCF.delete(key)}else PCF.add(key);o.rebuild()};row.appendChild(b)})}
   if(!GS.length)return;
-  const bar=sx.appendChild(el('div','pc-bar')),info=el('span','pc-i'),btn=el('button','st-btn','Post Selected');btn.type='button';bar.appendChild(info);bar.appendChild(btn);
+  const bar=sx.appendChild(el('div','pc-bar')),info=el('span','pc-i'),btn=el('button','st-btn','Post Selected'),btnD=el('button','st-btn pc-delsel','Delete Selected'),brow=el('div','pc-brow');btn.type='button';btnD.type='button';bar.appendChild(info);brow.appendChild(btn);brow.appendChild(btnD);bar.appendChild(brow);
   const wrap=sx.appendChild(el('div','sq-scroll')),tb=el('table','sq-tbl pc-tbl'),th=el('thead'),hr=el('tr'),tbd=el('tbody'),tf=el('tfoot');
   const allC=mkCk(),h0=el('th','pc-c0');h0.appendChild(allC);hr.appendChild(h0);hr.appendChild(el('th','pc-c1','Customer'));o.cols.forEach(c=>hr.appendChild(el('th','num',c[0])));hr.appendChild(el('th',null,''));
   th.appendChild(hr);tb.appendChild(th);tb.appendChild(tbd);tb.appendChild(tf);wrap.appendChild(tb);
   const openSet=new Set();
   const chosen=()=>GS.reduce((a,s)=>a.concat(s.cks.filter(x=>x.ck.checked).reduce((b,x)=>b.concat(x.blks.filter(z=>z.isConnected)),[])),[]);
   const updInfo=()=>{const sel=chosen(),tot=sel.reduce((a,b)=>a+(b._amt?b._amt():0),0);
-    info.textContent=sel.length?sel.length+' bill'+(sel.length===1?'':'s')+' • '+money(tot):'';btn.disabled=!sel.length;
+    info.textContent=sel.length?sel.length+' bill'+(sel.length===1?'':'s')+' • '+money(tot):'';btn.disabled=!sel.length;btnD.disabled=!sel.length;
     const live=GS.filter(x=>blksOf(x).length),on=live.filter(x=>x.gck.checked).length;allC.checked=!!live.length&&on===live.length;allC.indeterminate=on>0&&on<live.length};
   const sync=s=>{if(s.rc){s.rc.checked=s.gck.checked;s.rc.indeterminate=s.gck.indeterminate}updInfo()};
   GS.forEach(s=>{s.gck.addEventListener('change',()=>sync(s));s.cks.forEach(x=>x.ck.addEventListener('change',()=>sync(s)))});
@@ -4779,6 +4779,14 @@ function pendSummary(sx,GS,o){
       if(openSet.has(s.cu)){const dr=el('tr','pc-dt'),dc=el('td'),dl=el('div','pc-dl');dc.colSpan=o.cols.length+3;bl.forEach(b=>{const i=b._info?b._info():null;if(i)dl.appendChild(el('div',null,o.line(i)))});dc.appendChild(dl);dr.appendChild(dc);tbd.appendChild(dr)}});
     const ft=el('tr','pc-tot');ft.appendChild(el('td','pc-c0'));ft.appendChild(el('td','pc-c1','Total • '+n));o.cols.forEach((c,i)=>ft.appendChild(el('td','num',c[2]===false?String(tot[i]):pcQ(tot[i]))));ft.appendChild(el('td'));tf.appendChild(ft);updInfo()};
   GS.forEach(s=>{s.gx.addEventListener('input',e=>{if(e.target.type!=='checkbox')refresh()});s.gx.addEventListener('change',e=>{if(e.target.type!=='checkbox')refresh()})});
+  /* Delete Selected: removes the pending bills of every ticked customer in one go (same effect as pressing each customer's bin, one confirmation) */
+  btnD.onclick=async()=>{const sel=chosen(),ids=sel.map(b=>b._id).filter(Boolean);if(!ids.length)return;
+    const cust=GS.filter(s=>s.cks.some(x=>x.ck.checked&&x.blks.some(z=>z.isConnected))),tt=sel.reduce((a,b)=>a+(b._amt?b._amt():0),0),
+      txt=cust.length+' customer'+(cust.length===1?'':'s')+' • '+ids.length+' bill'+(ids.length===1?'':'s')+' • '+money(tt)+'. The bills stay open.';
+    const ok=window.RDLUI&&RDLUI.ask?await RDLUI.ask({title:'Delete all selected pending bills?',msg:txt,ok:'Delete'}):confirm('Delete all selected pending bills? '+txt);if(!ok)return;
+    const L2=ld();window.RDLDDEL&&RDLDDEL(L2,ids);L2[o.key]=(L2[o.key]||[]).filter(e=>!ids.includes(e.id));try{sv(L2)}catch(e){return}
+    PEND_NOTE={k:'ok',t:'✓ Deleted '+ids.length+' pending bill'+(ids.length===1?'':'s')+' of '+cust.length+' customer'+(cust.length===1?'':'s')+'.'};
+    cards();document.dispatchEvent(new Event('visibilitychange'));o.rebuild()};
   btn.onclick=async()=>{const sel=chosen();if(!sel.length)return;const tot=sel.reduce((a,b)=>a+(b._amt?b._amt():0),0),txt=sel.length+' bill'+(sel.length===1?'':'s')+' • '+money(tot)+'. Post now?';
     const ok=window.RDLUI&&RDLUI.ask?await RDLUI.ask({title:'Post selected bills?',msg:txt,ok:'Post'}):confirm('Post selected bills? '+txt);if(!ok)return;
     const used=new Map();let done=0,left=0;sel.forEach(b=>{if(b._post(used)){done++;b._ok=1}else left++});
@@ -11787,6 +11795,9 @@ html body .sq-dock,html body .sq-bar{bottom:80px!important}
 .pc-sum .pc-bar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:4px 0 10px}
 .pc-sum .pc-i{flex:none;font-size:13px;font-weight:700;color:#12306b;text-align:center}
 .pc-sum .pc-i:empty{display:none}
+.pc-sum .pc-brow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pc-sum .pc-bar .st-btn.pc-delsel{background:linear-gradient(#e74c3c,#b9301f);color:#fff;border-color:#b9301f}
+.pc-sum .pc-bar .st-btn.pc-delsel:disabled{background:linear-gradient(#f3c9c4,#ecb5ae);color:#fff;opacity:.75}
 .pc-sum .pc-bar .st-btn{width:auto;flex:none;margin:0;padding:6px 16px;font-size:12.5px;border-radius:8px;min-height:0}
 .pc-sum .pc-tbl th,.pc-sum .pc-tbl td{white-space:nowrap}
 .pc-sum .pc-tbl .pc-c0{position:sticky;left:0;z-index:3;width:26px;min-width:26px;max-width:26px;padding:4px 2px;text-align:center;background:#fff}
