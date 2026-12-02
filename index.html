@@ -13704,5 +13704,28 @@ html body #ddash .lg p em{text-align:right;white-space:nowrap}
 html body #ddash .lg p b{text-align:right;margin:0;padding:0;min-width:0;white-space:nowrap}
 }
 </style>
+<style id="rdl-desk-tone">
+/* Desktop only (>=1000px): softer red RDL + light yellow accents that glow on the deep-blue header/sidebar; smaller bell & profile icons. Phone untouched. */
+@media (min-width:1000px){
+html body #ddHdr h1 span,
+html body #ddSide .dd-rdl{color:#f2303f;text-shadow:0 1px 0 #00000038,0 0 10px #f2303f55}
+html body #ddHdr .dd-tm small,
+html body #ddHdr .dd-ds b{color:#ffd21f}
+html body #ddHdr .dd-dep::before{background:#ffc400}
+html body #ddSide .dd-nav button.on{border-left-color:#ffd21f}
+html body #ddHdr .dd-ib:focus-visible,
+html body #ddSide .dd-nav button:focus-visible{outline-color:#ffd21f}
+html body #ddHdr h1{font-size:23px;align-items:baseline}
+html body #ddHdr h1 span{font-size:36px;font-weight:900;letter-spacing:-.5px}
+html body #ddSide .dd-brand b{font-size:15px}
+html body #ddSide .dd-rdl{font-size:24px;font-weight:900}
+html body #ddHdr .dd-tools{gap:11px}
+html body #ddHdr .dd-ib{width:36px;height:36px;border-width:1.5px}
+html body #ddHdr .dd-ib svg{width:19px;height:19px}
+html body #ddHdr .dd-bl .dd-bell{width:21px;height:21px}
+html body #ddHdr .dd-ib i{top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;font:700 10px/13px system-ui,sans-serif}
+html body #ddHdr .dd-pf::after{width:10px;height:10px;border-width:2px}
+}
+</style>
 </body>
 </html>
