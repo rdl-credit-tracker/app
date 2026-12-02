@@ -11574,8 +11574,40 @@ function parseSap(Rw){
     rows.push({line:i,bill:bl,co:co,cu:cu,nm:nm,amt:am,post:post,due:due,days:days})});
   return{rows:rows,bad:bad}}
 
+/* ---- 1b. bills saved by the OLD SAP upload still wait inside the Collection & Order entries (e.sw) until a "Lock entries" of that date: send them to Pending Sales now ---- */
+function release(){
+  try{
+    if(window.RDL_ROLE==='admin')return 0;
+    var X=J(CKEY,null);if(!X)return 0;
+    var cur=J(LKEY,null);if(localStorage.getItem(LKEY)&&!(cur&&cur.rv))return 0;   /* unreadable ledger: touch nothing */
+    var L=ledger();L.sd=L.sd||[];L.pl=L.pl||{};
+    var raw=J(MKEY,{})||{},have={},n=0,found=0;
+    var key=function(doc,co,cu){return doc+'|'+co+'|'+cu};
+    (L.rv||[]).concat(raw.out||[]).forEach(function(z){have[key(z.bill,z.co,z.cu)]=1});
+    L.sd.forEach(function(z){if(z.doc)have[key(z.doc,z.co,z.cu)]=1});
+    var bill={};(L.rv||[]).forEach(function(z){bill[key(z.bill,z.co,z.cu)]=1});L.sd.forEach(function(z){if(z.doc)bill[key(z.doc,z.co,z.cu)]=1});   /* bills that are in Posted or Pending Sales */
+    Object.keys(X).forEach(function(d){(Array.isArray(X[d])?X[d]:[]).forEach(function(e){
+      if(!e||e._u||!e.sw||!e.sw.length)return;
+      var left=[];
+      e.sw.forEach(function(w){
+        var b=Object.assign({},w),lb=String(b.lb||'').toLowerCase();delete b.lb;
+        b.post=b.post||d;b.nm=b.nm||e.nm;b.cu=b.cu||e.cu;
+        if(!(+b.days>0)&&b.due)b.days=Math.round((new Date(b.due+'T00:00:00')-new Date(b.post+'T00:00:00'))/864e5);
+        if(!b.doc||!b.co||!(+b.amt>0)){left.push(w);return}
+        found=1;
+        var k=key(b.doc,b.co,b.cu);b.id=b.id||('sapw-'+k);
+        if(!have[k]&&!(L.ddel&&L.ddel[b.id])){b.sap=1;b.ds=today();b.at=Date.now();L.sd.push(b);have[k]=bill[k]=1;n++}
+        if(lb&&bill[k])L.pl['o|'+b.post+'|'+norm(b.nm)+'|'+lb]=1});
+      if(left.length)e.sw=left;else delete e.sw})});
+    if(!found)return 0;
+    localStorage.setItem(LKEY,JSON.stringify(L));          /* the bills are saved first; only then removed from the waiting list */
+    localStorage.setItem(CKEY,JSON.stringify(X));
+    return n}
+  catch(e){return 0}}
+
 /* ---- 2. check every bill against the app ---- */
 function analyze(P){
+  release();
   var m=R.master||{cr:[],out:[]},raw=J(MKEY,{})||{},L=ledger(),t0=today();
   var names=new Map(),cos=new Map(),line=new Set();
   (m.cr||[]).forEach(function(r){var k=String(r.bp);if(!names.has(k))names.set(k,{cu:r.bp,nm:r.nm});var c=String(r.co);if(!cos.has(c))cos.set(c,r.co);line.add(k+'|'+c)});
@@ -11707,7 +11739,10 @@ function done(P,S){
   var co=el('button','st-btn od-clear','Order entry');co.type='button';co.onclick=function(){if(R.openCOE)R.openCOE(to,'order')};
   act.appendChild(dr);act.appendChild(co);c.appendChild(st)}
 R.openSapUpload=function(){if(window.RDL_ROLE==='admin')return;if(!page())return;draw(null);showPg()};
-window.RDL_SAP={parse:parseSap,analyze:analyze,apply:apply,makeExcel:makeExcel};
+/* every time a Pending page opens, first free any bill still waiting from the old SAP upload */
+if(R.openDrafts){var od0=R.openDrafts;R.openDrafts=function(){release();return od0.apply(this,arguments)}}
+setTimeout(function(){if(release())try{document.dispatchEvent(new Event('visibilitychange'))}catch(e){}},1500);
+window.RDL_SAP={parse:parseSap,analyze:analyze,apply:apply,makeExcel:makeExcel,release:release};
 })();
 </script>
 
