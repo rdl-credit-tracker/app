@@ -13719,6 +13719,17 @@ html body #ddHdr h1{font-size:23px;align-items:baseline}
 html body #ddHdr h1 span{font-size:36px;font-weight:900;letter-spacing:-.5px}
 html body #ddSide .dd-brand b{font-size:15px}
 html body #ddSide .dd-rdl{font-size:24px;font-weight:900}
+/* glass-bubble icon style (same as the phone header bell): translucent white ring, glossy top highlight, white glyph */
+html body #ddHdr .dd-ib{color:#fff;border:1px solid #ffffff59;background:linear-gradient(150deg,#ffffff4d,#ffffff14);box-shadow:0 7px 11px -4px #04205f99,0 1px 0 #ffffff55,inset 0 2px 3px #ffffffa0,inset 0 -4px 7px #0a2f8a55;overflow:visible}
+html body #ddHdr .dd-ib::before{content:"";position:absolute;left:22%;right:22%;top:7%;height:40%;border-radius:50% 50% 60% 60%/80% 80% 40% 40%;background:linear-gradient(#ffffff80,#ffffff08);pointer-events:none}
+html body #ddHdr .dd-ib svg{filter:drop-shadow(0 1px 1.5px #04205f66);position:relative}
+html body #ddHdr .dd-bl{border:1px solid #ffffff59;background:linear-gradient(150deg,#ffffff4d,#ffffff14);box-shadow:0 7px 11px -4px #04205f99,0 1px 0 #ffffff55,inset 0 2px 3px #ffffffa0,inset 0 -4px 7px #0a2f8a55}
+html body #ddHdr .dd-bl .dd-bell path{fill:#fff!important}
+html body #ddHdr .dd-bl .dd-bell path[stroke]{fill:none!important;stroke:none}
+html body #ddHdr .dd-bl .dd-bell{filter:drop-shadow(0 1px 1.5px #04205f66)}
+html body #ddHdr .dd-pf img{position:relative}
+html body #ddSide .dd-nav button svg{border-radius:50%;border:1px solid #ffffff59;background:linear-gradient(180deg,#ffffff66 0,#ffffff00 48%) top/56% 42% no-repeat,linear-gradient(150deg,#ffffff4d,#ffffff14);box-shadow:0 7px 11px -4px #04205f99,0 1px 0 #ffffff40,inset 0 2px 3px #ffffffa0,inset 0 -4px 7px #0a2f8a55}
+html body #ddSide .dd-nav button:active svg{box-shadow:0 2px 5px -2px #04205f99,inset 0 2px 3px #ffffffa0,inset 0 -3px 5px #0a2f8a55}
 html body #ddHdr .dd-tools{gap:11px}
 html body #ddHdr .dd-ib{width:36px;height:36px;border-width:1.5px}
 html body #ddHdr .dd-ib svg{width:19px;height:19px}
