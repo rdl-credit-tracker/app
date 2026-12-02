@@ -1883,6 +1883,39 @@ window.RDLBILLTRACE=function(L,x,u){
     if(back<=0.005){if(L.pl)delete L.pl[key];if(L.px)delete L.px[key]}
     if(ch)localStorage.setItem('rdl.coe.v1',JSON.stringify(X))
   }catch(e){}};
+/* SELF-HEAL (permanent): an Order that is marked 'Posted' in Collection & Order must still have its Sales bill (Pending Sales or Posted). When the bill is gone
+   (deleted by the admin, on any phone, in any order) the Order amount, its 'Posted' lock and a SAP-made entry that became empty are removed automatically.
+   Collections are never touched here. Orders waiting inside SAP-hold (sw) are never touched. Safe to run again and again. Returns the number of things cleaned. */
+window.RDLHEAL=function(){
+  var n=0;
+  try{
+    var CM={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'},COLS=['RPL','RNL','PCL','REXIME','RBCL','Jenphar','NLS'];
+    var N=function(v){return String(v||'').toLowerCase().replace(/\s+/g,' ').trim()};
+    var L=jget('rdl.ledger.v1'),X=jget('rdl.coe.v1');if(!isObj(L)||!isObj(L.pl))return 0;
+    var from=new Date(Date.now()-150*864e5).toISOString().slice(0,10),back={};
+    [(L.rv||[]),(L.sd||[])].forEach(function(a){a.forEach(function(y){if(!y||y._adm||y._u||!y.post)return;var lb=CM[String(y.co)];if(!lb)return;back[y.post+'|'+N(y.nm)+'|'+lb.toLowerCase()]=1;back[y.post+'|#'+String(y.cu)+'|'+lb.toLowerCase()]=1})});
+    var has=function(d,e,lb){var l=lb.toLowerCase();return !!(back[d+'|'+N(e.nm)+'|'+l]||(e.cu&&back[d+'|#'+String(e.cu)+'|'+l]))},cx=0,cl=0;
+    if(isObj(X))Object.keys(X).forEach(function(d){if(d<from||!Array.isArray(X[d]))return;
+      X[d]=X[d].filter(function(e){if(!isObj(e)||e._u)return true;
+        var touched=0;
+        COLS.forEach(function(lb){var v=e.o&&+e.o[lb]>0;if(!v)return;var key='o|'+d+'|'+N(e.nm)+'|'+lb.toLowerCase();
+          if(!(L.pl[key]||(e.snt&&e.snt[lb])))return;                                   /* never posted: not ours */
+          if((e.sw||[]).some(function(b){return String(b.lb||'').toLowerCase()===lb.toLowerCase()}))return;   /* still waiting in SAP-hold */
+          if(has(d,e,lb))return;                                                         /* the bill still exists */
+          delete e.o[lb];if(e.snt)delete e.snt[lb];if(L.pl[key]){delete L.pl[key];cl=1}if(L.px&&L.px[key]){delete L.px[key];cl=1}touched++;n++});
+        if(touched){cx=1;
+          var any=COLS.some(function(k){return (+(e.o||{})[k]||0)>0||(+(e.c||{})[k]||0)>0})||!!String(e.rm||'').trim()||(e.sw&&e.sw.length)||(e.ul&&Object.keys(e.ul).length);
+          if(!any&&String(e.id||'').indexOf('sap|')===0)return false}                    /* a SAP-made entry with nothing left is removed */
+        return true});
+      if(!X[d].length)delete X[d]});
+    Object.keys(L.pl).forEach(function(k){var p=k.split('|');if(p[0]!=='o'||p[1]<from)return;     /* a 'Posted' mark of an Order with no bill and no entry value */
+      var l=p[3],hit=back[p[1]+'|'+p[2]+'|'+l];if(hit)return;
+      var e=null;if(isObj(X)&&Array.isArray(X[p[1]]))e=X[p[1]].filter(function(q){return isObj(q)&&N(q.nm)===p[2]})[0];
+      if(e&&e.o&&COLS.some(function(c){return c.toLowerCase()===l&&+e.o[c]>0}))return;   /* handled above (or waiting) */
+      delete L.pl[k];if(L.px)delete L.px[k];cl=1;n++});
+    if(cx&&isObj(X))jset('rdl.coe.v1',X);if(cl)jset('rdl.ledger.v1',L)
+  }catch(e){}
+  return n};
 function mergeOwn(strict,onlyIfOther){
   return api('getOwnBackup',null,true).then(function(j){
     if(!j||j.empty||!j.data)return false;
@@ -2446,16 +2479,18 @@ function applyTombsLocal(tombs){
   if(!Array.isArray(tombs)||!tombs.length)return 0;
   var n=0,X=jget('rdl.coe.v1'),V=jget('rdl.visit.v1'),L=jget('rdl.ledger.v1'),cx=0,cv=0,cl=0;
   tombs.forEach(function(t){if(!t||!t.key)return;
-    if(t.kind==='co'&&X&&typeof X==='object'){Object.keys(X).forEach(function(d){if(!Array.isArray(X[d]))return;var a=X[d].filter(function(e){return !(e&&e.id&&String(e.id)===String(t.key))});if(a.length!==X[d].length){n+=X[d].length-a.length;X[d]=a;cx=1}})}
-    else if(t.kind==='dcr'&&V&&Array.isArray(V.visits)){var b=V.visits.filter(function(e){return !(e&&String(e.id||[e.date,e.cu,e.tin,e.tout].join('~'))===String(t.key))});if(b.length!==V.visits.length){n+=V.visits.length-b.length;V.visits=b;cv=1}}
+    if(t.kind==='co'&&X&&typeof X==='object'){Object.keys(X).forEach(function(d){if(!Array.isArray(X[d]))return;var a=X[d].filter(function(e){return !(e&&e.id&&String(e.id)===String(t.key)&&!((+e.at||0)>(+t.at||0)))});   /* an entry made AFTER the delete (same SAP id, entered again) stays */if(a.length!==X[d].length){n+=X[d].length-a.length;X[d]=a;cx=1}})}
+    else if(t.kind==='dcr'&&V&&Array.isArray(V.visits)){var b=V.visits.filter(function(e){return !(e&&String(e.id||[e.date,e.cu,e.tin,e.tout].join('~'))===String(t.key)&&!((+e.at||0)>(+t.at||0)))});if(b.length!==V.visits.length){n+=V.visits.length-b.length;V.visits=b;cv=1}}
     else if((t.kind==='rv'||t.kind==='dz')&&L&&Array.isArray(L[t.kind])){var gone=[];
       L[t.kind]=L[t.kind].filter(function(x){var hit=x&&!x._adm&&String(x.bill)===String(t.key)&&(+x.pt||0)<=(+t.at||0);if(hit)gone.push(x);return !hit});
       if(gone.length){n+=gone.length;cl=1;L.del=L.del||{};L.del[t.key]=Math.max(+L.del[t.key]||0,+t.at||0);
         if(t.kind==='rv'&&window.RDLBILLTRACE){if(cx){jset('rdl.coe.v1',X);cx=0}gone.forEach(function(x){RDLBILLTRACE(L,x,'')});X=jget('rdl.coe.v1')}}}});
   if(cx&&X)jset('rdl.coe.v1',X);if(cv&&V)jset('rdl.visit.v1',V);if(cl&&L)jset('rdl.ledger.v1',L);
   return n}
+function healLocal(){var n=0;sysW=1;try{n=window.RDLHEAL?RDLHEAL():0}catch(e){}finally{sysW=0}if(n)LS.setItem('rdlgate.bkdirty','1');return n}
 function pullAdminEdits(){
   if(!S||S.role!=='user'||aeBusy||LS.getItem('rdlgate.owner')!=='user')return Promise.resolve();
+  try{healLocal()}catch(e){}
   aeBusy=1;
   return api('myAdminEdits',null,true).then(function(j){
     var tch=0;sysW=1;try{tch=applyTombsLocal((j&&j.tombs)||[])}catch(e){}finally{sysW=0}   /* what an admin deleted stays deleted on EVERY phone of this user (the server remembers it) */
@@ -2506,6 +2541,9 @@ function checkFixed(){
       if(ok){a.fx=1;ch=1;api('userFixed',{kind:a.kind,date:(a.kind==='rv'||a.kind==='dz')?a.key:a.date,brief:a.brief,why:a.unl?'unlock':'delete'},true).catch(function(){a.fx=0;LS.setItem('rdlgate.enotes',JSON.stringify(nl.slice(0,60)))})}});
     if(ch)LS.setItem('rdlgate.enotes',JSON.stringify(nl.slice(0,60)))}catch(e){}}
 setInterval(checkFixed,60000);setTimeout(checkFixed,6000);
+/* once, shortly after the user's app opens: clean orders whose bill is gone, then reload ONCE so the screens show the clean data */
+setTimeout(function(){try{if(!S||S.role!=='user'||LS.getItem('rdlgate.owner')!=='user')return;var n=healLocal();
+  if(n){var g=0;try{g=sessionStorage.getItem('rdl.healrl')}catch(e){}if(!g){try{sessionStorage.setItem('rdl.healrl','1')}catch(e){}goReload()}}}catch(e){}},2500);
 function checkAdminEdits(){try{checkFixed()}catch(e){}if(onHomePage()&&!panelOn&&document.visibilityState==='visible'&&hasAuth())pullAdminEdits().catch(function(){})}
 setInterval(checkAdminEdits,120000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(checkAdminEdits,3000)});
@@ -11581,7 +11619,7 @@ function apply(rows){
   Object.keys(aff).forEach(function(g){var a=aff[g],o={};Object.keys(sums[g]||{}).forEach(function(k){o[k]=r2(sums[g][k])});
     var list=X[a.d]||(X[a.d]=[]),e=null;
     for(i=0;i<list.length;i++){if(String(list[i].cu)===String(a.cu)||norm(list[i].nm)===norm(a.nm)){e=list[i];break}}
-    if(e){e.o=Object.assign({},e.o||{},o);if(!e.cu)e.cu=a.cu}else{e={id:'sap|'+a.d+'|'+a.cu,cu:a.cu,nm:a.nm,o:o,c:{},rm:''};list.push(e)}
+    if(e){e.o=Object.assign({},e.o||{},o);if(!e.cu)e.cu=a.cu}else{e={id:'sap|'+a.d+'|'+a.cu,cu:a.cu,nm:a.nm,o:o,c:{},rm:'',at:Date.now()};list.push(e)}
     nw.forEach(function(r){if(r.post!==a.d||String(r.cuT)!==String(a.cu))return;e.sw=e.sw||[];if(e.sw.some(function(b){return b.doc===r.bill&&String(b.co)===String(r.coT)&&String(b.cu)===String(r.cuT)}))return;e.sw.push({id:nowId(),co:r.coT,cu:r.cuT,nm:r.nmApp,lb:r.lb,amt:r.amt,post:r.post,days:r.days,due:r.due,doc:r.bill,sap:1})});
     if(ord.indexOf(a.d)<0)ord.push(a.d)});
   /* write: the ledger first (the important one); nothing else is touched if it fails */
