@@ -1748,6 +1748,14 @@ function loadGIS(cb){
 function initGIS(auto){google.accounts.id.initialize({client_id:CFG.cid,callback:onCred,auto_select:!!auto,cancel_on_tap_outside:false});gis=true}
 var emailChg=null,signing=false,reloading=false;
 function goReload(){if(reloading)return;reloading=true;location.reload()}
+/* NEW DATA never reloads the page by itself while the person is working: it is saved quietly and a card in Data Hub says 'new data is waiting - take it now' */
+window.__t0=window.__t0||Date.now();window.__updWait=window.__updWait||[];
+function userBusy(){try{var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button)$/.test(a.type))return true;
+  var q=document.querySelectorAll('.pg.on input,.pg.on textarea');for(var i=0;i<q.length;i++){var x=q[i];if(/^(hidden|checkbox|radio|file|button)$/.test(x.type))continue;if(x.offsetParent&&String(x.value||'').trim()!=='')return true}}catch(e){}return false}
+function updDot(){try{document.body.classList.add('rdl-upd');var b=document.getElementById('rgx-hub');if(b&&!document.getElementById('rgx-updot')){var d=document.createElement('i');d.id='rgx-updot';d.style.cssText='position:absolute;top:4px;left:calc(50% + 12px);width:11px;height:11px;border-radius:50%;background:#f59e0b;border:2px solid #fff;pointer-events:none;z-index:3';b.appendChild(d)}}catch(e){}}
+function deferReload(msg){if(window.__updWait.indexOf(msg)<0)window.__updWait.push(msg);updDot()}
+window.rdlDefer=deferReload;
+function idleStart(){try{return (Date.now()-window.__t0)<20000&&onHomePage()&&!panelOn&&!userBusy()}catch(e){return false}}   /* just opened, still on the home screen, nothing typed: nothing can be lost */
 function onCred(r){
   if(emailChg){var ef=emailChg;emailChg=null;ef(r.credential);return}   /* credential of the NEW Gmail, used only by Change Gmail */
   if(!r||!r.credential)return;
@@ -1767,7 +1775,7 @@ function needTok(allowPrompt){return new Promise(function(res,rej){
 function api(action,body,noPrompt,again){
   return needTok(noPrompt?false:true).then(function(t){
     var o={action:action,token:t};for(var k in body)o[k]=body[k];
-    var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},40000):0;
+    var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},(action==='putData'||action==='getData'?90000:40000)):0;
     return fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()},function(e){clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'Server is slow. Please try again.':'No internet. Please try again.')}).then(function(j){
       if(j&&j.session&&j.session.t){try{LS.setItem('rdlgate.sess',JSON.stringify(j.session))}catch(e){}}
       if(j&&!j.ok&&/^SESSION_EXPIRED/.test(String(j.error))&&!again){LS.removeItem('rdlgate.sess');return api(action,body,noPrompt,1)}
@@ -2123,15 +2131,23 @@ function pushData(o){o=o||{};
     var chg=o.all||!old||!old.db||old.db[k]!==cur.db[k]||(S&&S.root&&(!old.led||old.led[k]!==cur.led[k]));
     if(chg)pick.push(k)});
   if(!pick.length){status('Nothing new to publish','ok');return Promise.resolve('কোনো ডিপোতে নতুন কিছু নেই, তাই কিছু পাঠানো হয়নি।')}
-  var send={};pick.forEach(function(k){send[k]=b.by[k]});
-  return api('putData',{depots:send,base:verMap(),force:!!(o.force&&S&&S.root)},!!o.quiet).then(function(j){
-    var v=verMap();Object.keys(j.vers||{}).forEach(function(k){v[k]=j.vers[k]});jset('rdlgate.ver',v);LS.setItem('rdlgate.vsig',vsigOf(v));
+  /* sent in small batches: one big call (all depots) can take longer than the phone waits and then shows 'Server is slow' although the server finishes */
+  var batches=[],BS=6;for(var q=0;q<pick.length;q+=BS)batches.push(pick.slice(q,q+BS));
+  var done=0,chain=Promise.resolve();
+  batches.forEach(function(bt,bi){chain=chain.then(function(){
+    if(bi>0&&!o.quiet)status('Publishing… '+done+' of '+pick.length+' depots','warn');
+    var send={};bt.forEach(function(k){send[k]=b.by[k]});
+    return api('putData',{depots:send,base:verMap(),force:!!(o.force&&S&&S.root)},!!o.quiet).then(function(j){
+      var v=verMap();Object.keys(j.vers||{}).forEach(function(k){v[k]=j.vers[k]});jset('rdlgate.ver',v);LS.setItem('rdlgate.vsig',vsigOf(v));
+      var d=jget('rdlgate.dsig')||{db:{},led:{}};d.db=d.db||{};d.led=d.led||{};
+      bt.forEach(function(k){d.db[k]=cur.db[k];d.led[k]=cur.led[k]});
+      jset('rdlgate.dsig',d);done+=bt.length})})});
+  return chain.then(function(){
     var d=jget('rdlgate.dsig')||{db:{},led:{}};d.db=d.db||{};d.led=d.led||{};
-    pick.forEach(function(k){d.db[k]=cur.db[k];d.led[k]=cur.led[k]});
     b.names.forEach(function(k){if(d.db[k]===undefined)d.db[k]=cur.db[k];if(d.led[k]===undefined)d.led[k]=cur.led[k]});
     jset('rdlgate.dsig',d);LS.setItem('rdlgate.sig',sigNow());
-    var t='Published to '+pick.length+' depot(s): '+pick.map(function(n){return n+' ('+b.by[n].out.length+' bills, '+b.by[n].cr.length+' credit lines)'}).join('; ')+(b.un?'. ⚠ '+b.un+' row(s) without Depot were NOT published.':'');
-    status('Published '+hhmm(),b.un?'warn':'ok');return t})}
+    var t='Published to '+pick.length+' depot(s): '+pick.map(function(n){return n+' ('+b.by[n].out.length+' bills, '+b.by[n].cr.length+' credit lines)'}).join('; ')+(b.un?'. \u26a0 '+b.un+' row(s) without Depot were NOT published.':'');
+    status('Published '+hhmm(),b.un?'warn':'ok');return t},function(e){if(done)status('Only '+done+' of '+pick.length+' depots were published. Press again to send the rest.','warn');throw e})}
 var pubBusy=0,pubT=null,lastPubMsg='';
 function pubFail(e){var m=msgOf(e);status('Not published: '+m,'warn');
   if(/^CONFLICT/.test(m)&&m!==lastPubMsg)toast('অন্য এডমিন আগে আপডেট করেছেন। আপনার বদল পাঠানো হয়নি। Data Hub থেকে "সর্বশেষ তথ্য নিন" চাপুন।');
@@ -2397,17 +2413,17 @@ function autoMerge(){
   return api('backupStatus',{},true).then(function(j){bkRender(j);
     var mg=jget('rdlgate.merged')||{},p=j.users.filter(function(u){var t=u.last?Date.parse(u.last):0;return t&&t>(+mg[u.email]||0)});
     var sg=p.map(function(u){return u.email+'@'+u.last}).join('|');
-    if(p.length&&sg!==pndSig){pndSig=sg;setTimeout(function(){toast('নতুন ডাটা এসেছে: '+p.length+' জন ইউজার। Data Hub থেকে ডাটাবেজে নিন।')},4300)}   /* after other messages, so two never sit on top of each other */
+    if(p.length&&sg!==pndSig){pndSig=sg;updDot()}   /* after other messages, so two never sit on top of each other */
     if(!p.length)pndSig=''
   }).catch(function(){}).then(function(){amBusy=0})}
 /* any person: work saved from my OTHER device is added to this one when I come back to it */
 function syncOther(){
   if(!S||sxBusy||!hasAuth())return Promise.resolve();
   sxBusy=1;
-  return mergeOwn(false,true).then(function(ch){if(ch){toast('Data from your other device was added');setTimeout(function(){if(onHomePage()&&!panelOn)location.reload()},1500)}}).catch(function(){}).then(function(){sxBusy=0})}
+  return mergeOwn(false,true).then(function(ch){if(ch){deferReload('আপনার অন্য ফোনের তথ্য')}}).catch(function(){}).then(function(){sxBusy=0})}
 function adminPull(){
   if(!S||S.role!=='admin'||apBusy||!onHomePage()||panelOn||document.visibilityState!=='visible'||!LS.getItem('rdl.master.v1'))return Promise.resolve();
-  apBusy=1;return pullData(false,true).then(function(c){if(c){toast('New data from another admin — reloading…');setTimeout(function(){location.reload()},900)}else return publishDirty()}).catch(function(){}).then(function(){apBusy=0})}
+  apBusy=1;return pullData(false,true).then(function(c){if(c){if(idleStart()){toast('New data from another admin — reloading…');setTimeout(function(){location.reload()},900)}else deferReload('অন্য এডমিনের নতুন তথ্য')}else return publishDirty()}).catch(function(){}).then(function(){apBusy=0})}
 var apBusy=0;
 setInterval(function(){pullBkStatus().then(autoMerge).then(adminPull).then(pullEditNotices)},300000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(function(){syncOther().then(autoMerge).then(adminPull).then(pullEditNotices)},2500)});
@@ -2494,7 +2510,7 @@ function pullAdminEdits(){
   aeBusy=1;
   return api('myAdminEdits',null,true).then(function(j){
     var tch=0;sysW=1;try{tch=applyTombsLocal((j&&j.tombs)||[])}catch(e){}finally{sysW=0}   /* what an admin deleted stays deleted on EVERY phone of this user (the server remembers it) */
-    var list=(j&&j.edits)||[];if(!list.length){if(tch){LS.setItem('rdlgate.bkdirty','1');return autoBackup(true).catch(function(){}).then(function(){goReload();throw new Error('__reload')})}return}
+    var list=(j&&j.edits)||[];if(!list.length){if(tch){LS.setItem('rdlgate.bkdirty','1');return autoBackup(true).catch(function(){}).then(function(){if(idleStart()){goReload();throw new Error('__reload')}deferReload('এডমিন আপনার এন্ট্রি মুছেছেন')})}return}
     var ids=[],blocks=[],infos=[];
     sysW=1;try{list.forEach(function(ed){var info=edInfo(ed);infos.push(info);applyAdminEdit(ed);ids.push(ed.id);blocks.push(edBlock(ed,info,list.length===1))})}finally{sysW=0}
     LS.setItem('rdlgate.bkdirty','1');
@@ -2503,7 +2519,7 @@ function pullAdminEdits(){
     LS.setItem('rdlgate.admtitle',list.length===1||same?OPT[ops[ops.length-1]]:'এডমিন আপনার '+list.length+'টি এন্ট্রিতে পরিবর্তন করেছেন');
     try{var ug=list[list.length-1];if(ug)LS.setItem('rdlgate.admgo',JSON.stringify({kind:ug.kind,date:(ug.kind==='rv'||ug.kind==='dz')?'':(ug.newDate||ug.date),op:infos[infos.length-1].op}));else LS.removeItem('rdlgate.admgo')}catch(x){}
     try{var nl=enList();list.forEach(function(ed,ix){var inf=infos[ix];nl.unshift({id:'u'+ed.id,at:ed.at||Date.now(),by:ed.by,kind:ed.kind,op:inf.op==='relock'?'relock':ed.op,date:(ed.kind==='rv'||ed.kind==='dz')?ed.key:(ed.newDate||ed.date),brief:inf.nm,chg:inf.chg,mine:1,key:String(ed.key||''),unl:inf.op==='unlock'?1:0})});LS.setItem('rdlgate.enotes',JSON.stringify(nl.slice(0,60)))}catch(x){}
-    return api('ackAdminEdits',{ids:ids},true).then(function(){return autoBackup(true)}).catch(function(){}).then(function(){goReload();throw new Error('__reload')})
+    return api('ackAdminEdits',{ids:ids},true).then(function(){return autoBackup(true)}).catch(function(){}).then(function(){if(idleStart()){goReload();throw new Error('__reload')}deferReload('এডমিন আপনার এন্ট্রি বদলেছেন')})
   }).then(function(){aeBusy=0},function(e){aeBusy=0;if(e&&e.message==='__reload')throw e})}
 function purgeGone(){
   return api('listUsers',null,true).then(function(j){
@@ -2543,7 +2559,7 @@ function checkFixed(){
 setInterval(checkFixed,60000);setTimeout(checkFixed,6000);
 /* once, shortly after the user's app opens: clean orders whose bill is gone, then reload ONCE so the screens show the clean data */
 setTimeout(function(){try{if(!S||S.role!=='user'||LS.getItem('rdlgate.owner')!=='user')return;var n=healLocal();
-  if(n){var g=0;try{g=sessionStorage.getItem('rdl.healrl')}catch(e){}if(!g){try{sessionStorage.setItem('rdl.healrl','1')}catch(e){}goReload()}}}catch(e){}},2500);
+  if(n){var g=0;try{g=sessionStorage.getItem('rdl.healrl')}catch(e){}if(!g){try{sessionStorage.setItem('rdl.healrl','1')}catch(e){}if(idleStart())goReload();else deferReload('ডাটা পরিষ্কার হয়েছে')}}}catch(e){}},2500);
 function checkAdminEdits(){try{checkFixed()}catch(e){}if(onHomePage()&&!panelOn&&document.visibilityState==='visible'&&hasAuth())pullAdminEdits().catch(function(){})}
 setInterval(checkAdminEdits,120000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(checkAdminEdits,3000)});
@@ -2559,8 +2575,8 @@ function afterLogin(){
     if(S.role==='admin'){if(!LS.getItem('rdl.master.v1'))return restoreAdmin().then(function(ok){if(ok){goReload();throw new Error('__reload')}
       if(!S.root)return pullData(false).then(function(c){if(c){LS.setItem('rdlgate.owner','admin');goReload();throw new Error('__reload')}})});LS.setItem('rdlgate.owner','admin')}
     if(S.role==='user')LS.setItem('rdlgate.owner','user');
-    if(S.role==='user')return mergeOwn(false,true).then(function(){return pullData(false)}).then(function(changed){if(changed){toast('New data received — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}});
-    if(S.role==='admin')return mergeOwn(false,true).then(function(){return pullData(false,true)}).then(function(changed){if(changed){toast('New data from another admin — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}}).then(function(){return publishDirty()})
+    if(S.role==='user')return mergeOwn(false,true).then(function(){return pullData(false)}).then(function(changed){if(changed){if(idleStart()){toast('New data received — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}deferReload('নতুন তথ্য এসেছে')}});
+    if(S.role==='admin')return mergeOwn(false,true).then(function(){return pullData(false,true)}).then(function(changed){if(changed){if(idleStart()){toast('New data from another admin — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}deferReload('অন্য এডমিনের নতুন তথ্য')}}).then(function(){return publishDirty()})
   }).then(loadPerms).then(pullAdminEdits).then(function(){return backupIfDue()}).then(function(){return pullAlerts()}).then(function(){return pullBkStatus()}).then(function(){return autoMerge()}).catch(function(e){
     if(e.message==='__reload')return;
     if(/ACCESS_DENIED/.test(e.message)&&/is not allowed/.test(e.message))return forcedOut(msgOf(e));   /* ONLY when the admin really removed this person; a Google check that merely failed or expired never signs anyone out or wipes data */
@@ -2813,6 +2829,7 @@ function buildHub(){
   function run(b,label,fn){var tt=b.__t||b,o=tt.textContent;b.disabled=true;tt.textContent=label;
     fn().then(function(t){if(t){rep.textContent=t;rep.style.display='block'}}).catch(function(e){status(msgOf(e),'bad');rep.textContent=msgOf(e);rep.style.display='block'}).then(function(){b.disabled=false;tt.textContent=o})}
   function go(pg2){try{window.RDL.admin.open(pg2)}catch(e){status('Could not open the page','bad')}}
+  if(window.__updWait&&window.__updWait.length){card('নতুন তথ্য আছে — এখন নিন','am','ref',function(b){b.disabled=true;(b.__t||b).textContent='নেওয়া হচ্ছে…';setTimeout(function(){location.reload()},300)},window.__updWait.join(' • ')+'। চাপলে পেজ একবার রিলোড হবে। না চাপলেও পরের বার অ্যাপ খুললে নিজে বসে যাবে।')}
   var dpSec=sec('ডিপো ডেটা','wh','linear-gradient(#3b8cf0,#0a56c8)');
   if(S.role==='admin'){
     card('সর্বশেষ তথ্য নিন','hero','ref',function(b){run(b,'দেখা হচ্ছে…',function(){
@@ -12502,6 +12519,7 @@ html body #home{padding:0!important}
 #ddSide .dd-nav button:hover{background:#ffffff14}
 #ddSide .dd-nav button.on{background:linear-gradient(90deg,#1f6fe8,#2f86f5);color:#fff;border-left-color:#ffd23f}
 #ddSide .dd-nav button:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
+body.rdl-upd #ddSide .dd-nav button[data-v="dhub"] .dd-dot{display:block!important;background:#f59e0b}
 #ddSide .dd-dot{width:10px;height:10px;border-radius:50%;margin-left:auto;background:#22c55e;border:2px solid #0b3d91;display:none}
 /* header */
 #ddHdr{display:flex;align-items:center;gap:18px;position:relative;padding:14px 22px;min-height:96px;border-radius:18px;background:linear-gradient(100deg,#0a2a6b,#0b3d91 60%,#1250d6);border:1px solid #0a2a6b;box-shadow:0 14px 26px -14px #0a2a6bcc;color:#fff;margin-bottom:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;box-sizing:border-box}
