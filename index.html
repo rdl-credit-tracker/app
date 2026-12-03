@@ -1775,7 +1775,7 @@ function needTok(allowPrompt){return new Promise(function(res,rej){
 function api(action,body,noPrompt,again){
   return needTok(noPrompt?false:true).then(function(t){
     var o={action:action,token:t};for(var k in body)o[k]=body[k];
-    var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},(action==='putData'||action==='getData'?90000:40000)):0;
+    var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},(action==='putBackup'?170000:(action==='putData'||action==='getData'?90000:40000))):0;
     return fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()},function(e){clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'Server is slow. Please try again.':'No internet. Please try again.')}).then(function(j){
       if(j&&j.session&&j.session.t){try{LS.setItem('rdlgate.sess',JSON.stringify(j.session))}catch(e){}}
       if(j&&!j.ok&&/^SESSION_EXPIRED/.test(String(j.error))&&!again){LS.removeItem('rdlgate.sess');return api(action,body,noPrompt,1)}
