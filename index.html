@@ -11605,7 +11605,11 @@ function release(){
         found=1;
         var k=key(b.doc,b.co,b.cu);b.id=b.id||('sapw-'+k);
         if(!have[k]&&!(L.ddel&&L.ddel[b.id])){b.sap=1;b.ds=today();b.at=Date.now();L.sd.push(b);have[k]=bill[k]=1;n++}
-        if(lb&&bill[k])L.pl['o|'+b.post+'|'+norm(b.nm)+'|'+lb]=1});
+        if(lb&&bill[k]&&e.o){   /* the old SAP upload had added this bill's amount into the typed Order: take it out again (SAP is sales only) and leave NO 'Posted' lock */
+          var ok=Object.keys(e.o).filter(function(q){return q.toLowerCase()===lb})[0];
+          if(ok){var left2=Math.round(((+e.o[ok]||0)-(+b.amt||0))*100)/100;if(left2>0.005)e.o[ok]=left2;else delete e.o[ok]}
+          if(e.snt)delete e.snt[ok||lb];
+          if(!(+(e.o||{})[ok]>0)){delete L.pl['o|'+b.post+'|'+norm(b.nm)+'|'+lb];if(L.px)delete L.px['o|'+b.post+'|'+norm(b.nm)+'|'+lb]}}});
       if(left.length)e.sw=left;else delete e.sw})});
     if(!found)return 0;
     localStorage.setItem(LKEY,JSON.stringify(L));          /* the bills are saved first; only then removed from the waiting list */
