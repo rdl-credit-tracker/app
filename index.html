@@ -10,8 +10,15 @@
 try{var p=JSON.parse(localStorage.getItem('rdl.prefs.v1')||'{}');if(p.theme==='dark'||(p.theme==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))d.dataset.theme='dark'}catch(e){}
 var t0=Date.now(),done=0;window.__rdlReveal=function(){if(done)return;done=1;d.classList.remove('rdl-boot')};
 function ready(){var m=document.getElementById('mdash');return(m&&m.children.length>2)||document.querySelector('#ddash .k')}
-function chk(){if(done)return;var t=Date.now()-t0;if(t>1200)window.__rdlReveal();else if(ready()&&t>150){setTimeout(window.__rdlReveal,160)}else setTimeout(chk,40)}
-setTimeout(chk,40);setTimeout(window.__rdlReveal,2000)})();
+function hz(){var h=document.getElementById('home');return(!h||!h.classList.contains('on'))?'-':h.style.zoom}   /* the Home screen is shrunk to fit the phone by script: until that value stops changing, the first draw looks 'zoomed in' */
+function fitNow(){try{window.__rdlTextFit&&window.__rdlTextFit();window.__rdlFitNow&&window.__rdlFitNow();window.__rdlTextFit&&window.__rdlTextFit()}catch(e){}}
+var lastZ=null,lastT=Date.now(),lastF=0;
+function chk(){if(done)return;var now=Date.now(),t=now-t0;
+ if(t>3500){fitNow();window.__rdlReveal();return}
+ if(ready()&&t>150){if(now-lastF>=120){lastF=now;fitNow()}var z=hz();if(z!==lastZ){lastZ=z;lastT=now}
+  if(z!==''&&now-lastT>=300){window.__rdlReveal();return}}
+ setTimeout(chk,40)}
+setTimeout(chk,40);setTimeout(window.__rdlReveal,3800)})();
 </script>
 <script>/* Pinch-zoom is allowed on Android / computers (people with weak eyesight can enlarge the text). iPhone / iPad keep zoom locked: Safari zooms the page by itself when a field with text smaller than 16px is tapped, and it would stay zoomed. */
 (function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -5787,8 +5794,8 @@ page('settheme','Theme Settings','settings',b=>{
 page('setrep','Reports','settings',b=>{
   const RR=()=>window.RDL||{},ck=s=>{const x=document.querySelector(s);if(x)x.click()},adm=window.RDL_ROLE==='admin';
   const I={sales:svg('<path d="M7 18a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 007 17h12v-2H7.4l1.1-2h7.5a2 2 0 001.7-1l3.6-6.5A1 1 0 0020.4 4H5.2l-.9-2z"/>'),wal:svg('<path d="M21 7H5a1 1 0 010-2h14V3H5a3 3 0 00-3 3v12a3 3 0 003 3h16a1 1 0 001-1V8a1 1 0 00-1-1zm-3 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>'),doc:svg('<path d="M6 2a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm7 1.5L18.5 9H13zM8 13h8v2H8zm0 4h8v2H8z"/>'),warn:svg('<path d="M12 2L1 21h22zm1 15h-2v-2h2zm0-4h-2V9h2z"/>'),clock:svg('<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11H7v-2h4V6h2z"/>'),bar:svg('<path d="M4 20h16v2H4zM5 10h3v8H5zm5-6h3v14h-3zm5 4h3v10h-3z"/>')};
-  const L=[['Sales Report','Sales register: search, filter and Excel',I.sales,G.green,()=>RR().openReg&&RR().openReg(['RV'])],
-   ['Collection Report','Collection register: search, filter and Excel',I.wal,G.blue,()=>RR().openReg&&RR().openReg(['DZ'])],
+  const L=[['Sales Report','Sales bills with Open / Close status, filter and Excel',I.sales,G.green,()=>RR().openSalesRpt&&RR().openSalesRpt()],
+   ['Collection Report','Collections against bills, TDS, balance, filter and Excel',I.wal,G.blue,()=>RR().openColRpt&&RR().openColRpt()],
    ['Sales & Collection Register','Sales and collection together',I.doc,G.purple,()=>RR().openReg&&RR().openReg(['RV','DZ'])],
    ['Sales Analysis Report','Customer-wise sales analysis (opens Customer Statement)',I.sales,G.green,()=>RR().openStatement&&RR().openStatement()],
    ['Collection Analysis Report','Customer-wise collection analysis (opens Customer Statement)',I.wal,G.blue,()=>RR().openStatement&&RR().openStatement()],
@@ -8952,6 +8959,32 @@ function drawRP(){const B=DRP.body;B.textContent='';
     else say('\u2717 '+bad.join(' \u2022 '),'bad')};
   c.appendChild(both);c.appendChild(st);B.appendChild(c)}
 R.openDailyReport=()=>{if(window.RDL_ROLE==='admin')return;RP.tab='co';RP.date=R.salesDay?R.salesDay():today();COT.from=COT.to=DCT.from=DCT.to=RP.date;COT.biz='';drawRP();show('dcre')};
+/* ---- Sales Report and Collection Report: two separate pages (the Sales & Collection Register is unchanged) ---- */
+const CMXR={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'};
+const rpCo=c=>{c=String(c);if(CMXR[c])return CMXR[c];try{const n=R.coName&&R.coName(c);if(n)return n}catch(e){}return c};
+function rpData(){const L=jget('rdl.ledger.v1',{})||{},rv=L.rv||[],dz=L.dz||[],m=R.master||jget('rdl.master.v1',{})||{};
+  const dep={};(m.cr||[]).forEach(r=>{if(r.dp&&!dep[r.bp])dep[r.bp]=r.dp});(m.out||[]).forEach(r=>{if(r.dp&&!dep[r.cu])dep[r.cu]=r.dp});
+  const key=(b,co,cu)=>b+'|'+co+'|'+cu,inv={};
+  (m.out||[]).forEach(r=>{inv[key(r.bill,r.co,r.cu)]=+r.amt||0});rv.forEach(r=>{inv[key(r.bill,r.co,r.cu)]=+r.amt||0});
+  const paid={};dz.forEach(z=>{paid[z.ag]=(paid[z.ag]||0)+(+z.col||0)+(+z.tds||0)});
+  return{rv,dz,dep,inv,paid,key,cos:[...new Set(rv.map(r=>rpCo(r.co)).concat(dz.map(z=>rpCo(z.co))))].sort()}}
+const SRT={from:addD(today(),-30),to:today(),biz:''},CRT={from:addD(today(),-30),to:today(),biz:''};
+const rnd=x=>Math.round(x*100)/100;
+function rpSales(S){const D=rpData();
+  return D.rv.filter(r=>r.post>=S.from&&r.post<=S.to&&(!S.biz||rpCo(r.co)===S.biz)).sort((a,b)=>(a.post<b.post?-1:a.post>b.post?1:String(a.bill).localeCompare(String(b.bill)))).map(r=>{
+    const pd=D.paid[D.key(r.bill,r.co,r.cu)]||0;
+    return[D.dep[r.cu]||'',r.nm||'',rpCo(r.co),String(r.bill),dd(r.post),dd(r.due),+r.amt||0,+r.days||0,pd>=(+r.amt||0)-0.5?'Close':'Open']})}
+function rpCol(S){const D=rpData();
+  return D.dz.filter(z=>z.date>=S.from&&z.date<=S.to&&(!S.biz||rpCo(z.co)===S.biz)).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:String(a.bill).localeCompare(String(b.bill)))).map(z=>{
+    const ag=String(z.ag||''),ab=ag.split('|')[0],ia=D.inv[ag]||0,col=+z.col||0,tds=+z.tds||0,bal=ia?rnd(ia-(D.paid[ag]||0)):0;
+    return[D.dep[z.cu]||'',z.nm||'',rpCo(z.co),String(z.bill),dd(z.date),ab,ia,col,tds,bal,rnd(col+tds),z.type||'',z.ref||'']})}
+const SRP=mkPage('rptsales','Sales Report',()=>window.RDL_openSet&&window.RDL_openSet('setrep')),CRP=mkPage('rptcol','Collection Report',()=>window.RDL_openSet&&window.RDL_openSet('setrep'));
+const sm=(rows,i)=>rnd(rows.reduce((a,r)=>a+(+r[i]||0),0));
+function drawSR(){const B=SRP.body;B.textContent='';SRT.to=SRT.to>today()?today():SRT.to;
+  entTable(B,{title:'Sales Report',st:SRT,bizList:rpData().cos,head:['Depot name','Customer name','Company','Billing Document','Posting date','Due Date','Bill Amount','Days','Status'],rows:rpSales,total:rows=>['Total','','','','','',sm(rows,6),'',''],sheet:'Sales Report',file:'Sales_Report'})}
+function drawCR(){const B=CRP.body;B.textContent='';
+  entTable(B,{title:'Collection Report',st:CRT,bizList:rpData().cos,head:['Depot name','Customer name','Company','Billing Document','Posting date','Against Bill','Bill Amount','Collected Amount','TDS','Balance','Total Settled','Payment Type','Cheque / BFTN No.'],rows:rpCol,total:rows=>['Total','','','','','','',sm(rows,7),sm(rows,8),'',sm(rows,10),'',''],sheet:'Collection Report',file:'Collection_Report'})}
+R.openSalesRpt=()=>{drawSR();show('rptsales')};R.openColRpt=()=>{drawCR();show('rptcol')};
 
 /* =====================================================  MORE page  ===================================================== */
 /* =====================================================  NOTES  (Tools > Notes, under Schedule). Key rdl.notes.v1 is inside Backup / Restore. Notes are never deleted automatically. ===================================================== */
@@ -13678,8 +13711,8 @@ html body #ddash .ac li b{margin-left:auto}
   function list(){
     var adm=window.RDL_ROLE==='admin';
     var a=[
-      ['Sales Report','Sales register: search, filter and Excel','g','i-sales',function(){R().openReg&&R().openReg(['RV'])}],
-      ['Collection Report','Collection register: search, filter and Excel','b','i-wal',function(){R().openReg&&R().openReg(['DZ'])}],
+      ['Sales Report','Sales bills with Open / Close status, filter and Excel','g','i-sales',function(){R().openSalesRpt&&R().openSalesRpt()}],
+      ['Collection Report','Collections against bills, TDS, balance, filter and Excel','b','i-wal',function(){R().openColRpt&&R().openColRpt()}],
       ['Sales & Collection Register','Sales and collection together','v','i-stmt',function(){R().openReg&&R().openReg(['RV','DZ'])}],
       ['Sales Analysis Report','Customer-wise sales analysis (opens Customer Statement)','g','i-sales',function(){R().openStatement&&R().openStatement()}],
       ['Collection Analysis Report','Customer-wise collection analysis and payment habit (opens Customer Statement)','b','i-wal',function(){R().openStatement&&R().openStatement()}],
