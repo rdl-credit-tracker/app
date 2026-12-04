@@ -5467,7 +5467,7 @@ async function editManual(x){
 const ALL={heads:['Customer Name','Company','Billing Document','Bill Type','Posting Date','Due Date / Against Bill','Bill Amount','Collected','TDS','Balance','Total Settled','Days / Payment Type','Status / Cheque No.'],empty:'No sales or collections posted yet. Use “Posting Center” in Tools.'};
 {const dst=document.createElement('style');dst.textContent=':is(#sales,#collection,#scr) .cs-dpt td.c-dp{position:sticky;left:0;z-index:2;background:#fff;white-space:normal;border-left:1px solid #e6eef9;min-width:96px;max-width:96px;width:96px;box-shadow:4px 0 6px -4px #0a3a9a30;vertical-align:middle}:is(#sales,#collection,#scr) .cs-dpt tbody tr:nth-child(even) td.c-dp{background:#f4f8ff}:is(#sales,#collection,#scr) .cs-dpt td.c-dp .chip-g{font-size:12px;word-break:break-word}html body :is(#sales,#collection,#scr) .cs-dpt th:first-child{position:sticky;left:0;z-index:4;min-width:96px!important;max-width:96px!important;width:96px}html body :is(#sales,#collection,#scr) .cs-dpt td.c-n2{left:96px!important}html body :is(#sales,#collection,#scr) .cs-dpt thead th:nth-child(2){position:sticky;left:96px;z-index:3}html body :is(#sales,#collection,#scr) .cs-dpt tr.cs-tot>td.c-dp{background:#0b2a8a!important}';document.head.appendChild(dst)}
 R.history=function(w0,P){
-  const LOCK=w0==='a'?R.regLock:null,LH={RV:['Depot Name','Customer Name','Company','Billing Document','Posting Date','Due Date','Bill Amount','Days','Status'],DZ:['Depot Name','Customer Name','Company','Billing Document','Posting Date','Against Bill','Bill Amount','Collected Amount','TDS','Balance','Total Settled','Payment Type','Cheque / BFTN No.']};
+  const LOCK=w0==='a'?R.regLock:null,LH={RV:['Depot Name','Customer Name','Company','Billing Document','Invoice Date','Payment Date','Bill Amount','Days Limit','Status'],DZ:['Depot Name','Customer Name','Company','Billing Document','Payment Date','Against Bill','Bill Amount','Collected Amount','TDS','Balance','Total Settled','Payment Type','Cheque / BFTN No.']};
   const w='a',C={empty:ALL.empty,heads:LOCK?LH[LOCK]:w0==='s'?['Customer Name','Company','Billing Document','Bill Type','Posting Date','Payment Date','Bill Amount','Collected','TDS','Balance','Days Limit','Status']:w0==='c'?['Customer Name','Company','Billing Document','Bill Type','Posting Date','Against Bill','Bill Amount','Collected','TDS','Total Settled','Payment Type','Cheque / BEFTN No.']:ALL.heads},all=records('a'),host=el('div'),dflt=(w0==='a'&&R.regPre)||(w0==='c'?['DZ']:w0==='s'?['RV']:['RV','DZ']);P.appendChild(host);
   const DPN=RDLDEPOT.pool(),DPH=DPN.length>1?'<label class="od-label">Depot Name</label><div class="dpo cs-opts"></div>':'';
   const typeHtml='<label class="od-label">Billing Document Type (tick one or both)</label><div class="tp" style="display:flex;gap:18px;margin:4px 0 8px"><label><input type="checkbox" value="RV"> RV (Sales)</label><label><input type="checkbox" value="DZ"> DZ (Collection)</label></div><select class="list-search sy" style="display:none"><option value=""></option></select>';
@@ -5523,7 +5523,26 @@ R.history=function(w0,P){
   const wkW=()=>{const S0=wkR(R.salesDay()),C0=wkR(tdy()),rv=host.querySelector('.tp input[value="RV"]').checked,dz=host.querySelector('.tp input[value="DZ"]').checked;return rv&&!dz?S0:dz&&!rv?C0:[S0[0]<C0[0]?S0[0]:C0[0],S0[1]>C0[1]?S0[1]:C0[1]]};
   function defRange(first){host._typed=false;let [a0,b0]=wkW();if(first&&R.historyRange){a0=R.historyRange.a;b0=R.historyRange.b}R.historyRange=null;
     host.querySelector('.d1').value=a0;host.querySelector('.d2').value=b0}
-  const CCOL=[{get:r=>String(r.cu),lab:r=>(r.name||('Customer '+r.cu))+' • '+r.cu},{get:r=>String(r.co),lab:r=>coName(r.co)}];
+  /* Sales Report / Collection Report: every column gets a filter (k: 'n' = number, 'd' = date, else text) */
+  const LB={};if(LOCK)all.forEach(r=>{if(r.kd==='RV')LB[String(r.cu)+'|'+String(r.doc)]=r});
+  const lbl=r=>LB[String(r.cu)+'|'+String(r.against)];
+  const LCOM=[{get:r=>RDLDEPOT.nameOf(r.cu)||'—',lab:r=>RDLDEPOT.nameOf(r.cu)||'—'},{get:r=>String(r.cu),lab:r=>(r.name||('Customer '+r.cu))+' • '+r.cu},{get:r=>String(r.co),lab:r=>coName(r.co)},{get:r=>String(r.doc),lab:r=>String(r.doc)},{get:r=>String(r.date||''),lab:r=>r.date?dd(r.date):'—',k:'d'}];
+  const LNUM=(f)=>({get:r=>{const v=f(r);return v==null||v===''?'':String(v)},lab:r=>{const v=f(r);return v==null||v===''?'—':money(v)},k:'n'});
+  const LCOLS=!LOCK?null:LCOM.concat(LOCK==='RV'?[
+    {get:r=>String(r.due||''),lab:r=>r.due?dd(r.due):'—',k:'d'},
+    LNUM(r=>r.amt),
+    {get:r=>String(r.days||''),lab:r=>r.days?r.days+' Days':'—',k:'n'},
+    {get:r=>r.status==='Cleared'?'Close':'Open',lab:r=>r.status==='Cleared'?'Close':'Open'}
+  ]:[
+    {get:r=>String(r.against||''),lab:r=>String(r.against||'—')},
+    LNUM(r=>{const b=lbl(r);return b?b.amt:''}),
+    LNUM(r=>r.col),LNUM(r=>r.tds),
+    LNUM(r=>{const b=lbl(r);return b?b.bal:''}),
+    LNUM(r=>r.total),
+    {get:r=>String(r.ptype||''),lab:r=>String(r.ptype||'—')},
+    {get:r=>String(r.ref||''),lab:r=>String(r.ref||'—')}
+  ]);
+  const CCOL=LOCK?LCOLS:[{get:r=>String(r.cu),lab:r=>(r.name||('Customer '+r.cu))+' • '+r.cu},{get:r=>String(r.co),lab:r=>coName(r.co)}];
   const cPass=(r,i)=>{const f=cf[i];return !f||!f.set||f.set.has(CCOL[i].get(r))};
   function fRows(excl){
     const qq=q.value.trim().toLowerCase(),cs=[...co.querySelectorAll('input:checked')].map(i=>i.value),d1=host.querySelector('.d1').value,d2=host.querySelector('.d2').value,sy=host.querySelector('.sy').value,pt=(host.querySelector('.pt')||{}).value||'',dps=[...host.querySelectorAll('.dpo input:checked')].map(i=>RDLDEPOT.key(i.value));
@@ -5546,7 +5565,7 @@ R.history=function(w0,P){
     C.heads.forEach((h,i)=>r.appendChild(el('td',i>=lo&&i<=hi?'num':null,vals[i]!=null?vals[i]:'')));tf.appendChild(r)}
   function openSheet(i){
     const col=CCOL[i],rows=fRows(i),f=cf[i]||{},map=new Map();rows.forEach(r=>{const v=col.get(r);if(!map.has(v))map.set(v,col.lab(r))});
-    const items=[...map].map(([v,l])=>({v,l})).sort((a0,b0)=>a0.l.localeCompare(b0.l,undefined,{numeric:true}));
+    const items=[...map].map(([v,l])=>({v,l})).sort((a0,b0)=>{if(col.k==='n'){const x=a0.v===''?Infinity:+a0.v,y=b0.v===''?Infinity:+b0.v;return x===y?0:x<y?-1:1}if(col.k==='d')return a0.v===b0.v?0:a0.v===''?1:b0.v===''?-1:a0.v<b0.v?-1:1;return a0.l.localeCompare(b0.l,undefined,{numeric:true})});
     const sel0=new Set(f.set?[...f.set]:items.map(x=>x.v)),ov=el('div','fs-ov'),sh=el('div','fs-sh');ov.appendChild(sh);
     const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});
     sh.appendChild(el('h3',null,C.heads[i]));const sr=el('input','list-search');sr.placeholder='Search '+C.heads[i];sh.appendChild(sr);
@@ -5560,7 +5579,7 @@ R.history=function(w0,P){
     const ft=el('div','fs-ft'),ap=el('button','st-btn','Apply'),rs=el('button','st-btn od-clear','Reset');ap.type=rs.type='button';ft.appendChild(ap);ft.appendChild(rs);sh.appendChild(ft);
     ap.onclick=()=>{const all0=items.every(x=>sel0.has(x.v));if(all0)delete cf[i];else{const o={set:new Set(sel0)};if(sel0.size===1){const x=items.find(y=>sel0.has(y.v));if(x)o.txt=x.l}cf[i]=o}close();run()};
     rs.onclick=()=>{delete cf[i];close();run()};document.body.appendChild(ov);draw()}
-  [...host.querySelectorAll('thead th')].filter(th=>th.textContent!=='Depot Name').forEach((th,i)=>{if(i>1)return;const lb=th.textContent;th.textContent='';th.appendChild(el('span',null,lb));
+  [...host.querySelectorAll('thead th')].filter(th=>LOCK||th.textContent!=='Depot Name').forEach((th,i)=>{if(!LOCK&&i>1)return;const lb=th.textContent;th.textContent='';th.appendChild(el('span',null,lb));
     const b=el('button','fb','▾');b.type='button';b.dataset.i=i;b.title='Filter '+lb;b.onclick=e=>{e.stopPropagation();openSheet(i)};th.appendChild(b)});
   /* ----- Register look: RV / DZ cards, Filter panel, chips, summary on/off ----- */
   const tpIn=k=>host.querySelector('.tp input[value="'+k+'"]');
@@ -5597,8 +5616,8 @@ R.history=function(w0,P){
     const bm={};all.forEach(r=>{if(r.kd==='RV')bm[String(r.cu)+'|'+String(r.doc)]=r});let s6=0,s7=0,s8=0,s10=0;
     rows.forEach(x=>{const r=el('tr','row-'+(x.status==='Overdue'?'late':'ok')),cell=(cls,v,chip)=>{const d=el('td',cls);d.appendChild(el('span','chip-g '+(chip||''),v));r.appendChild(d);return d};
       r._cu=x.cu;cell('c-dp',RDLDEPOT.nameOf(x.cu)||'—','cn');
-      {const n=el('td','c-name c-n2 tap');n.appendChild(el('div','chip-g cn',x.name||('Customer '+x.cu)));n.onclick=()=>cTap(0,String(x.cu),x.name||('Customer '+x.cu));r.appendChild(n)}
-      {const d=cell('c-co',coName(x.co),'cc');d.classList.add('tap');d.onclick=()=>cTap(1,String(x.co),coName(x.co))}
+      {const n=el('td','c-name c-n2 tap');n.appendChild(el('div','chip-g cn',x.name||('Customer '+x.cu)));n.onclick=()=>cTap(1,String(x.cu),x.name||('Customer '+x.cu));r.appendChild(n)}
+      {const d=cell('c-co',coName(x.co),'cc');d.classList.add('tap');d.onclick=()=>cTap(2,String(x.co),coName(x.co))}
       cell('c-dt',x.doc,'cd');cell('c-dt',dd(x.date),'cd');
       if(LOCK==='RV'){s6+=x.amt;cell('c-pay',dd(x.due),'cd');cell('c-amt num',money(x.amt),'cn2');cell('c-lim',x.days?x.days+' Days':'—','cl');const cl=x.status==='Cleared';cell('c-arr',cl?'Close':'Open','cdays '+(cl?'st-ok':x.status==='Overdue'?'st-late':''))}
       else{const bl=bm[String(x.cu)+'|'+String(x.against)];s7+=x.col;s8+=x.tds;s10+=x.total;cell('c-pay',x.against,'cd');cell('c-amt num',bl?money(bl.amt):'—','cn2');cell('c-col num',money(x.col),'cn2');cell('c-tds num',money(x.tds),'cn2');cell('c-bal num',bl?money(bl.bal):'—','cn2 cb');cell('c-bal num',money(x.total),'cn2');cell('c-lim',x.ptype,'cl');cell('c-lim',x.ref,'cl')}
