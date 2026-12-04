@@ -4702,8 +4702,8 @@ function manualPage(P,ttl,bk){
 function render(w,rev){window.RDLNav&&RDLNav.level(w,rev?1:0,()=>render(w));if(rev!=='manual'&&mState){const n=mState;mState=0;try{history.go(-n)}catch(e){}}
   const K=KIND[w],P=$('#'+K.id);P.className='pg st'+(P.classList.contains('on')?' on':'')+(rev==='manual'?' qk-on':'');P.textContent='';
   const top=el('div','st-top'),bk=el('button');bk.type='button';bk.innerHTML='<svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12h-15M10.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';bk.setAttribute('aria-label','Back');
-  const ttl=el('h2',null,rev?'Review Entries':tab[w]==='post'?'Smart Post':K.title);
-  bk.onclick=rev?()=>render(w):tab[w]==='post'?()=>window.RDL.openUpload():(w==='a'&&R.fromHub)?()=>{R.fromHub=false;window.RDL.openUpload()}:home;top.appendChild(bk);top.appendChild(ttl);P.appendChild(top);
+  const ttl=el('h2',null,rev?'Review Entries':tab[w]==='post'?'Smart Post':(w==='a'&&R.regLock?(R.regLock==='RV'?'Sales Report':'Collection Report'):K.title));
+  bk.onclick=rev?()=>render(w):tab[w]==='post'?()=>window.RDL.openUpload():(w==='a'&&R.fromHub)?()=>{R.fromHub=false;window.RDL.openUpload()}:(w==='a'&&R.regLock)?()=>{window.RDL_openSet&&window.RDL_openSet('setrep')}:home;top.appendChild(bk);top.appendChild(ttl);P.appendChild(top);
   const L=ld(),[a,b]=wk(w==='s'?salesDay():today()),cd=P.appendChild(el('div','st-card'));
   const tot=w==='s'?sum(L.rv.filter(x=>x.post>=a&&x.post<=b),x=>x.amt):sum(L.dz.filter(x=>x.date>=a&&x.date<=b),x=>x.col);
   const wkHead=(lab,amt)=>{const h=el('h3');h.appendChild(el('small',null,lab));h.appendChild(el('strong',null,amt));cd.appendChild(h)};
@@ -5236,8 +5236,8 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
 
 /* ---------- Register (Weekly card, bottom menu, posting) and Upload page ---------- */
 function goPage(id,nav){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));$('#'+id).classList.add('on');const nb=$('.nav button[data-p="'+nav+'"]');if(nb)nb.classList.add('on');window.scrollTo(0,0)}
-function openReg(pre,q,hub){tab.a='search';R.regPre=pre||['RV','DZ'];R.historyPre=q?{w:'a',q}:null;R.fromHub=!!hub;render('a');   /* hub=true: opened right after Post selected, so Back returns to Posting Center */goPage('scr','scr');msg.a=''}
-window.RDL.openReg=openReg;
+function openReg(pre,q,hub,lock){tab.a='search';R.regLock=lock||null;R.regPre=pre||['RV','DZ'];R.historyPre=q?{w:'a',q}:null;R.fromHub=!!hub;render('a');   /* hub=true: opened right after Post selected, so Back returns to Posting Center */goPage('scr','scr');msg.a=''}
+window.RDL.openReg=openReg;window.RDL.openSalesRpt=()=>openReg(['RV'],null,false,'RV');window.RDL.openColRpt=()=>openReg(['DZ'],null,false,'DZ');
 document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.p==='scr')b.addEventListener('click',()=>{msg.a='';openReg(['RV','DZ'])})});
 {const rc=document.getElementById('regCard');if(rc){const go=k=>openReg(k==='RV'?['RV']:k==='DZ'?['DZ']:['RV','DZ']);
   rc.querySelectorAll('[data-k]').forEach(e=>{e.addEventListener('click',ev=>{ev.stopPropagation();go(e.dataset.k)});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(e.dataset.k)}})})}}
@@ -5467,7 +5467,8 @@ async function editManual(x){
 const ALL={heads:['Customer Name','Company','Billing Document','Bill Type','Posting Date','Due Date / Against Bill','Bill Amount','Collected','TDS','Balance','Total Settled','Days / Payment Type','Status / Cheque No.'],empty:'No sales or collections posted yet. Use “Posting Center” in Tools.'};
 {const dst=document.createElement('style');dst.textContent=':is(#sales,#collection,#scr) .cs-dpt td.c-dp{position:sticky;left:0;z-index:2;background:#fff;white-space:normal;border-left:1px solid #e6eef9;min-width:96px;max-width:96px;width:96px;box-shadow:4px 0 6px -4px #0a3a9a30;vertical-align:middle}:is(#sales,#collection,#scr) .cs-dpt tbody tr:nth-child(even) td.c-dp{background:#f4f8ff}:is(#sales,#collection,#scr) .cs-dpt td.c-dp .chip-g{font-size:12px;word-break:break-word}html body :is(#sales,#collection,#scr) .cs-dpt th:first-child{position:sticky;left:0;z-index:4;min-width:96px!important;max-width:96px!important;width:96px}html body :is(#sales,#collection,#scr) .cs-dpt td.c-n2{left:96px!important}html body :is(#sales,#collection,#scr) .cs-dpt thead th:nth-child(2){position:sticky;left:96px;z-index:3}html body :is(#sales,#collection,#scr) .cs-dpt tr.cs-tot>td.c-dp{background:#0b2a8a!important}';document.head.appendChild(dst)}
 R.history=function(w0,P){
-  const w='a',C={empty:ALL.empty,heads:w0==='s'?['Customer Name','Company','Billing Document','Bill Type','Posting Date','Payment Date','Bill Amount','Collected','TDS','Balance','Days Limit','Status']:w0==='c'?['Customer Name','Company','Billing Document','Bill Type','Posting Date','Against Bill','Bill Amount','Collected','TDS','Total Settled','Payment Type','Cheque / BEFTN No.']:ALL.heads},all=records('a'),host=el('div'),dflt=(w0==='a'&&R.regPre)||(w0==='c'?['DZ']:w0==='s'?['RV']:['RV','DZ']);P.appendChild(host);
+  const LOCK=w0==='a'?R.regLock:null,LH={RV:['Depot Name','Customer Name','Company','Billing Document','Posting Date','Due Date','Bill Amount','Days','Status'],DZ:['Depot Name','Customer Name','Company','Billing Document','Posting Date','Against Bill','Bill Amount','Collected Amount','TDS','Balance','Total Settled','Payment Type','Cheque / BFTN No.']};
+  const w='a',C={empty:ALL.empty,heads:LOCK?LH[LOCK]:w0==='s'?['Customer Name','Company','Billing Document','Bill Type','Posting Date','Payment Date','Bill Amount','Collected','TDS','Balance','Days Limit','Status']:w0==='c'?['Customer Name','Company','Billing Document','Bill Type','Posting Date','Against Bill','Bill Amount','Collected','TDS','Total Settled','Payment Type','Cheque / BEFTN No.']:ALL.heads},all=records('a'),host=el('div'),dflt=(w0==='a'&&R.regPre)||(w0==='c'?['DZ']:w0==='s'?['RV']:['RV','DZ']);P.appendChild(host);
   const DPN=RDLDEPOT.pool(),DPH=DPN.length>1?'<label class="od-label">Depot Name</label><div class="dpo cs-opts"></div>':'';
   const typeHtml='<label class="od-label">Billing Document Type (tick one or both)</label><div class="tp" style="display:flex;gap:18px;margin:4px 0 8px"><label><input type="checkbox" value="RV"> RV (Sales)</label><label><input type="checkbox" value="DZ"> DZ (Collection)</label></div><select class="list-search sy" style="display:none"><option value=""></option></select>';
   const tpOk=r=>[...host.querySelectorAll('.tp input:checked')].some(i=>i.value===r.kd);
@@ -5492,6 +5493,10 @@ R.history=function(w0,P){
   <div class="od-summary ${w==='c'?'four':'s3'}">${w==='c'?'<div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small>Actual Collected</small><strong class="am">৳ 0.00/=</strong></div><div><small>Total TDS</small><strong class="tx">৳ 0.00/=</strong></div><div><small>Total Collected</small><strong class="ctot">৳ 0.00/=</strong></div>':'<div><small>Today Total Sales</small><strong class="tsd">৳ 0.00/=</strong></div><div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small class="tcl">Company</small><strong class="tco">0</strong></div>'}</div>
   <div class="fbar"></div><div class="od-table-wrap"><table class="od-table"><thead><tr>${C.heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody class="tb"></tbody><tfoot class="tf"></tfoot></table></div>`;
   const q=host.querySelector('.q'),sg=host.querySelector('.sg'),co=host.querySelector('.co'),tb=host.querySelector('.tb');
+  if(LOCK){const ot=host.querySelector('.rg-tg[data-k="'+(LOCK==='RV'?'DZ':'RV')+'"]');if(ot)ot.style.display='none';const rt=host.querySelector('.rg-two');if(rt)rt.style.gridTemplateColumns='1fr';const hn=host.querySelector('.rg-hint');if(hn)hn.style.display='none';
+    q.placeholder='Customer name or code';
+    if(LOCK==='RV'){const sy=host.querySelector('.sy');sy.innerHTML='<option value="">All</option><option value="Open">Open</option><option value="Close">Close</option>';sy.previousElementSibling.textContent='Status'}
+    host._sel=new Map();const sb=el('div','rg-selbar');sb.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0';sg.after(sb);host._selbar=sb}
   {const sm=host.querySelector('.od-summary');sm.className='od-summary s3';sm.innerHTML='<div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small class="tcl">Company</small><strong class="tco">0</strong></div><div><small>Total Sales (RV)</small><strong class="tsd">৳ 0.00/=</strong></div><div><small>Actual Collected</small><strong class="am">৳ 0.00/=</strong></div><div><small>Total TDS</small><strong class="tx">৳ 0.00/=</strong></div><div><small>Total Collected</small><strong class="ctot">৳ 0.00/=</strong></div>';
    host.querySelectorAll('.tp input').forEach(i=>{i.checked=dflt.includes(i.value);i.onchange=()=>{host._dirty=1;run()}});host.className='reg-'+w0;if(w0!=='a'){const tp=host.querySelector('.tp');tp.style.display='none';tp.previousElementSibling.style.display='none';(w0==='s'?['.am','.tx','.ctot']:['.tsd']).forEach(c=>host.querySelector(c).parentElement.style.display='none')}}
   {let got=null;const rng=host.querySelector('.to-date-range'),setR=(a,b)=>{got=[a,b]},mo=(y,m)=>[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];
@@ -5523,13 +5528,13 @@ R.history=function(w0,P){
   function fRows(excl){
     const qq=q.value.trim().toLowerCase(),cs=[...co.querySelectorAll('input:checked')].map(i=>i.value),d1=host.querySelector('.d1').value,d2=host.querySelector('.d2').value,sy=host.querySelector('.sy').value,pt=(host.querySelector('.pt')||{}).value||'',dps=[...host.querySelectorAll('.dpo input:checked')].map(i=>RDLDEPOT.key(i.value));
     return all.filter(r=>(!qq||r.cu.toLowerCase().includes(qq)||(r.name||'').toLowerCase().includes(qq)||String(r.doc).toLowerCase().includes(qq)||(r.against||'').toLowerCase().includes(qq)||(RDLDEPOT.nameOf(r.cu)||'').toLowerCase().includes(qq))
-      &&(!cs.length||cs.includes(r.co))&&(!dps.length||dps.includes(RDLDEPOT.key(RDLDEPOT.nameOf(r.cu))))&&((w0==='a'&&isTdy())?(r.kd==='RV'?r.date===sdOf(tdy()):r.date===tdy()):(w0==='a'&&isYst())?(r.kd==='RV'?r.date===ysOf(tdy()):r.date===pwOf(tdy())):((!d1||r.date>=d1)&&(!d2||r.date<=d2)))&&tpOk(r)&&(w0!=='a'||((!sy||r.kd!=='RV'||r.status===sy)&&(!pt||r.kd!=='DZ'||r.ptype===pt)))
-      &&CCOL.every((_,i)=>i===excl||cPass(r,i)))
+      &&(!cs.length||cs.includes(r.co))&&(!dps.length||dps.includes(RDLDEPOT.key(RDLDEPOT.nameOf(r.cu))))&&((w0==='a'&&isTdy())?(r.kd==='RV'?r.date===sdOf(tdy()):r.date===tdy()):(w0==='a'&&isYst())?(r.kd==='RV'?r.date===ysOf(tdy()):r.date===pwOf(tdy())):((!d1||r.date>=d1)&&(!d2||r.date<=d2)))&&tpOk(r)&&(w0!=='a'||((!sy||r.kd!=='RV'||(LOCK?(sy==='Close'?r.status==='Cleared':r.status!=='Cleared'):r.status===sy))&&(!pt||r.kd!=='DZ'||r.ptype===pt)))
+      &&(!host._sel||!host._sel.size||host._sel.has(String(r.cu)))&&CCOL.every((_,i)=>i===excl||cPass(r,i)))
       .sort((a,b)=>(a.name||'').localeCompare(b.name||'')||String(a.cu).localeCompare(String(b.cu))||(a.date<b.date?1:a.date>b.date?-1:String(a.doc)<String(b.doc)?1:-1))}
   function cTap(i,v,txt){cf[i]={set:new Set([v]),txt};run();const a0=host.querySelector('.od-summary');if(a0&&a0.scrollIntoView)a0.scrollIntoView({behavior:'smooth',block:'start'})}
   function cBar(){
     const bar=host.querySelector('.fbar');bar.textContent='';
-    host.querySelectorAll('thead th').forEach((th,i)=>{const b=th.querySelector('.fb');if(b)b.classList.toggle('on',!!cf[i])});
+    host.querySelectorAll('thead th').forEach((th,i)=>{const b=th.querySelector('.fb');if(b)b.classList.toggle('on',!!cf[b.dataset.i!=null?+b.dataset.i:i])});
     const ks=Object.keys(cf).map(Number).sort((a0,b0)=>a0-b0);if(!ks.length)return;
     ks.forEach(i=>{const f=cf[i],ch=el('button','fchip');ch.type='button';ch.appendChild(el('b',null,C.heads[i]+': '));ch.appendChild(document.createTextNode((f.txt||(f.set.size+' selected'))+' '));ch.appendChild(el('span','fx','✕'));ch.onclick=()=>{delete cf[i];run()};bar.appendChild(ch)});
     if(ks.length>1){const x=el('button','fchip fall','Clear all filters');x.type='button';x.onclick=()=>{cf={};run()};bar.appendChild(x)}}
@@ -5556,7 +5561,7 @@ R.history=function(w0,P){
     ap.onclick=()=>{const all0=items.every(x=>sel0.has(x.v));if(all0)delete cf[i];else{const o={set:new Set(sel0)};if(sel0.size===1){const x=items.find(y=>sel0.has(y.v));if(x)o.txt=x.l}cf[i]=o}close();run()};
     rs.onclick=()=>{delete cf[i];close();run()};document.body.appendChild(ov);draw()}
   [...host.querySelectorAll('thead th')].filter(th=>th.textContent!=='Depot Name').forEach((th,i)=>{if(i>1)return;const lb=th.textContent;th.textContent='';th.appendChild(el('span',null,lb));
-    const b=el('button','fb','▾');b.type='button';b.title='Filter '+lb;b.onclick=e=>{e.stopPropagation();openSheet(i)};th.appendChild(b)});
+    const b=el('button','fb','▾');b.type='button';b.dataset.i=i;b.title='Filter '+lb;b.onclick=e=>{e.stopPropagation();openSheet(i)};th.appendChild(b)});
   /* ----- Register look: RV / DZ cards, Filter panel, chips, summary on/off ----- */
   const tpIn=k=>host.querySelector('.tp input[value="'+k+'"]');
   /* "Today": Sales = yesterday's date, Collection = today's date (the app's day rule). Both ticked: each type uses its own day. */
@@ -5582,7 +5587,25 @@ R.history=function(w0,P){
   {const fb=host.querySelector('.rg-fb'),pn=host.querySelector('.rg-panel');if(fb)fb.onclick=()=>pn.classList.toggle('open')}
   host.querySelectorAll('.sy,.pt').forEach(i=>i.onchange=()=>{host._dirty=1;run()});
   /* Depot Name = first column. Every other column index stays as it was; the cell is added after each draw. */
-  function dpFix(){const t=host.querySelector('table.od-table');if(!t)return;
+  function selDraw(){const b=host._selbar;if(!b)return;b.textContent='';host._sel.forEach((n,k)=>{const c=el('button','fchip');c.type='button';c.appendChild(el('b',null,(n||'Customer '+k)+' • '+k+' '));c.appendChild(el('span','fx','✕'));c.onclick=()=>{host._sel.delete(k);selDraw();run()};b.appendChild(c)})}
+  function addCu(k,n){host._sel.set(String(k),n);q.value='';sg.textContent='';host._dirty=1;selDraw();run()}
+  function codesIn(){const t=q.value.split(/[,;\s]+/).filter(Boolean);if(!t.length)return;const nm=new Map();all.forEach(r=>nm.set(r.cu,r.name));if(t.every(x=>nm.has(x))){t.forEach(x=>host._sel.set(x,nm.get(x)));q.value='';sg.textContent='';selDraw()}}
+  /* Sales Report / Collection Report: same Register screen, one type only, flat table with the report columns */
+  function drawLock(rows){
+    const t=host.querySelector('table.od-table'),tf=host.querySelector('.tf');t.classList.add('cs-dpt');tb.textContent='';tf.textContent='';
+    if(!rows.length){const r=el('tr'),d=el('td',null,all.length?'No records match the selected filters.':C.empty);d.colSpan=C.heads.length;r.appendChild(d);tb.appendChild(r);return}
+    const bm={};all.forEach(r=>{if(r.kd==='RV')bm[String(r.cu)+'|'+String(r.doc)]=r});let s6=0,s7=0,s8=0,s10=0;
+    rows.forEach(x=>{const r=el('tr','row-'+(x.status==='Overdue'?'late':'ok')),cell=(cls,v,chip)=>{const d=el('td',cls);d.appendChild(el('span','chip-g '+(chip||''),v));r.appendChild(d);return d};
+      r._cu=x.cu;cell('c-dp',RDLDEPOT.nameOf(x.cu)||'—','cn');
+      {const n=el('td','c-name c-n2 tap');n.appendChild(el('div','chip-g cn',x.name||('Customer '+x.cu)));n.onclick=()=>cTap(0,String(x.cu),x.name||('Customer '+x.cu));r.appendChild(n)}
+      {const d=cell('c-co',coName(x.co),'cc');d.classList.add('tap');d.onclick=()=>cTap(1,String(x.co),coName(x.co))}
+      cell('c-dt',x.doc,'cd');cell('c-dt',dd(x.date),'cd');
+      if(LOCK==='RV'){s6+=x.amt;cell('c-pay',dd(x.due),'cd');cell('c-amt num',money(x.amt),'cn2');cell('c-lim',x.days?x.days+' Days':'—','cl');const cl=x.status==='Cleared';cell('c-arr',cl?'Close':'Open','cdays '+(cl?'st-ok':x.status==='Overdue'?'st-late':''))}
+      else{const bl=bm[String(x.cu)+'|'+String(x.against)];s7+=x.col;s8+=x.tds;s10+=x.total;cell('c-pay',x.against,'cd');cell('c-amt num',bl?money(bl.amt):'—','cn2');cell('c-col num',money(x.col),'cn2');cell('c-tds num',money(x.tds),'cn2');cell('c-bal num',bl?money(bl.bal):'—','cn2 cb');cell('c-bal num',money(x.total),'cn2');cell('c-lim',x.ptype,'cl');cell('c-lim',x.ref,'cl')}
+      tb.appendChild(r)});
+    const lab='Total • '+fmt(rows.length)+' record'+(rows.length===1?'':'s'),vals=LOCK==='RV'?{1:lab,6:money(s6)}:{1:lab,7:money(s7),8:money(s8),10:money(s10)},fr=el('tr');
+    C.heads.forEach((h,i)=>fr.appendChild(el('td',vals[i]!=null&&i>1?'num':null,vals[i]!=null?vals[i]:'')));tf.appendChild(fr)}
+  function dpFix(){if(LOCK)return;const t=host.querySelector('table.od-table');if(!t)return;
     if(!t.classList.contains('cs-dpt')){t.classList.add('cs-dpt');t.style.minWidth=((parseInt(t.style.minWidth)||0)+96)+'px';const hr=t.tHead.rows[0];hr.insertBefore(el('th',null,'Depot Name'),hr.firstChild)}
     const fix=tr=>{if(tr._dpd)return;tr._dpd=1;const c=tr.cells;
       if(tr.classList.contains('rg-hd')){tr.insertBefore(el('th',null,'Depot Name'),tr.firstChild);return}
@@ -5603,7 +5626,7 @@ R.history=function(w0,P){
         if(tp0){tp0.querySelector('small').textContent=w0==='s'?'Today Sales':'Today Collected';tp0.querySelector('strong').textContent=money(w0==='s'?tdSales:zc)}
         S('.tsd',money(rows.filter(r=>r.kd==='RV').reduce((a,r)=>a+r.amt,0)));S('.am',money(Cc));S('.tx',money(zt));S('.ctot',money(zc+zt))}}
       host.querySelector('.tco').textContent=fmt(nCo);host.querySelector('.tcl').textContent=w0==='a'?(nCo>1?'Companies':'Company'):(nCo>1?'Companies':'Company')}
-    cBar();cFoot(rows);
+    cBar();if(LOCK){drawLock(rows);return}cFoot(rows);
     tb.textContent='';
     if(!rows.length){const r=el('tr'),d=el('td',null,all.length?'No records match the selected filters.':C.empty);d.colSpan=C.heads.length;r.appendChild(d);tb.appendChild(r);return}
     const bm={};all.forEach(r=>{if(r.kd==='RV')bm[String(r.cu)+'|'+String(r.doc)]=r});let pcu=null,aS=0,aC=0,aN=0,aT=0;const band=(x,first)=>{if(w0==='a'){if(!first){const g=el('tr','rg-gap'),gt=el('td');gt.colSpan=C.heads.length;g.appendChild(gt);tb.appendChild(g);const h=el('tr','rg-hd rg-bx');C.heads.forEach(t=>h.appendChild(el('th',null,t)));tb.appendChild(h)}
@@ -5632,9 +5655,9 @@ R.history=function(w0,P){
   }
   q.addEventListener('input',()=>{host._dirty=1;const v=q.value.trim().toLowerCase();sg.textContent='';if(v.length<2)return;
     const f=new Map();all.forEach(r=>{if(r.cu.toLowerCase().includes(v)||(r.name||'').toLowerCase().includes(v)||(RDLDEPOT.nameOf(r.cu)||'').toLowerCase().includes(v))f.set(r.cu,r.name)});
-    [...f].slice(0,8).forEach(([k,n])=>{const b=el('button','od-sug',(n||'Customer '+k)+' ');b.type='button';b.appendChild(el('small',null,k+(RDLDEPOT.nameOf(k)?' \u2022 '+RDLDEPOT.nameOf(k):'')));b.onclick=()=>{q.value=k;sg.textContent='';run()};sg.appendChild(b)})});
-  host.querySelector('.go1').onclick=()=>{host._dirty=1;run()};
-  host.querySelector('.cl').onclick=()=>{cf={};q.value='';sg.textContent='';co.querySelectorAll('input').forEach(i=>i.checked=false);host.querySelectorAll('.dpo input').forEach(i=>i.checked=false);host.querySelectorAll('.tp input').forEach(i=>i.checked=dflt.includes(i.value));sumry();host.querySelectorAll('.d1,.d2,.sy,.pt').forEach(i=>i.value='');if(w0==='a'){defRange();host._dirty=1}else host._dirty=0;run()};
+    [...f].slice(0,8).forEach(([k,n])=>{const b=el('button','od-sug',(n||'Customer '+k)+' ');b.type='button';b.appendChild(el('small',null,k+(RDLDEPOT.nameOf(k)?' \u2022 '+RDLDEPOT.nameOf(k):'')));b.onclick=()=>{if(LOCK){addCu(k,n);return}q.value=k;sg.textContent='';run()};sg.appendChild(b)})});
+  host.querySelector('.go1').onclick=()=>{host._dirty=1;if(LOCK)codesIn();run()};q.addEventListener('keydown',e=>{if(LOCK&&e.key==='Enter'){e.preventDefault();codesIn();run()}});
+  host.querySelector('.cl').onclick=()=>{if(host._sel){host._sel.clear();selDraw()}cf={};q.value='';sg.textContent='';co.querySelectorAll('input').forEach(i=>i.checked=false);host.querySelectorAll('.dpo input').forEach(i=>i.checked=false);host.querySelectorAll('.tp input').forEach(i=>i.checked=dflt.includes(i.value));sumry();host.querySelectorAll('.d1,.d2,.sy,.pt').forEach(i=>i.value='');if(w0==='a'){defRange();host._dirty=1}else host._dirty=0;run()};
   if(R.historyPre&&R.historyPre.w===w0){q.value=R.historyPre.q;R.historyPre=null;host._dirty=1}else defRange(true);
   if(w0==='a'){host._dirty=1;R.regPre=null;UI()}
   run();
@@ -8959,32 +8982,6 @@ function drawRP(){const B=DRP.body;B.textContent='';
     else say('\u2717 '+bad.join(' \u2022 '),'bad')};
   c.appendChild(both);c.appendChild(st);B.appendChild(c)}
 R.openDailyReport=()=>{if(window.RDL_ROLE==='admin')return;RP.tab='co';RP.date=R.salesDay?R.salesDay():today();COT.from=COT.to=DCT.from=DCT.to=RP.date;COT.biz='';drawRP();show('dcre')};
-/* ---- Sales Report and Collection Report: two separate pages (the Sales & Collection Register is unchanged) ---- */
-const CMXR={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'};
-const rpCo=c=>{c=String(c);if(CMXR[c])return CMXR[c];try{const n=R.coName&&R.coName(c);if(n)return n}catch(e){}return c};
-function rpData(){const L=jget('rdl.ledger.v1',{})||{},rv=L.rv||[],dz=L.dz||[],m=R.master||jget('rdl.master.v1',{})||{};
-  const dep={};(m.cr||[]).forEach(r=>{if(r.dp&&!dep[r.bp])dep[r.bp]=r.dp});(m.out||[]).forEach(r=>{if(r.dp&&!dep[r.cu])dep[r.cu]=r.dp});
-  const key=(b,co,cu)=>b+'|'+co+'|'+cu,inv={};
-  (m.out||[]).forEach(r=>{inv[key(r.bill,r.co,r.cu)]=+r.amt||0});rv.forEach(r=>{inv[key(r.bill,r.co,r.cu)]=+r.amt||0});
-  const paid={};dz.forEach(z=>{paid[z.ag]=(paid[z.ag]||0)+(+z.col||0)+(+z.tds||0)});
-  return{rv,dz,dep,inv,paid,key,cos:[...new Set(rv.map(r=>rpCo(r.co)).concat(dz.map(z=>rpCo(z.co))))].sort()}}
-const SRT={from:addD(today(),-30),to:today(),biz:''},CRT={from:addD(today(),-30),to:today(),biz:''};
-const rnd=x=>Math.round(x*100)/100;
-function rpSales(S){const D=rpData();
-  return D.rv.filter(r=>r.post>=S.from&&r.post<=S.to&&(!S.biz||rpCo(r.co)===S.biz)).sort((a,b)=>(a.post<b.post?-1:a.post>b.post?1:String(a.bill).localeCompare(String(b.bill)))).map(r=>{
-    const pd=D.paid[D.key(r.bill,r.co,r.cu)]||0;
-    return[D.dep[r.cu]||'',r.nm||'',rpCo(r.co),String(r.bill),dd(r.post),dd(r.due),+r.amt||0,+r.days||0,pd>=(+r.amt||0)-0.5?'Close':'Open']})}
-function rpCol(S){const D=rpData();
-  return D.dz.filter(z=>z.date>=S.from&&z.date<=S.to&&(!S.biz||rpCo(z.co)===S.biz)).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:String(a.bill).localeCompare(String(b.bill)))).map(z=>{
-    const ag=String(z.ag||''),ab=ag.split('|')[0],ia=D.inv[ag]||0,col=+z.col||0,tds=+z.tds||0,bal=ia?rnd(ia-(D.paid[ag]||0)):0;
-    return[D.dep[z.cu]||'',z.nm||'',rpCo(z.co),String(z.bill),dd(z.date),ab,ia,col,tds,bal,rnd(col+tds),z.type||'',z.ref||'']})}
-const SRP=mkPage('rptsales','Sales Report',()=>window.RDL_openSet&&window.RDL_openSet('setrep')),CRP=mkPage('rptcol','Collection Report',()=>window.RDL_openSet&&window.RDL_openSet('setrep'));
-const sm=(rows,i)=>rnd(rows.reduce((a,r)=>a+(+r[i]||0),0));
-function drawSR(){const B=SRP.body;B.textContent='';SRT.to=SRT.to>today()?today():SRT.to;
-  entTable(B,{title:'Sales Report',st:SRT,bizList:rpData().cos,head:['Depot name','Customer name','Company','Billing Document','Posting date','Due Date','Bill Amount','Days','Status'],rows:rpSales,total:rows=>['Total','','','','','',sm(rows,6),'',''],sheet:'Sales Report',file:'Sales_Report'})}
-function drawCR(){const B=CRP.body;B.textContent='';
-  entTable(B,{title:'Collection Report',st:CRT,bizList:rpData().cos,head:['Depot name','Customer name','Company','Billing Document','Posting date','Against Bill','Bill Amount','Collected Amount','TDS','Balance','Total Settled','Payment Type','Cheque / BFTN No.'],rows:rpCol,total:rows=>['Total','','','','','','',sm(rows,7),sm(rows,8),'',sm(rows,10),'',''],sheet:'Collection Report',file:'Collection_Report'})}
-R.openSalesRpt=()=>{drawSR();show('rptsales')};R.openColRpt=()=>{drawCR();show('rptcol')};
 
 /* =====================================================  MORE page  ===================================================== */
 /* =====================================================  NOTES  (Tools > Notes, under Schedule). Key rdl.notes.v1 is inside Backup / Restore. Notes are never deleted automatically. ===================================================== */
