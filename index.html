@@ -941,14 +941,16 @@ button:has(>svg.bk-ar):active{transform:translateY(1px)}
 .rpb.flat .rpx:last-child{border-bottom:2px solid #c3d3ec}
 .rpb.flat small.t{font-size:17px;font-weight:900}
 .rpb.flat small.t span{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#5d7396}
-.rpb.flat .co .cells{grid-template-columns:repeat(2,minmax(0,1fr))}
-.rpb.flat .co .cell:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+.rpb .cwt{width:100%;min-width:0;border-collapse:collapse;margin-top:6px;background:none}
+.rpb .cwt th,.rpb .cwt td{padding:8px 3px;border:0;border-bottom:1px solid #dbe5f4;background:none;text-align:left;font-size:14px;font-weight:800;color:#0b2a5b}
+.rpb .cwt th{padding:4px 3px;font-size:11.5px;color:#5d7396;border-bottom:1.5px solid var(--tx);position:static}
+.rpb .cwt td:first-child{color:var(--tx);overflow-wrap:anywhere}
+.rpb .cwt th:nth-child(2),.rpb .cwt td:nth-child(2){text-align:center}
+.rpb .cwt th:last-child,.rpb .cwt td:last-child{text-align:right;white-space:nowrap}
+.rpb .cwt tr:last-child td{border-bottom:0}
 .rpb.flat .stline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px}
 .rpb.flat .stline small.t{font-size:13px}
 .rpb.flat .stv{font-size:14px;font-weight:800;color:#0b2a5b}
-:root[data-theme="dark"] .rpb.flat .rpx{background:none}
-:root[data-theme="dark"] .rpb.flat .rpx+.rpx,:root[data-theme="dark"] .rpb.flat .rpx:last-child{border-color:#33456b}
-:root[data-theme="dark"] .rpb.flat .big,:root[data-theme="dark"] .rpb.flat .sub,:root[data-theme="dark"] .rpb.flat .stv,:root[data-theme="dark"] .rpb.flat small.t span{color:#e6eefc}
 .rg-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 12px}
 .rg-chips:empty{display:none}
 .rg-chips .rgc{--a:#0a49b5;--b:#1a8be0;--bg:#f2f7ff;--bd:#cfe0f6;--tx:#0a3fa8;display:flex;align-items:center;gap:9px;min-width:0;padding:8px 10px;border-radius:16px;border:1px solid var(--bd);background:linear-gradient(135deg,#fff 0%,var(--bg) 100%);box-shadow:0 3px 10px -4px var(--a)}
@@ -5645,15 +5647,16 @@ R.history=function(w0,P){
   function codesIn(){const t=q.value.split(/[,;\s]+/).filter(Boolean);if(!t.length)return;const nm=new Map();all.forEach(r=>nm.set(r.cu,r.name));if(t.every(x=>nm.has(x))){t.forEach(x=>host._sel.set(x,nm.get(x)));q.value='';sg.textContent='';selDraw()}}
   /* Sales Report / Collection Report: the boxes above the table (search box first, then these) */
   function lockBoxes(rows){const B=host._rpb;if(!B)return;B.textContent='';const RV=LOCK==='RV',d1=host.querySelector('.d1').value,d2=host.querySelector('.d2').value,
-      dt=d1||d2?(d1?dd(d1):'…')+' To '+(d2?dd(d2):'…'):'All dates',val=r=>RV?(+r.amt||0):(+r.total||0),pl=(n,a,b)=>fmt(n)+' '+(n===1?a:b),unit=RV?['Bill','Bills']:['Receipt','Receipts'],
+      dt=d1||d2?(d1?dd(d1):'…')+' To '+(d2?dd(d2):'…'):'All dates',val=r=>RV?(+r.amt||0):(+r.total||0),pl=(n,a,b)=>fmt(n)+' '+(n===1?a:b),unit=['Bill','Bills'],
       nCo=new Set(rows.map(r=>String(r.co))).size,nCu=new Set(rows.map(r=>String(r.cu))).size,sum=a=>a.reduce((x,r)=>x+val(r),0);
-    const box=(cls,t)=>{const b=el('div','rpx '+cls);if(t)b.appendChild(el('small','t',t));return b},cell=(h,v,n)=>{const c=el('div','cell');c.appendChild(el('b',null,h));c.appendChild(el('strong',null,v));if(n)c.appendChild(el('i',null,n));return c};
+    const box=(cls,t)=>{const b=el('div','rpx '+cls);if(t)b.appendChild(el('small','t',t));return b};
     B.classList.add('flat');const m=box(RV?'rv':'dz','');{const h=el('small','t',RV?'Sales Details':'Collection Details');h.appendChild(el('span',null,'Date: '+dt));m.appendChild(h)}m.appendChild(el('span','big',money(sum(rows))));
     m.appendChild(el('span','sub',pl(rows.length,unit[0],unit[1])+', '+pl(nCo,'Company','Companies')+', '+pl(nCu,'Customer','Customers')));B.appendChild(m);
-    const cb=box(RV?'rv co':'dz co',RV?'Company-Wise Sales':'Company-Wise Collection'),cg=el('div','cells'),by=new Map();
+    const cb=box(RV?'rv co':'dz co',RV?'Company-Wise Sales':'Company-Wise Collection'),tbl=el('table','cwt'),by=new Map(),tr=(tag,v)=>{const r=el('tr');v.forEach(x=>r.appendChild(el(tag,null,x)));tbl.appendChild(r)};
     rows.forEach(r=>{const k=String(r.co);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
-    R.coSort(new Set(by.keys())).forEach(k=>{const a=by.get(k);cg.appendChild(cell(coName(k),money(sum(a)),pl(a.length,unit[0],unit[1])))});
-    if(!rows.length)cg.appendChild(cell('No data','—',''));cb.appendChild(cg);B.appendChild(cb);
+    tr('th',['Company','Bills','Amount']);
+    R.coSort(new Set(by.keys())).forEach(k=>{const a=by.get(k);tr('td',[coName(k),fmt(a.length),money(sum(a))])});
+    if(!rows.length)tr('td',['No data','—','—']);cb.appendChild(tbl);B.appendChild(cb);
     if(RV){const sb=box('st stline','Sales Status'),sel=host.querySelector('.sy').value||(cf[8]&&cf[8].set.size===1?[...cf[8].set][0]:''),
         has=new Set(rows.map(r=>r.status==='Cleared'?'Close':'Open'));
       sb.appendChild(el('strong','stv',sel||['Open','Close'].filter(x=>has.has(x)).join(' / ')||'—'));B.appendChild(sb)}
