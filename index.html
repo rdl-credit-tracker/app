@@ -5517,6 +5517,9 @@ R.history=function(w0,P){
   function sumry(){const v=[...co.querySelectorAll('input:checked')].map(i=>i.value);host.querySelector('.cs').textContent=v.length?v.join(', '):'All companies'}
   /* ===== Collection page: this week by default, Customer / Company filters, Total row ===== */
   let cf={};
+  /* date sort for Sales / Collection report: tap ↑↓ beside Invoice Date / Payment Date. 1st tap = oldest first (↑), 2nd tap = oldest at bottom, newest first (↓) */
+  let dSort=null;
+  function dsMark(){host.querySelectorAll('.ds').forEach(b=>{const on=!!(dSort&&dSort.key===b.dataset.sk);b.textContent=on?(dSort.dir===1?'\u2191':'\u2193'):'\u2191\u2193';b.classList.toggle('on',on)})}
   const addD=(x,n)=>{const d=new Date(x+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
   const wkR=ref=>{const d=new Date(ref+'T00:00:00'),s0=addD(ref,-((d.getDay()+1)%7));return[s0,addD(s0,6)]};
   /* This Week: only Sales (RV) ticked = week of the sales day • only Collection (DZ) ticked = week of today • both = covers both (they only differ on Saturday) */
@@ -5580,7 +5583,10 @@ R.history=function(w0,P){
     ap.onclick=()=>{const all0=items.every(x=>sel0.has(x.v));if(all0)delete cf[i];else{const o={set:new Set(sel0)};if(sel0.size===1){const x=items.find(y=>sel0.has(y.v));if(x)o.txt=x.l}cf[i]=o}close();run()};
     rs.onclick=()=>{delete cf[i];close();run()};document.body.appendChild(ov);draw()}
   [...host.querySelectorAll('thead th')].filter(th=>LOCK||th.textContent!=='Depot Name').forEach((th,i)=>{if(!LOCK&&i>1)return;const lb=th.textContent;th.textContent='';th.appendChild(el('span',null,lb));
-    const b=el('button','fb','▾');b.type='button';b.dataset.i=i;b.title='Filter '+lb;b.onclick=e=>{e.stopPropagation();openSheet(i)};th.appendChild(b)});
+    const b=el('button','fb','▾');b.type='button';b.dataset.i=i;b.title='Filter '+lb;b.onclick=e=>{e.stopPropagation();openSheet(i)};th.appendChild(b);
+    if(LOCK&&/^(Invoice Date|Payment Date)$/.test(lb)){const key=(LOCK==='RV'&&lb==='Payment Date')?'due':'date';const sb=el('button','fb ds','\u2191\u2193');sb.type='button';sb.title='Sort '+lb;sb.dataset.sk=key;
+      sb.onclick=e=>{e.stopPropagation();dSort=(dSort&&dSort.key===key&&dSort.dir===1)?{key:key,dir:2}:{key:key,dir:1};dsMark();run()};th.appendChild(sb)}
+    });
   /* ----- Register look: RV / DZ cards, Filter panel, chips, summary on/off ----- */
   const tpIn=k=>host.querySelector('.tp input[value="'+k+'"]');
   /* "Today": Sales = yesterday's date, Collection = today's date (the app's day rule). Both ticked: each type uses its own day. */
@@ -5635,7 +5641,8 @@ R.history=function(w0,P){
   function run_(){
     UI();
     const qq=q.value.trim().toLowerCase(),cs=[...co.querySelectorAll('input:checked')].map(i=>i.value),d1=host.querySelector('.d1').value,d2=host.querySelector('.d2').value,sy=host.querySelector('.sy').value;
-    const rows=fRows(-1);
+    let rows=fRows(-1);
+    if(LOCK&&dSort){const kf=r=>String(dSort.key==='due'?(r.due||''):(r.date||'')),dir=dSort.dir===1?1:-1;rows=rows.slice().sort((a,b)=>{const x=kf(a),y=kf(b);return x===y?0:(x<y?-1:1)*dir})}
     const defV=false&&w0==='a'&&!host._dirty&&!Object.keys(cf).length,T0v=tdy(),Y0v=sdOf(T0v),dRows=defV?all.filter(r=>!r.db&&((r.kd==='RV'&&r.date===Y0v)||(r.kd==='DZ'&&r.date===T0v))):rows;   /* default: yesterday's sales posted today + today's collections; after a search: the found records */
     {const nCu=new Set(dRows.map(r=>String(r.cu))).size;host.querySelector('.bc').textContent=fmt(nCu);host.querySelector('.bcl').textContent=(nCu>1?'Customers':'Customer')}   /* Total Customer / Total Customers */
     {const dz=rows.filter(r=>r.kd==='DZ'),T=dz.reduce((a,r)=>a+r.tds,0),Cc=dz.reduce((a,r)=>a+r.col,0),nCo=new Set(dRows.map(r=>String(r.co))).size;
