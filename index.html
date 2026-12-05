@@ -1329,6 +1329,8 @@ html body .od-table.od-table.od-table td .chip-g,html body .od-table.od-table.od
 html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip-g,html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .to-pill,html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .cu-chip,html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip{color:#10285c!important}
 html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip-g.cn small{color:#51648a!important}
 html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip-g.cl{color:#44587c!important}
+/* Sales Report: every word of a closed bill's row is green */
+html body .od-table.od-table.od-table.od-table.od-table.od-table tbody tr.rv-closed:not(.cs-tot) td,html body .od-table.od-table.od-table.od-table.od-table.od-table tbody tr.rv-closed:not(.cs-tot) td *{color:#0a7a47!important;-webkit-text-fill-color:#0a7a47!important}
 html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip-g.cd{color:#3d2a8a!important}
 html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip-g.ca{color:#0a5f99!important}
 html body .od-table.od-table.od-table tbody tr:not(.cs-tot) td .chip-g.ct{color:#6a35aa!important}
@@ -5669,7 +5671,7 @@ R.history=function(w0,P){
     if(!rows.length){const r=el('tr'),d=el('td',null,all.length?'No records match the selected filters.':C.empty);d.colSpan=C.heads.length;r.appendChild(d);tb.appendChild(r);return}
     const bm={};all.forEach(r=>{if(r.kd==='RV')bm[String(r.cu)+'|'+String(r.doc)]=r});let s6=0,s7=0,s8=0,s10=0;
     rows.forEach(x=>{const r=el('tr','row-'+(x.status==='Overdue'?'late':'ok')),cell=(cls,v,chip)=>{const d=el('td',cls);d.appendChild(el('span','chip-g '+(chip||''),v));r.appendChild(d);return d};
-      r._cu=x.cu;cell('c-dp',RDLDEPOT.nameOf(x.cu)||'—','cn');
+      r._cu=x.cu;if(LOCK==='RV'&&x.status==='Cleared')r.classList.add('rv-closed');cell('c-dp',RDLDEPOT.nameOf(x.cu)||'—','cn');
       {const n=el('td','c-name c-n2 tap');n.appendChild(el('div','chip-g cn',x.name||('Customer '+x.cu)));n.onclick=()=>cTap(1,String(x.cu),x.name||('Customer '+x.cu));r.appendChild(n)}
       {const d=cell('c-co',coName(x.co),'cc');d.classList.add('tap');d.onclick=()=>cTap(2,String(x.co),coName(x.co))}
       cell('c-dt',x.doc,'cd');cell('c-dt',dd(x.date),'cd');
