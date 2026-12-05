@@ -5417,7 +5417,8 @@ function showPage(id){document.querySelectorAll('.pg').forEach(x=>x.classList.re
 function openManual(w){if(window.RDL_ROLE==='admin')return;tab[w]='search';msg[w]='';render(w,'manual');showPage(w==='s'?'sales':'collection')}
 window.RDL.openQuick=w=>openManual(w);
 window.RDL.openManual=openManual;
-document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.p==='sales')b.addEventListener('click',()=>{tab.s='search';msg.s='';render('s')});if(b.dataset.p==='collection')b.addEventListener('click',()=>{tab.c='search';msg.c='';render('c')})});
+/* nav bar: a real tap on Sales / Collection opens Quick Sales / Quick Collection (User login; Admin never enters, so keeps the old page; scripted clicks keep the old page too) */
+document.querySelectorAll('.nav button').forEach(b=>{const w=b.dataset.p==='sales'?'s':b.dataset.p==='collection'?'c':'';if(w)b.addEventListener('click',e=>{if(e.isTrusted&&window.RDL_ROLE!=='admin'){openManual(w);window.scrollTo(0,0);return}tab[w]='search';msg[w]='';render(w)})});
 function chooser(title,opts){
   const ov=el('div'),sh=el('div');
   ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#0a1f4a66;display:flex;align-items:flex-end;justify-content:center';
@@ -5910,16 +5911,16 @@ page('setrep','Reports','settings',b=>{
   const RR=()=>window.RDL||{},ck=s=>{const x=document.querySelector(s);if(x)x.click()},adm=window.RDL_ROLE==='admin';
   const I={sales:svg('<path d="M7 18a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 007 17h12v-2H7.4l1.1-2h7.5a2 2 0 001.7-1l3.6-6.5A1 1 0 0020.4 4H5.2l-.9-2z"/>'),wal:svg('<path d="M21 7H5a1 1 0 010-2h14V3H5a3 3 0 00-3 3v12a3 3 0 003 3h16a1 1 0 001-1V8a1 1 0 00-1-1zm-3 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>'),doc:svg('<path d="M6 2a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm7 1.5L18.5 9H13zM8 13h8v2H8zm0 4h8v2H8z"/>'),warn:svg('<path d="M12 2L1 21h22zm1 15h-2v-2h2zm0-4h-2V9h2z"/>'),clock:svg('<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11H7v-2h4V6h2z"/>'),bar:svg('<path d="M4 20h16v2H4zM5 10h3v8H5zm5-6h3v14h-3zm5 4h3v10h-3z"/>')};
   const L=[['Sales Report','Sales bills with Open / Close status, filter and Excel',I.sales,G.green,()=>RR().openSalesRpt&&RR().openSalesRpt()],
-   ['Collection Report','Collections against bills, TDS, balance, filter and Excel',I.wal,G.blue,()=>RR().openColRpt&&RR().openColRpt()],
-   ['Sales & Collection Register','Sales and collection together',I.doc,G.purple,()=>RR().openReg&&RR().openReg(['RV','DZ'])],
    ['Sales Analysis Report','Customer-wise sales analysis',I.sales,G.green,()=>RR().openStatement&&RR().openStatement(null,'s')],
+   ['Collection Report','Collections against bills, TDS, balance, filter and Excel',I.wal,G.blue,()=>RR().openColRpt&&RR().openColRpt()],
    ['Collection Analysis Report','Customer-wise collection analysis',I.wal,G.blue,()=>RR().openStatement&&RR().openStatement(null,'c')],
+   ['Sales & Collection Register','Sales and collection together',I.doc,G.purple,()=>RR().openReg&&RR().openReg(['RV','DZ'])],
    ['Overdue Report','All overdue bills, customer-wise and company-wise',I.warn,G.red,()=>ck('#home .grid .card.red')],
    ['Upcoming Due Report','Bills falling due in the next 7 days',I.clock,G.amber,()=>ck('#home .grid .card.amb')],
    ['Outstanding Report','Total outstanding register',I.bar,G.blue,()=>ck('#home>.total')]];
   if(adm){L.push(['Customer Statement','Statement of one customer',I.doc,G.purple,()=>RR().openStatement&&RR().openStatement()]);L.push(['Customer Outstanding','Customer-wise outstanding',I.bar,G.green,()=>ck('#home .qa .card.blu')])}
   else L.push(['Daily Sales & Collection and DCR Report','Collection & Order and DCR tables, reports and Excel',I.doc,G.green,()=>{if(RR().openDailyReport)RR().openDailyReport()}]);
-  const list=el('div','set-list');L.forEach(x=>list.appendChild(tile(x[2],x[3],x[0],x[1],x[4])));b.appendChild(list)});
+  const list=el('div','set-list rep-list');L.forEach(x=>{const t=tile(x[2],x[3],x[0],x[1],x[4]);window.RDLRepIcon&&RDLRepIcon(t.querySelector('.set-ic'),x[0]);list.appendChild(t)});b.appendChild(list)});
 page('setnotif','Notification Settings','settings',b=>{
   const c=card('Due-bill notifications','Bills with an unpaid balance that are due today or tomorrow appear in the bell.');
   const row=(t,key)=>{const l=el('label','fp opt');l.style.cssText='flex-direction:row;align-items:center;gap:10px';const i=el('input');i.type='checkbox';i.checked=prefs()[key]!==false;
@@ -13858,10 +13859,10 @@ html body #ddash .ac li b{margin-left:auto}
     var adm=window.RDL_ROLE==='admin';
     var a=[
       ['Sales Report','Sales bills with Open / Close status, filter and Excel','g','i-sales',function(){R().openSalesRpt&&R().openSalesRpt()}],
-      ['Collection Report','Collections against bills, TDS, balance, filter and Excel','b','i-wal',function(){R().openColRpt&&R().openColRpt()}],
-      ['Sales & Collection Register','Sales and collection together','v','i-stmt',function(){R().openReg&&R().openReg(['RV','DZ'])}],
       ['Sales Analysis Report','Customer-wise sales analysis','g','i-sales',function(){R().openStatement&&R().openStatement(null,'s')}],
+      ['Collection Report','Collections against bills, TDS, balance, filter and Excel','b','i-wal',function(){R().openColRpt&&R().openColRpt()}],
       ['Collection Analysis Report','Customer-wise collection analysis and payment habit','b','i-wal',function(){R().openStatement&&R().openStatement(null,'c')}],
+      ['Sales & Collection Register','Sales and collection together','v','i-stmt',function(){R().openReg&&R().openReg(['RV','DZ'])}],
       ['Overdue Report','All overdue bills, customer-wise and company-wise','r','i-over',function(){clk('#home .grid .card.red')}],
       ['Upcoming Due Report','Bills falling due in the next 7 days','a','i-up',function(){clk('#home .grid .card.amb')}],
       ['Outstanding Report','Total outstanding register','b','i-doc',function(){clk('#home>.total')}]
@@ -13877,7 +13878,7 @@ html body #ddash .ac li b{margin-left:auto}
     list().forEach(function(x){var K=C[x[2]],b=el('button','up-b');b.type='button';
       b.style.cssText='color:'+K[5]+';background:linear-gradient(135deg,'+K[0]+','+K[1]+');border-color:'+K[2]+';box-shadow:0 8px 14px -9px '+K[6]+',inset 0 2px 0 #ffffffcc';
       var i=el('span','up-i');i.style.cssText='background:linear-gradient(135deg,'+K[3]+','+K[4]+');box-shadow:0 3px 0 '+K[4]+'66';i.innerHTML='<svg viewBox="0 0 24 24"><use href="#'+x[3]+'"/></svg>';
-      var t=el('span','up-t');t.appendChild(el('b',null,x[0]));t.appendChild(el('small',null,x[1]));b.appendChild(i);b.appendChild(t);b.onclick=x[4];g.appendChild(b)})}
+      window.RDLRepIcon&&RDLRepIcon(i,x[0]);var t=el('span','up-t');t.appendChild(el('b',null,x[0]));t.appendChild(el('small',null,x[1]));b.appendChild(i);b.appendChild(t);b.onclick=x[4];g.appendChild(b)})}
   function openRep(){
     var P=$('#ddrep');if(!P){var u=$('#upl');if(!u||!u.parentNode)return;P=document.createElement('div');P.id='ddrep';P.className='pg st';u.parentNode.insertBefore(P,u.nextSibling)}
     build(P);
@@ -13996,5 +13997,24 @@ html body #ddHdr .dd-ib i{top:-5px;right:-5px;min-width:17px;height:17px;border-
 html body #ddHdr .dd-pf::after{width:10px;height:10px;border-width:2px}
 }
 </style>
+<style id="rdl-repic-css">
+html body .set-list.rep-list .set-ic.repic,html body #ddrep .up-b .up-i.repic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;box-shadow:0 5px 10px -4px var(--g),inset 0 1px 0 #ffffff66}
+html body .set-list.rep-list .set-ic.repic svg,html body #ddrep .up-b .up-i.repic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="rdl-repic-js">
+(function(){var I={
+'Sales Report':['#10b981','#047857','<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
+'Sales Analysis Report':['#84cc16','#3f7d0e','<path d="M4 4v16h16"/><path d="M7 15l4-4 3 3 5-6"/><path d="M15 8h4v4"/>'],
+'Collection Report':['#3b82f6','#1d4ed8','<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>'],
+'Collection Analysis Report':['#22d3ee','#0e7490','<path d="M11 4a8 8 0 1 0 9 9h-9z"/><path d="M14 3a7 7 0 0 1 7 7h-7z"/>'],
+'Sales & Collection Register':['#a78bfa','#6d28d9','<path d="M12 6c-2-1.5-5-2-8-1v13c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1z"/><path d="M12 6v13"/>'],
+'Overdue Report':['#fb7185','#be123c','<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V14M12 17v.01M4 5l2.5-2M20 5l-2.5-2"/>'],
+'Upcoming Due Report':['#fbbf24','#d97706','<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>'],
+'Outstanding Report':['#fb923c','#c2410c','<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3 2.8 7 2.8s7-1.3 7-2.8v-6"/>'],
+'Customer Statement':['#f472b6','#be185d','<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="2"/><path d="M5.5 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>'],
+'Customer Outstanding':['#818cf8','#4338ca','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-6 11.5-6 12 0"/><path d="M19 7v6M19 16.5v.01"/>'],
+'Daily Sales & Collection and DCR Report':['#2dd4bf','#0f766e','<rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3h6v2M8.5 13l2.5 2.5 4.5-5"/>']};
+window.RDLRepIcon=function(n,t){var d=I[t];if(!n||!d)return;n.classList.add('repic');n.style.cssText='--g:'+d[1]+';background:linear-gradient(135deg,'+d[0]+','+d[1]+')';n.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+d[2]+'</svg>'}})();
+</script>
 </body>
 </html>
