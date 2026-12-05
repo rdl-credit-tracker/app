@@ -3458,7 +3458,7 @@ function checkChips(box){
 window.RDLRange={range:range,chips:chips,PRE:PRE,multi:multi,coChips:coChips,checkChips:checkChips};
 })();
 </script>
-<script>window.__d=n=>{n=Math.round(+n||0);return n+(Math.abs(n)===1?' Day':n===0?' Day':' Days')};window.__m=n=>{n=+n||0;return (n<0?'-':'')+'৳ '+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/='};</script>
+<script>window.__d=n=>{n=Math.round(+n||0);return n+(Math.abs(n)===1?' Day':n===0?' Day':' Days')};window.__sd=n=>{n=Math.round(+n||0);return (n>0?'+':'')+window.__d(n)};window.__sdc=n=>{n=Math.round(+n||0);return n>0?'sd-pos':n<0?'sd-neg':'sd-zero'};window.__sdSt=n=>{n=Math.round(+n||0);return n<0?'background:linear-gradient(135deg,#c9f2dc,#a6e6c4);color:#044a2e;font-weight:800;border:1px solid #86d6ae':n===0?'background:linear-gradient(135deg,#ffe3b8,#ffc36b);color:#7a3e00;font-weight:800;border:1px solid #f0a23c':''};window.__m=n=>{n=+n||0;return (n<0?'-':'')+'৳ '+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/='};</script><style id="rdl-signed-days">html body .od-table .chip-g.sd-pos,html body .od-table small.sd-pos{color:#c4122f!important;font-weight:800!important}html body .od-table .chip-g.sd-neg,html body .od-table small.sd-neg{color:#0a7a47!important;font-weight:800!important}html body .od-table .chip-g.sd-zero,html body .od-table small.sd-zero{color:#d97706!important;font-weight:800!important}</style>
 <script>
 const D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const p=n=>String(n).padStart(2,"0");
@@ -5609,10 +5609,10 @@ R.history=function(w0,P){
   const closeOf=r=>LCL[String(r.cu)+'|'+String(r.kd==='RV'?r.doc:r.against)]||'';
   const dueTxt=r=>{/* Sales row: Open = today vs Payment Date • Close = at the close day */
     if(!r.due)return['—',''];const cl=r.status==='Cleared';
-    if(!cl){const n=dayN(tdy(),r.due);return[n>0?dN(n)+' Overdue':n<0?dN(-n)+' to Due':'Due Today',n]}
-    const c=closeOf(r);if(!c)return['—',''];const n=dayN(c,r.due);return[n>0?dN(n)+' Overdue':n<0?dN(-n)+' Early':'On time',n]};
+    if(!cl){const n=dayN(tdy(),r.due);return[__sd(n),n]}
+    const c=closeOf(r);if(!c)return['—',''];const n=dayN(c,r.due);return[__sd(n),n]};
   const takenOf=r=>{const b=lbl(r);return b&&b.date?dayN(r.date,b.date):''};
-  const odOf=r=>{const b=lbl(r);if(!b||!b.due)return['',''];const n=dayN(r.date,b.due);return[n>0?dN(n)+' Overdue':n<0?dN(-n)+' Early':'On time',n]};
+  const odOf=r=>{const b=lbl(r);if(!b||!b.due)return['',''];const n=dayN(r.date,b.due);return[__sd(n),n]};
   const stOf=r=>{if(r.kd==='RV')return r.status==='Cleared'?'Close':'Open';return r._after==null?'':(r._after<=0.5?'Close':'Open')};
   const LCOM=[{get:r=>RDLDEPOT.nameOf(r.cu)||'—',lab:r=>RDLDEPOT.nameOf(r.cu)||'—'},{get:r=>String(r.cu),lab:r=>(r.name||('Customer '+r.cu))+' • '+r.cu},{get:r=>String(r.co),lab:r=>coName(r.co),k:'co'},{get:r=>String(r.doc),lab:r=>String(r.doc)},{get:r=>String(r.date||''),lab:r=>r.date?dd(r.date):'—',k:'d'}];
   const LNUM=(f)=>({get:r=>{const v=f(r);return v==null||v===''?'':String(v)},lab:r=>{const v=f(r);return v==null||v===''?'—':money(v)},k:'n'});
@@ -5734,10 +5734,10 @@ R.history=function(w0,P){
       cell('c-dt',x.doc,'cd');cell('c-dt',dd(x.date),'cd');
       const sub=(td,t,c)=>{if(t){const m=el('small',c||null,' '+t);td.appendChild(m)}};
       if(LOCK==='RV'){s6+=x.amt;cell('c-pay',dd(x.due),'cd');cell('c-amt num',money(x.amt),'cn2');cell('c-lim',x.days?x.days+' Days':'—','cl');const cl=x.status==='Cleared',dv=dueTxt(x);
-        {const d=cell('c-lim',dv[0],'cl'+(!cl&&dv[1]>0?' dn':''));if(cl&&dv[1]!=='')sub(d,'(when closed)')}
+        {const d=cell('c-lim',dv[0],'cl'+(dv[1]!==''?' '+__sdc(dv[1]):''));if(cl&&dv[1]!=='')sub(d,'(when closed)')}
         {const d=cell('c-arr',cl?'Close':'Open','cdays '+(cl?'st-ok':x.status==='Overdue'?'st-late':''));if(cl){const c=closeOf(x),b=x.date;if(c&&b)sub(d,'in '+dN(dayN(c,b))+' \u2022 '+dd(c))}}}
       else{const bl=bm[String(x.cu)+'|'+String(x.against)];s7+=x.col;s8+=x.tds;s10+=x.total;cell('c-pay',x.against,'cd');cell('c-dt',bl&&bl.date?dd(bl.date):'—','cd');cell('c-amt num',bl?money(bl.amt):'—','cn2');cell('c-col num',money(x.col),'cn2');cell('c-tds num',money(x.tds),'cn2');cell('c-bal num',bl?money(bl.bal):'—','cn2 cb');cell('c-bal num',money(x.total),'cn2');
-        {const tk=takenOf(x),od=odOf(x),d=cell('c-lim',tk===''?'—':dN(tk),'cl');if(od[0])sub(d,'('+od[0]+')',od[1]>0?'dn':od[1]<0?'ok':'')}
+        {const tk=takenOf(x),od=odOf(x),d=cell('c-lim',tk===''?'—':dN(tk),'cl');if(od[0])sub(d,'('+od[0]+')',od[1]!==''?__sdc(od[1]):'')}
         cell('c-lim',x.ptype,'cl');
         {const st=stOf(x),cl=st==='Close',d=cell('c-arr',st||'—','cdays '+(cl?'st-ok':''));if(cl){const tk=takenOf(x);if(tk!=='')sub(d,'in '+dN(tk))}else if(st==='Open')sub(d,'part paid')}
         if(stOf(x)==='Close')r.classList.add('rv-closed');cell('c-lim',x.ref,'cl')}
@@ -7744,7 +7744,7 @@ const agCells=(tr,ag)=>ag.forEach((v,i)=>cell(tr,v>0?money(v):'—','num',v>0?(i
 const agTxt=ag=>ag.map(v=>v>0?money(v):'—');
 const rc=o=>o.over>0?'orp-late':o.up>0?'orp-soon':'';
 const stBtn=(cls,code,from)=>{const b=el('button',cls,'Statement ›');b.type='button';b.onclick=e=>{e.stopPropagation();R.__stReg=1;R.openStatement(code);RDLDD.pageTag('cstm',from||'Outstanding Register',()=>{$$('.pg').forEach(x=>x.classList.remove('on'));$$('.nav button').forEach(x=>x.classList.remove('on'));P.classList.add('on');window.scrollTo(0,0)})};return b};
-const dayCell=(tr,b,t)=>{const n=diff(t,b.due);if(b.due<t)cell(tr,__d(n),'c-arr','cdays dsym-od');else cell(tr,__d(n),'c-arr','cdays dsym-due',dayStyle(-n))};
+const dayCell=(tr,b,t)=>{const n=diff(t,b.due);if(b.due<t)cell(tr,__sd(n),'c-arr','cdays dsym-od sd-pos');else cell(tr,__sd(n),'c-arr','cdays '+__sdc(n),__sdSt(n))};
 function miniBills(bills,showCo,t,from,back){
   const heads=['Billing Doc'].concat(showCo?['Company']:[],['Posting Date','Due Date','Bill Amount','Collected (bill)','TDS','Balance','Days to Due / Overdue']),T=tbl(heads,980);
   bills.slice().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0).forEach(b=>{const od=b.due<t,n=diff(t,b.due),tr=el('tr',od?'row-late':n>=-7?'row-soon':'row-ok');
@@ -7836,7 +7836,7 @@ function viewBL(){
   const sOf=b=>b.due<t?'late':diff(t,b.due)>=-7?'soon':'due',SN={late:'Overdue',soon:'Upcoming overdue',due:'Due'};
   const K=[b=>dpOf(b.cu),b=>String(b.cu),b=>String(b.co),b=>String(b.bill||'—'),b=>b.post||'',b=>b.due||'',b=>r2(b.amt),b=>r2(b.collected||0),b=>r2(b.tds||0),b=>r2(bal(b)),b=>LD(b),b=>diff(t,b.due),sOf];
   const mo=(r,k)=>money(+k);
-  const L=[(b,k)=>k||'\u2014',b=>[nm(b),'Code: '+b.cu],b=>R.coName(b.co),b=>String(b.bill||'—'),b=>dd(b.post),b=>dd(b.due),mo,mo,mo,mo,b=>LD(b),(b,k)=>__d(+k),(b,k)=>SN[k]];
+  const L=[(b,k)=>k||'\u2014',b=>[nm(b),'Code: '+b.cu],b=>R.coName(b.co),b=>String(b.bill||'—'),b=>dd(b.post),b=>dd(b.due),mo,mo,mo,mo,b=>LD(b),(b,k)=>__sd(+k),(b,k)=>SN[k]];
   const colF=[];colF[12]=k=>({late:'#d90000',soon:'#f59a2e',due:'#16a34a'})[k];
   const stF=b=>{const q=sOf(b);return q==='due'?'':q};
   const rows=nameSort('bl',all.filter(b=>fOK('bl',b,K)),nm);let i=0;
@@ -7989,7 +7989,7 @@ function makePage(id,title,kind){
   const COLS=S=>[{g:b=>dpK(b),l:b=>RDLDEPOT.nameOf(b.cu)||'\u2014'},{g:b=>String(b.cu),l:b=>S.nm.get(String(b.cu))||b.nm||('Customer '+b.cu)},{g:b=>String(b.co),l:b=>R.coName(b.co),k:'co'},
     {g:b=>String(b.bill||''),l:b=>String(b.bill||'\u2014')},{g:b=>b.post||'',l:b=>dd(b.post),k:'d'},{g:b=>b.due||'',l:b=>dd(b.due),k:'d'},
     {g:b=>String(+b.amt||0),l:b=>money(b.amt),k:'n'},{g:b=>String(+b.collected||0),l:b=>money(b.collected||0),k:'n'},{g:b=>String(+b.tds||0),l:b=>money(b.tds||0),k:'n'},{g:b=>String(bal(b)),l:b=>money(bal(b)),k:'n'},
-    {g:b=>limOf(b,S),l:b=>{const v=limOf(b,S);return v===''?'\u2014':v+' Days'},k:'n'},{g:b=>String(diff(S.t,b.due)),l:b=>__d(diff(S.t,b.due)),k:'n'},
+    {g:b=>limOf(b,S),l:b=>{const v=limOf(b,S);return v===''?'\u2014':v+' Days'},k:'n'},{g:b=>String(diff(S.t,b.due)),l:b=>__sd(diff(S.t,b.due)),k:'n'},
     {g:b=>b.due<S.t?'late':diff(S.t,b.due)>=-7?'soon':'due',l:b=>SYN[b.due<S.t?'late':diff(S.t,b.due)>=-7?'soon':'due']}];
   const rowsFor=(base,S,ex)=>{const C=COLS(S);return base.filter(b=>(ex===0||dpOk(b))&&(ex===1||!F.cu.size||F.cu.has(String(b.cu)))&&(ex===2||!F.co.size||F.co.has(String(b.co)))&&Object.keys(CF).every(i=>+i===ex||CF[i].has(C[i].g(b))))};
   function openCol(i,base,S){
@@ -8055,7 +8055,7 @@ function makePage(id,title,kind){
         const ct=cell(tr,R.coName(b.co),'c-co','cc');ct.classList.add('tap');ct.title='Tap to select this company';ct.onclick=()=>{F.co=(F.co.size===1&&F.co.has(coK))?new Set():new Set([coK]);lim=PAGE;draw()}}
       cell(tr,String(b.bill||'—'),'c-lim','cl');cell(tr,dd(b.post),'','cd');cell(tr,dd(b.due),'','cd');
       cell(tr,money(b.amt),'num','cn2 ca');cell(tr,money(b.collected||0),'num','cn2 cg2');cell(tr,money(b.tds||0),'num','cn2 ct');cell(tr,money(bal(b)),'num','cn2 cb');cell(tr,LD(b),'c-lim','cl');
-      if(od)cell(tr,__d(n),'c-arr','cdays');else cell(tr,__d(n),'c-arr','cdays',dayStyle(-n));
+      if(od)cell(tr,__sd(n),'c-arr','cdays sd-pos');else cell(tr,__sd(n),'c-arr','cdays '+__sdc(n),__sdSt(n));
       const x=el('td','c-sym'),pl=RDLNDS(od?'late':n>=-7?'soon':'due');x.appendChild(pl);tr.appendChild(x);T.body.appendChild(tr)}
     {const S2=f=>rows.reduce((q,b)=>q+f(b),0),tr=el('tr','row-ok cs-tot'),V=['','','','',money(S2(b=>+b.amt||0)),money(S2(b=>+b.collected||0)),money(S2(b=>+b.tds||0)),money(S2(bal)),'','',''];
       tr.appendChild(el('td','c-dp'));nameTd(tr,'Total • '+fmt(rows.length)+' bill'+(rows.length===1?'':'s'));V.forEach(v=>cell(tr,v,v?'num':'',v?'cn2':''));T.body.appendChild(tr)}
