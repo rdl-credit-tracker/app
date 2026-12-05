@@ -1580,6 +1580,22 @@ html body #mdash .m-qs .m-rg .t b{font-size:clamp(15px,4.6vw,18px);font-weight:9
 html body #mdash .m-qs .m-rg .t small{font-size:clamp(11px,3.2vw,12.5px);font-weight:700;color:#2a4668}
 html body #mdash .m-qs .m-rg .m-ar{font-style:normal;font-size:26px;font-weight:900;color:#0b2a63;line-height:1}
 </style>
+<style id="rdl-anx-css">
+.anx{--c:#087a4e;color:#0b2a5b;padding:2px 2px 20px}.anx.coll{--c:#0a3fa8}
+.anx-who{font-size:12px;font-weight:700;color:#5d7396;padding:6px 0}
+.anx section{padding:13px 0;border-bottom:2px solid #c3d3ec}.anx section:last-child{border:0}.anx h3{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--c)}
+.anx-big{font-size:26px;font-weight:900}.anx small,.anx-sub{font-size:11.5px;font-weight:600;color:#5d7396}.anx-sub{margin:2px 0 6px}.anx-none{font-size:12.5px;color:#5d7396;margin:0}
+.anx-k{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.anx-k>div{display:flex;flex-direction:column;border-left:3px solid var(--c);padding-left:8px;min-width:0}.anx-k b{font-size:15px}
+.anx .up{color:#0b8f5a!important}.anx .md{color:#b26b00!important}.anx .dn{color:#d9363e!important}
+.anx-br{margin:8px 0}.anx-br>div{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.anx-br u{display:block;height:7px;background:#dfe8f6;border-radius:9px;margin-top:4px;text-decoration:none}.anx-br s{display:block;height:100%;border-radius:9px;background:var(--c);text-decoration:none}
+.anx-col{display:flex;gap:10px;align-items:flex-end}.anx-col>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;min-width:0}.anx-col s{width:100%;max-width:70px;background:var(--c);border-radius:6px 6px 0 0;text-decoration:none}
+.anx-tw{overflow-x:auto}html body .anx table{width:100%;min-width:0;border-collapse:collapse;background:none}
+html body .anx table th,html body .anx table td{border:0;border-bottom:1px solid #dbe5f4;background:none;padding:7px 3px;font-size:12.5px;font-weight:700;color:#0b2a5b;text-align:center;position:static}
+html body .anx table th{font-size:11px;color:#5d7396;border-bottom:1.5px solid var(--c)}
+html body .anx table th:first-child,html body .anx table td:first-child{text-align:left}html body .anx table th:last-child,html body .anx table td:last-child{text-align:right}
+.anx td small{display:block;font-size:10.5px}
+.anx summary{font-size:13px;font-weight:800;padding:7px 0;cursor:pointer}
+</style>
 </head>
 <body>
 <script>
@@ -5896,8 +5912,8 @@ page('setrep','Reports','settings',b=>{
   const L=[['Sales Report','Sales bills with Open / Close status, filter and Excel',I.sales,G.green,()=>RR().openSalesRpt&&RR().openSalesRpt()],
    ['Collection Report','Collections against bills, TDS, balance, filter and Excel',I.wal,G.blue,()=>RR().openColRpt&&RR().openColRpt()],
    ['Sales & Collection Register','Sales and collection together',I.doc,G.purple,()=>RR().openReg&&RR().openReg(['RV','DZ'])],
-   ['Sales Analysis Report','Customer-wise sales analysis (opens Customer Statement)',I.sales,G.green,()=>RR().openStatement&&RR().openStatement()],
-   ['Collection Analysis Report','Customer-wise collection analysis (opens Customer Statement)',I.wal,G.blue,()=>RR().openStatement&&RR().openStatement()],
+   ['Sales Analysis Report','Customer-wise sales analysis',I.sales,G.green,()=>RR().openStatement&&RR().openStatement(null,'s')],
+   ['Collection Analysis Report','Customer-wise collection analysis',I.wal,G.blue,()=>RR().openStatement&&RR().openStatement(null,'c')],
    ['Overdue Report','All overdue bills, customer-wise and company-wise',I.warn,G.red,()=>ck('#home .grid .card.red')],
    ['Upcoming Due Report','Bills falling due in the next 7 days',I.clock,G.amber,()=>ck('#home .grid .card.amb')],
    ['Outstanding Report','Total outstanding register',I.bar,G.blue,()=>ck('#home>.total')]];
@@ -7000,7 +7016,8 @@ function show(id){$$('.pg').forEach(x=>x.classList.remove('on'));$$('.nav button
 const P=(()=>{const p=el('div','pg st');p.id='cstm';app.appendChild(p);const top=el('div','st-top'),b=el('button');b.type='button';b.innerHTML=BK;b.setAttribute('aria-label','Back');b.onclick=()=>$('.nav button[data-p="home"]').click();top.appendChild(b);top.appendChild(el('h2',null,'Customer Statement'));p.appendChild(top);const body=el('div','sbody');p.appendChild(body);return{p,body}})();
 
 const DEF=()=>({sel:new Set(),preset:'all',d1:'',d2:'',rv:true,dz:true,pay:{Cash:true,Cheque:true,BEFTN:true},cos:[],dps:[]});
-let S=DEF(),REG=false,AUTO=[];   /* REG = the page was opened from the Outstanding Register's Statement button */
+let S=DEF(),REG=false,AUTO=[],AN='';   /* AN: 's' = Sales Analysis Report, 'c' = Collection Analysis Report, '' = Customer Statement */
+   /* REG = the page was opened from the Outstanding Register's Statement button */
 const words=x=>x.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 function customers(){const m=R.master,mp=new Map();if(!m)return[];m.cr.forEach(r=>mp.set(String(r.bp),r.nm));m.out.forEach(b=>{if(!mp.has(String(b.cu)))mp.set(String(b.cu),b.nm)});
   const L=ledger();[...L.rv,...L.dz].forEach(x=>{if(!mp.has(String(x.cu)))mp.set(String(x.cu),x.nm)});
@@ -7074,24 +7091,77 @@ const dateItems=(base,key,amt)=>{const m=new Map();base.forEach(x=>{const k=key(
 const keyItems=(base,key,lab,amt,cmp,colF)=>{const m=new Map();base.forEach(x=>{const k=key(x);let a=m.get(k);if(!a)m.set(k,a={n:0,v:0});a.n++;a.v+=amt(x)});return[...m].sort((a,b)=>cmp(a[0],b[0])).map(([k,a])=>[k,lab(k),a.n+' \u2022 '+money(a.v),colF?colF(k):''])};
 const modeItems=(base)=>{const m=new Map();base.forEach(x=>{if(x.k==='rv')return;let a=m.get(x.type);if(!a)m.set(x.type,a={n:0,v:0});a.n++;a.v+=x.col});return[...m].map(([k,a])=>[k,k,a.n+' \u2022 '+money(a.v),'#44587c'])};
 
+/* ---------- Sales Analysis Report / Collection Analysis Report (two separate views) ---------- */
+function anView(res,o){
+  const {ent,m,L,mine,okCo}=o,sale=AN==='s',TD=ymd(new Date()),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const sum=(a,f)=>a.reduce((q,x)=>q+(f(x)||0),0),pct=(a,t)=>t?Math.round(a/t*100):0,mon=k=>MON[+k.slice(5,7)-1]+' '+k.slice(0,4),dayD=(p,q)=>Math.round((new Date(q+'T00:00:00')-new Date(p+'T00:00:00'))/864e5);
+  const short=n=>n>=1e7?(n/1e7).toFixed(2)+'Cr':n>=1e5?(n/1e5).toFixed(2)+'L':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));
+  const group=(a,key)=>{const g=new Map();a.forEach(x=>{const k=key(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});return g};
+  const root=el('div','anx '+(sale?'sale':'coll'));res.appendChild(root);
+  root.appendChild(el('div','anx-who',(o.names.length>1?o.names.length+' customers':o.names[0]+' (Code: '+[...S.sel][0]+')')+' • '+(o.isT?(sale?dd(o.yD):dd(o.d2)):o.period)));
+  const sec=t=>{const x=el('section');x.appendChild(el('h3',null,t));root.appendChild(x);return x};
+  const empty=(x,t)=>x.appendChild(el('p','anx-none',t||'No data for these filters.'));
+  const kpi=(x,list)=>{const g=el('div','anx-k');list.forEach(([l,v,c])=>{const d=el('div');d.appendChild(el('small',null,l));d.appendChild(el('b',c||null,v));g.appendChild(d)});x.appendChild(g)};
+  const bars=(x,rows,total)=>rows.forEach(([l,v,c])=>{const b=el('div','anx-br'),h=el('div'),r=el('b',null,money(v)+' '),u=el('u'),f=el('s');r.appendChild(el('small',null,pct(v,total)+'%'));h.appendChild(el('span',null,l));h.appendChild(r);f.style.width=(total?Math.min(100,v/total*100):0)+'%';if(c)f.style.background=c;u.appendChild(f);b.appendChild(h);b.appendChild(u);x.appendChild(b)});
+  const table=(x,heads,rows)=>{const w=el('div','anx-tw'),t=el('table'),hr=el('tr');heads.forEach(h=>hr.appendChild(el('th',null,h)));t.appendChild(hr);
+    rows.forEach(r=>{const tr=el('tr');r.forEach(c=>{const d=el('td');if(Array.isArray(c)){d.textContent=c[0];if(c[1])d.appendChild(el('small',null,c[1]));if(c[2])d.className=c[2]}else d.textContent=c;tr.appendChild(d)});t.appendChild(tr)});w.appendChild(t);x.appendChild(w)};
+  const rv=ent.filter(x=>x.k==='rv'),dz=ent.filter(x=>x.k==='dz');
+  if(sale){
+    const total=sum(rv,x=>x.amt),byM=group(rv,x=>x.d.slice(0,7)),ks=[...byM.keys()].sort(),idx=k=>+k.slice(0,4)*12+ +k.slice(5,7),span=ks.length?idx(ks[ks.length-1])-idx(ks[0])+1:0,amt=k=>sum(byM.get(k)||[],x=>x.amt);
+    let vs='—',vc='';if(ks.length){const i=idx(ks[ks.length-1])-2,pk=Math.floor(i/12)+'-'+pad(i%12+1),pv=amt(pk);if(pv){const d=Math.round((amt(ks[ks.length-1])-pv)/pv*100);vs=(d>=0?'▲ ':'▼ ')+Math.abs(d)+'%';vc=d>=0?'up':'dn'}}
+    const s1=sec('Sales Summary');s1.appendChild(el('div','anx-big',money(total)));
+    kpi(s1,[['Total Bills',fmt(rv.length)],['Avg Bill Value',money(rv.length?Math.round(total/rv.length):0)],['Monthly Average',money(span?Math.round(total/span):0)],['vs Previous Month',vs,vc]]);
+    const s2=sec('Monthly Sales Trend');
+    if(!ks.length)empty(s2);else{const last=ks.slice(-6),mx=Math.max(1,...last.map(amt)),g=el('div','anx-col');last.forEach(k=>{const d=el('div'),f=el('s');d.appendChild(el('small',null,short(amt(k))));f.style.height=Math.max(3,amt(k)/mx*90)+'px';d.appendChild(f);d.appendChild(el('span',null,MON[+k.slice(5,7)-1]));g.appendChild(d)});s2.appendChild(g)}
+    const s3=sec('Company-Wise Share'),byC=group(rv,x=>x.co);if(!rv.length)empty(s3);else bars(s3,[...byC].map(([c,a])=>[R.coName(c),sum(a,x=>x.amt)]).sort((a,b)=>b[1]-a[1]),total);
+    const s4=sec('Top 5 Largest Bills');if(!rv.length)empty(s4);else table(s4,['Bill / Date','Company','Amount'],rv.slice().sort((a,b)=>b.amt-a.amt).slice(0,5).map(x=>[[String(x.doc),dd(x.d)],R.coName(x.co),money(x.amt)]));
+    const s5=sec('Monthly Details');if(!ks.length)empty(s5);else table(s5,['Month','Bills','Amount'],ks.slice().reverse().map(k=>[mon(k),fmt(byM.get(k).length),money(amt(k))]).concat([['Total',fmt(rv.length),money(total)]]));
+    return}
+  /* collection */
+  const bm=new Map();(m.out||[]).forEach(b=>bm.set([b.bill,b.co,b.cu].join('|'),b));(L.rv||[]).forEach(r=>{const k=[r.bill,r.co,r.cu].join('|');if(!bm.has(k))bm.set(k,r)});
+  const crDl=new Map();(m.cr||[]).forEach(r=>{const d=parseInt(r.dl);if(d>0)crDl.set(String(r.bp)+'|'+String(r.co),d)});
+  const paid=new Map();dz.forEach(x=>{const b=x.ag?bm.get(x.ag):null;if(!b||!b.post)return;let dl=parseInt(b.days)||0;if(!(dl>0)&&b.due)dl=dayD(b.post,b.due);if(!(dl>0))dl=crDl.get(x.cu+'|'+x.co)||0;if(dl>0)paid.set(x,{co:x.co,bill:String(b.bill||''),days:dayD(b.post,x.d),dl,w:x.col+x.tds})});
+  const agg=a=>{const tw=sum(a,r=>r.w>0?r.w:0),W=r=>tw>0?(r.w>0?r.w:0):1,den=tw>0?tw:a.length;return{ad:Math.round(sum(a,r=>W(r)*r.days)/den),al:Math.round(sum(a,r=>W(r)*r.dl)/den),on:Math.round(sum(a,r=>r.days<=r.dl?W(r):0)/den*100)}};
+  const col=sum(dz,x=>x.col),tds=sum(dz,x=>x.tds),all=[...paid.values()],G=all.length?agg(all):null;
+  const open=(m.out||[]).filter(b=>mine(b.cu)&&okCo(b.co)&&bal(b)>0),openAmt=sum(open,bal);
+  const s1=sec('Collection Summary');s1.appendChild(el('div','anx-big',money(col+tds)));s1.appendChild(el('p','anx-sub','Collected '+money(col)+' + TDS '+money(tds)+' • '+fmt(dz.length)+(dz.length===1?' Bill':' Bills')));
+  kpi(s1,[['Collection Efficiency',col+tds+openAmt>0?pct(col+tds,col+tds+openAmt)+'%':'—'],['Still Open',money(openAmt)],['Avg Days / Limit',G?G.ad+' / '+G.al+' Days':'—'],['On-time',G?G.on+'%':'—']]);
+  const s2=sec('Payment Behaviour'),byC=group(dz,x=>x.co);
+  if(!dz.length)empty(s2);else table(s2,['Company','Avg / Limit','On-time','Rating'],R.coSort([...byC.keys()]).map(c=>{const a=all.filter(r=>r.co===c);if(!a.length)return[R.coName(c),'—','—','—'];const g=agg(a),rt=g.on>80?['Good','','up']:g.on>=50?['Average','','md']:['Weak','','dn'];return[R.coName(c),g.ad+' / '+g.al,g.on+'%',rt]}));
+  if(dz.length>all.length)s2.appendChild(el('p','anx-sub',fmt(dz.length-all.length)+' of '+fmt(dz.length)+' collections could not be matched to a bill, so they are not counted in the day figures.'));
+  const CL=['#0b8f5a','#e08a00','#ea580c','#d9363e','#64748b'];
+  const s3=sec('How Late Are Payments?');
+  if(!all.length)empty(s3);else{const b=[0,0,0,0];all.forEach(r=>{const d=r.days-r.dl;b[d<=0?0:d<=30?1:d<=60?2:3]+=Math.max(0,r.w)});bars(s3,['On time','1–30 days late','31–60 days late','60+ days late'].map((l,i)=>[l,b[i],CL[i]]),sum(b,v=>v))}
+  const s4=sec('Open Bills Ageing');
+  if(!open.length)empty(s4,'No open bills.');else{const b=[0,0,0,0,0];open.forEach(x=>{const d=x.due?dayD(x.due,TD):null;b[d==null?4:d<=0?0:d<=30?1:d<=60?2:3]+=bal(x)});bars(s4,['Not yet due','1–30 days late','31–60 days late','60+ days late','No due date'].map((l,i)=>[l,b[i],CL[i]]).filter((r,i)=>i<4||r[1]>0),openAmt)}
+  const s5=sec('Realization');
+  if(!rv.length)empty(s5,'No sales bills in this period.');else{const ta=sum(rv,x=>x.amt),rz=sum(rv,x=>Math.min(x.rz||0,x.amt));s5.appendChild(el('p','anx-sub','Sales of this period: '+money(ta)));bars(s5,[['Realized',rz,CL[0]],['Still Due',Math.max(0,ta-rz),CL[1]]],ta)}
+  const s6=sec('Payment Type');if(!dz.length)empty(s6);else bars(s6,[...group(dz,x=>x.type)].map(([t,a])=>[t,sum(a,x=>x.col)]),col);
+  const s7=sec('Monthly Collection'),byM=group(dz,x=>x.d.slice(0,7)),ks=[...byM.keys()].sort().reverse();
+  if(!ks.length)empty(s7);else table(s7,['Month','Bills','TDS','Total Settled'],ks.map(k=>{const a=byM.get(k);return[mon(k),fmt(a.length),money(sum(a,x=>x.tds)),money(sum(a,x=>x.col+x.tds))]}));
+  const s8=sec('Collection Details');if(!ks.length)empty(s8);else ks.forEach((k,i)=>{const d=el('details'),a=byM.get(k).slice().sort((p,q)=>p.d<q.d?1:-1);d.open=i===0;d.appendChild(el('summary',null,mon(k)+' • '+fmt(a.length)+(a.length===1?' Bill':' Bills')));
+    table(d,['Bill / Date','Against / Days','Total Settled'],a.map(x=>{const p=paid.get(x);return[[String(x.doc),dd(x.d)],[x.against||'—',p?p.days+' / '+p.dl+' Days':''],money(x.col+x.tds)]}));s8.appendChild(d)});
+  const s9=sec('Still Open Bills');if(!open.length)empty(s9,'No open bills.');else table(s9,['Bill / Date','Due Date','Balance'],open.slice().sort((p,q)=>(p.due||'9')<(q.due||'9')?-1:1).map(x=>[[String(x.bill),dd(x.post)],[dd(x.due),x.due&&x.due<TD?dayD(x.due,TD)+' days late':''],money(bal(x))]))}
+
 /* ---------- results ---------- */
 function showResult(res){
   res.textContent='';AUTO.length=0;
   if(!S.sel.size){res.appendChild(el('div','cu-empty','Select a customer first (type the code or name, then tap the suggestion).'));return}
-  if(!S.rv&&!S.dz){res.appendChild(el('div','cu-empty','Tick Sales (RV) or Collection (DZ).'));return}
+  if(!AN&&!S.rv&&!S.dz){res.appendChild(el('div','cu-empty','Tick Sales (RV) or Collection (DZ).'));return}
   const L=ledger(),m=R.master,[d1,d2]=range(),okCo=co=>!S.cos.length||S.cos.includes(String(co)),inR=d=>!!d&&(!d1||d>=d1)&&(!d2||d<=d2),mine=c=>S.sel.has(String(c));
   const isT=S.preset==='today'||S.preset==='yest',yD=(()=>{const e=new Date();if(S.preset==='yest'){e.setDate(e.getDate()-1);if(e.getDay()===5)e.setDate(e.getDate()-1)}const y=new Date(e);if(!(S.preset==='yest'&&new Date().getDay()===6))y.setDate(y.getDate()-(y.getDay()===6?2:1));return ymd(y)})(),inRv=d=>isT?d===yD:inR(d),inDz=d=>isT?d===d2:inR(d);   /* Today: Sales = yesterday's date, Collection = today's date */
   const recs=R.registerRecords?R.registerRecords('a'):[];
   const ent=[];
   recs.forEach(x=>{
     if(!mine(x.cu)||!okCo(x.co))return;
-    if(x.kd==='RV'){ if(S.rv&&inRv(x.date)) ent.push({k:'rv',d:x.date,due:x.due||'',doc:x.doc,cu:String(x.cu),co:String(x.co),amt:+x.amt||0,col:+x.col||0,tds:+x.tds||0,rz:Math.max(0,(+x.col||0)+(+x.tds||0)),bal:Math.max(0,(+x.amt||0)-Math.max(0,(+x.col||0)+(+x.tds||0)))}) }
-    else if(x.kd==='DZ'&&S.dz&&inDz(x.date)){
+    if(x.kd==='RV'){ if((AN||S.rv)&&inRv(x.date)) ent.push({k:'rv',d:x.date,due:x.due||'',doc:x.doc,cu:String(x.cu),co:String(x.co),amt:+x.amt||0,col:+x.col||0,tds:+x.tds||0,rz:Math.max(0,(+x.col||0)+(+x.tds||0)),bal:Math.max(0,(+x.amt||0)-Math.max(0,(+x.col||0)+(+x.tds||0)))}) }
+    else if(x.kd==='DZ'&&(AN||S.dz)&&inDz(x.date)){
       const ty=(x.ptype&&x.ptype!=='—')?x.ptype:'Other';
-      if(S.pay[ty]===false)return;
+      if(AN!=='s'&&S.pay[ty]===false)return;
       ent.push({k:'dz',d:x.date,doc:x.doc,cu:String(x.cu),co:String(x.co),col:+x.col||0,tds:+x.tds||0,type:ty,ref:x.ref&&x.ref!=='—'?x.ref:'',rd:'',ag:x.ag||'',against:x.against||''});
     }
   });
+  if(AN){anView(res,{ent,m,L,mine,okCo,names:[...S.sel].map(nameOf),period:d1||d2?(d1?dd(d1):'Start')+' to '+(d2?dd(d2):'today'):'All time',isT,yD,d2});return}
   const multi=S.sel.size>1,names=[...S.sel].map(nameOf);
   const WHO=()=>({stat0:()=>allStat(),n:multi?S.sel.size+' customers':names[0],c:multi?'Multiple customers':'Code: '+[...S.sel][0],sum:()=>{const act=cr.filter(r=>!r.off),tl=act.reduce((q,r)=>q+(+r.lim||0),0),te=act.reduce((q,r)=>q+(+r.exp||0),0);return[['Outstanding',money(oOut)],['Overdue',money(oOd),oOd>0],['Credit Limit',money(tl)],['Credit Exposure',money(te)],['Companies',String(nCo)],['Entries',fmt(ent.length)]]}});
   res.appendChild(el('p','page-note',(multi?S.sel.size+' customers':names[0]+' (Code: '+[...S.sel][0]+')')+' • '+(isT?(S.rv?'Sales '+dd(yD):'')+(S.rv&&S.dz?' • ':'')+(S.dz?'Collection '+dd(d2):''):d1||d2?(d1?dd(d1):'Start')+' to '+(d2?dd(d2):'today'):'All time')));
@@ -7422,9 +7492,10 @@ function build(){
   const multi=(items,get,tap)=>{const row=el('div','rq'),bt=[];items.forEach(([t,k])=>{const b=el('button',null,t);b.type='button';b.onclick=()=>{tap(k);paint()};row.appendChild(b);bt.push([b,k])});
     const paint=()=>bt.forEach(([b,k])=>{const on=get(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});paint();return{row,paint}};
   box.appendChild(el('label','od-label','Document Type'));
-  {const dt=multi([['Sales (RV)','rv'],['Collection (DZ)','dz']],k=>S[k],k=>{const o=k==='rv'?'dz':'rv';if(S[k]&&!S[o])return;S[k]=!S[k];syncPay()});box.appendChild(dt.row)}
+  {const dt=multi([['Sales (RV)','rv'],['Collection (DZ)','dz']],k=>S[k],k=>{const o=k==='rv'?'dz':'rv';if(S[k]&&!S[o])return;S[k]=!S[k];syncPay()});box.appendChild(dt.row);if(AN){dt.row.style.display='none';dt.row.previousElementSibling.style.display='none'}}
   box.appendChild(el('label','od-label','Collection Mode'));
   {const cm=multi([['Cash','Cash'],['Cheque','Cheque'],['BEFTN','BEFTN']],k=>S.pay[k],k=>{if(S.dz)S.pay[k]=!S.pay[k]});box.appendChild(cm.row);
+    if(AN==='s'){cm.row.style.display='none';cm.row.previousElementSibling.style.display='none'}
     syncPay=()=>{cm.row.style.opacity=S.dz?'':'.45';cm.row.style.pointerEvents=S.dz?'':'none'};syncPay()}
   /* company: swipeable multi-select chips, fixed order by company code (no selection = all companies) */
   {const dn=RDLDEPOT.pool();if(dn.length>1){box.appendChild(el('label','od-label','Depot Name'));const drow=el('div','rq'),dpt=[],dpaint=()=>dpt.forEach(f=>f());dn.forEach(k=>{const b=el('button',null,k);b.type='button';dpt.push(()=>{const on=S.dps.includes(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});b.onclick=()=>{S.dps=S.dps.includes(k)?S.dps.filter(z=>z!==k):S.dps.concat(k);dpaint()};drow.appendChild(b)});dpaint();box.appendChild(drow)}}
@@ -7451,7 +7522,9 @@ function build(){
   B.appendChild(sr);B.appendChild(sg);B.appendChild(box);B.appendChild(res);
   return res}
 
-function open(code){
+function open(code,kind){
+  AN=kind==='s'||kind==='c'?kind:'';
+  {const h=P.p.querySelector('.st-top h2');if(h)h.textContent=AN==='s'?'Sales Analysis Report':AN==='c'?'Collection Analysis Report':'Customer Statement'}
   RDLDD.clearPage('cstm');REG=R.__stReg===1;R.__stReg=0;P.p.classList.toggle('cs-reg',REG);   /* Statement button of the Outstanding Register = REG; the Customer Statement tile / search = direct (Sales & Collection Analysis) */
   if(code!=null)S.sel=new Set([String(code)]);
   const res=build();show('cstm');
@@ -13787,8 +13860,8 @@ html body #ddash .ac li b{margin-left:auto}
       ['Sales Report','Sales bills with Open / Close status, filter and Excel','g','i-sales',function(){R().openSalesRpt&&R().openSalesRpt()}],
       ['Collection Report','Collections against bills, TDS, balance, filter and Excel','b','i-wal',function(){R().openColRpt&&R().openColRpt()}],
       ['Sales & Collection Register','Sales and collection together','v','i-stmt',function(){R().openReg&&R().openReg(['RV','DZ'])}],
-      ['Sales Analysis Report','Customer-wise sales analysis (opens Customer Statement)','g','i-sales',function(){R().openStatement&&R().openStatement()}],
-      ['Collection Analysis Report','Customer-wise collection analysis and payment habit (opens Customer Statement)','b','i-wal',function(){R().openStatement&&R().openStatement()}],
+      ['Sales Analysis Report','Customer-wise sales analysis','g','i-sales',function(){R().openStatement&&R().openStatement(null,'s')}],
+      ['Collection Analysis Report','Customer-wise collection analysis and payment habit','b','i-wal',function(){R().openStatement&&R().openStatement(null,'c')}],
       ['Overdue Report','All overdue bills, customer-wise and company-wise','r','i-over',function(){clk('#home .grid .card.red')}],
       ['Upcoming Due Report','Bills falling due in the next 7 days','a','i-up',function(){clk('#home .grid .card.amb')}],
       ['Outstanding Report','Total outstanding register','b','i-doc',function(){clk('#home>.total')}]
