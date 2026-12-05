@@ -1596,6 +1596,28 @@ html body .anx table th:first-child,html body .anx table td:first-child{text-ali
 .anx td small{display:block;font-size:10.5px}
 .anx summary{font-size:13px;font-weight:800;padding:7px 0;cursor:pointer}
 </style>
+<style id="rdl-desk-fix-css">
+/* DESKTOP ONLY (>=1000px). Phone is not touched. */
+@media (min-width:1000px){
+/* Sales Report + Collection Report: table fills the whole page width */
+html body #scr:has(.rpb.flat) .od-table.od-table.od-table.od-table:not(#_a):not(#_b):not(#_c):not(#_d){width:100%!important;min-width:100%!important}
+/* Dashboard: top row divides at the same line as the rows below */
+html body #ddash .row.r2{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+/* Outstanding by Company: amount column moved left, bigger bold text */
+html body #ddash#ddash .lg{grid-template-columns:14px max-content minmax(max-content,1fr) max-content;column-gap:10px;row-gap:12px;font-size:clamp(15px,1.45vw,19px)}
+html body #ddash#ddash .lg p span{font-weight:900}
+html body #ddash#ddash .lg p em{font-weight:900;color:#12306b;text-align:center;padding-right:14px}
+html body #ddash#ddash .lg p b{font-weight:900}
+/* Top Overdue Customers: customer names bigger + bold */
+html body #ddash .tbl td .n,html body #ddash .tbl td .nm{font-size:17px;font-weight:900;color:#0a2a5e}
+/* Recent Activities: activity text bigger + bold */
+html body #ddash .ac li span{font-size:17px;font-weight:800;color:#0a2a5e}
+/* Right edge: "Overdue Days" + day values end on the same line as both "View All" links and the Recent Activities amounts */
+html body #ddash#ddash .tbl th:last-child,html body #ddash#ddash .tbl td:last-child{text-align:right;padding-right:0;white-space:nowrap}
+html body #ddash#ddash .tbl td:last-child *{margin-right:0;padding-right:0}
+html body #ddash#ddash .ac li,html body #ddash#ddash .ac li b{padding-right:0;margin-right:0}
+}
+</style>
 </head>
 <body>
 <script>
