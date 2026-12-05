@@ -4426,7 +4426,7 @@ function manualPage(P,ttl,bk){
   const dmy=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'—';
   const dq=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(2,4):'—';
   const T6=(()=>{const d=new Date(t0+'T00:00:00');d.setDate(d.getDate()+6);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)})();   /* overdue = red, due within the next 7 days = amber (same as the rest of the app) */
-  const card=form.appendChild(el('div','st-card sapq sq-top'));card.appendChild(el('h3',null,'Collection details'));
+  form.classList.add('qkf','qkf-c');const card=form.appendChild(el('div','st-card sapq sq-top'));card.appendChild(el('h3',null,'Collection details'));
   const F=(label,node,host)=>{const x=el('div','cl-f');x.appendChild(el('small',null,label));x.appendChild(node);(host||card).appendChild(x);return x};
   const names=new Map();m.cr.forEach(r=>names.set(String(r.bp),r.nm));m.out.forEach(b=>{if(!names.has(String(b.cu)))names.set(String(b.cu),b.nm)});
   const cu=el('input','list-search');cu.placeholder='Code or Customer Name';const sg=el('div','od-suggestions');
@@ -5323,7 +5323,7 @@ window.addEventListener('rdl:dcr',()=>{sel.s.clear();sel.c.clear();cards()});
 function manualSales(P,ttl,bk){
   /* Quick Sales: one or more companies at once. One shared Posting date; every ticked company gets its own box (Sales amount + Days Limit) and is saved as its own sales draft. */
   const m=R.master,t0=today();ttl.textContent='Quick Sales';const formBack=()=>window.RDL.openUpload();bk.onclick=formBack;
-  const form=P.appendChild(el('div')),pv=P.appendChild(el('div'));pv.style.display='none';
+  const form=P.appendChild(el('div','qkf qkf-s')),pv=P.appendChild(el('div'));pv.style.display='none';
   const card=form.appendChild(el('div','st-card'));card.appendChild(el('h3',null,'Sales Entry Details'));
   const F=(label,node,host)=>{const x=el('div','cl-f');x.appendChild(el('small',null,label));x.appendChild(node);(host||card).appendChild(x);return x};
   const names=new Map();m.cr.forEach(r=>names.set(String(r.bp),r.nm));m.out.forEach(b=>{if(!names.has(String(b.cu)))names.set(String(b.cu),b.nm)});
@@ -5343,7 +5343,7 @@ function manualSales(P,ttl,bk){
     return{box,am,dl}}
   function syncBlocks(){for(const [c,o] of [...blocks])if(!cos.has(c)||bp==null){o.box.remove();blocks.delete(c)}
     coSorted([...cos]).forEach(c=>{let o=blocks.get(c);if(!o){o=makeBlock(c);blocks.set(c,o)}holder.appendChild(o.box)})}
-  function loadCos(){RS=resMap();bp=findBp();cos.clear();coRow.textContent='';syncBlocks();
+  function loadCos(){bp=findBp();cos.clear();coRow.textContent='';syncBlocks();
     if(bp==null){coRow.appendChild(el('div','hint','Select customer first'));return}
     const cs=[...new Set(m.cr.filter(r=>String(r.bp)===String(bp)).map(r=>String(r.co)))];
     if(!cs.length){coRow.appendChild(el('div','hint','No company in Credit Limit file'));return}
@@ -14016,5 +14016,36 @@ html body .set-list.rep-list .set-ic.repic svg,html body #ddrep .up-b .up-i.repi
 'Daily Sales & Collection and DCR Report':['#2dd4bf','#0f766e','<rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3h6v2M8.5 13l2.5 2.5 4.5-5"/>']};
 window.RDLRepIcon=function(n,t){var d=I[t];if(!n||!d)return;n.classList.add('repic');n.style.cssText='--g:'+d[1]+';background:linear-gradient(135deg,'+d[0]+','+d[1]+')';n.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+d[2]+'</svg>'}})();
 </script>
+<style id="rdl-quick-flat-css">
+/* Quick Sales / Quick Collection: flat sections with divider lines, no box inside box */
+html body .pg.qk-on .qkf-s{--qc:#087a4e;--qd:#0b9a62}html body .pg.qk-on .qkf-c{--qc:#0a3fa8;--qd:#1a6fe0}
+html body .pg.qk-on:has(.qkf) .st-card.wk-box.today{background:none;border:0;border-bottom:2px solid #c3d3ec;border-radius:0;box-shadow:none;margin:0;padding:4px 2px 11px}
+html body .pg.qk-on:has(.qkf) .wk-box.today h3{flex-direction:row;justify-content:space-between;align-items:center;background:none;padding:0;margin:0}
+html body .pg.qk-on:has(.qkf) .wk-box.today h3 small{font-size:15px;font-weight:900;text-transform:none;letter-spacing:0;color:#087a4e}
+html body .pg.qk-on:has(.qkf-c) .wk-box.today h3 small{color:#0a3fa8}
+html body .pg.qk-on:has(.qkf) .wk-box.today h3 strong{font-size:20px;font-weight:900;color:#0b2a5b}
+html body .pg.qk-on .qkf .st-card{background:none;border:0;border-bottom:2px solid #c3d3ec;border-radius:0;box-shadow:none;margin:0;padding:13px 2px 15px}
+html body .pg.qk-on .qkf .st-card:empty{display:none}
+html body .pg.qk-on .qkf .st-card>h3{background:none;border:0;border-radius:0;padding:0;margin:0 0 4px;text-align:left;font-size:18px;font-weight:900;color:var(--qc)}
+html body .pg.qk-on .qkf .cl-f{margin-top:10px;grid-column:1/-1}
+html body .pg.qk-on .qkf .cl-f small{font-size:12.5px;font-weight:800;color:#42587f;margin-bottom:4px}
+html body .pg.qk-on .qkf .st-card input.list-search,html body .pg.qk-on .qkf .st-card select.list-search{width:100%;height:44px;font-size:15px;border-radius:10px;border:1.5px solid #c3d3ec;background:#fff;padding:8px 12px;margin:0}
+html body .pg.qk-on .qkf .st-card input.list-search:focus,html body .pg.qk-on .qkf .st-card select.list-search:focus{border-color:var(--qc);outline:2px solid var(--qd);outline-offset:0}
+html body .pg.qk-on .qkf .cl-f .rq{margin:0;padding:2px 0}
+html body .pg.qk-on .qkf .cl-f .rq button{padding:8px 14px;font-size:13.5px;font-weight:800}
+html body .pg.qk-on .qkf .cl-f .rq button.on{background:var(--qc);border-color:var(--qc);color:#fff}
+html body .pg.qk-on .qkf-s>div>.st-card{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-items:start}
+html body .pg.qk-on .qkf-s>div>.st-card>h3,html body .pg.qk-on .qkf-s>div>.st-card>.hint{grid-column:1/-1}
+html body .pg.qk-on .qkf-s>.st-btn{width:100%;margin:16px 0 8px;min-height:48px;font-size:15.5px;border-radius:12px;background:linear-gradient(100deg,var(--qc),var(--qd));color:#fff;border:0}
+html body .pg.qk-on .qkf .sq-bar{background:#f1f6fd;border:0;border-top:2px solid #c3d3ec;border-radius:0;box-shadow:none;padding:9px 2px 6px}
+html body .pg.qk-on .qkf .sq-bi small{font-size:11.5px;font-weight:700;color:#5d7396}html body .pg.qk-on .qkf .sq-bi b{font-size:13.5px;font-weight:900}
+html body .pg.qk-on .qkf .sq-bar .st-btn{min-height:46px;font-size:15px;border-radius:12px;margin-top:6px}
+html body .pg.qk-on .qkf .sq-dock>.st-card{background:#fff;padding:8px}
+html body .pg.qk-on .qkf .sq-dock .st-card input.list-search{height:30px;font-size:13px;padding:3px 9px;border-radius:7px}
+html body .pg.qk-on .qkf .sq-dock .st-card .cl-f small{font-size:11px;margin-bottom:1px}
+html body .pg.qk-on .qkf .sq-dock .st-card .hint{font-size:11px;margin:1px 0}
+html body .pg.qk-on .qkf .sq-dock .st-card .cl-f{margin-top:3px}
+html body .pg.qk-on .qkf-s>div>.st-card>.cl-f{grid-column:auto;min-width:0}
+</style>
 </body>
 </html>
