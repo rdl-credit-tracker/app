@@ -6,16 +6,28 @@
 <style id="rdl-boot-css">html.rdl-boot body{opacity:0!important}
 /* waiting screen while the app builds its dashboard (slow phones can take several seconds) */
 html.rdl-boot{background:#eef3fc}html.rdl-boot[data-theme=dark]{background:#0b1220}
-html.rdl-boot::after{content:"";position:fixed;left:50%;top:42%;width:38px;height:38px;margin:-19px 0 0 -19px;border:4px solid #c9d6f0;border-top-color:#1650d8;border-radius:50%;animation:rdlsp .8s linear infinite}
-html.rdl-boot::before{content:"Loading\2026";position:fixed;left:0;right:0;top:calc(42% + 34px);text-align:center;font:700 14px system-ui,sans-serif;color:#35507a}
-@keyframes rdlsp{to{transform:rotate(360deg)}}
+#rdl-ld{position:fixed;inset:0;z-index:2147483647;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+html.rdl-boot #rdl-ld{display:flex}
+#rdl-ld svg{width:150px;height:150px;overflow:visible}
+#rdl-ld .rg{fill:none;stroke-width:7;stroke-linecap:round;transform-box:view-box;transform-origin:70px 70px}
+#rdl-ld .r1{stroke:url(#rdlLa);stroke-dasharray:120 250;animation:rdlA 1.7s linear infinite}
+#rdl-ld .r2{stroke:url(#rdlLb);stroke-dasharray:90 180;animation:rdlA 1.25s linear infinite reverse}
+#rdl-ld .r3{stroke:url(#rdlLc);stroke-dasharray:60 110;animation:rdlA .9s linear infinite}
+#rdl-ld .core{fill:url(#rdlLg);transform-box:view-box;transform-origin:70px 70px;animation:rdlP 1.1s ease-in-out infinite}
+#rdl-ld .tt{font:700 20px system-ui,sans-serif;color:#0b2a5b;margin-top:14px}#rdl-ld .tt b{color:#d93025;font-size:24px}
+#rdl-ld .ss{font:600 12.5px system-ui,sans-serif;color:#5d7396}
+html[data-theme=dark] #rdl-ld .tt{color:#e6eefc}html[data-theme=dark] #rdl-ld .ss{color:#9fb4d8}
+@keyframes rdlA{to{transform:rotate(360deg)}}@keyframes rdlP{0%,100%{transform:scale(.8);opacity:.75}50%{transform:scale(1.25);opacity:1}}
 /* phones: the old stacked home blocks are hidden from the very first paint (this same rule used to sit near the end of the file, so on slow phones the old skin showed for a moment) */
 @media (max-width:999px){html body #home>#ddash,html body #home .ov-wrap>.ov-panel,html body #home>.total,html body #home>.grid,html body #home>#regCard,html body #home>.tw2{display:none!important}}</style>
 <script id="rdl-boot-js">
 /* keeps the page invisible for a split second while the layout settles (zoom, header, dashboard), so it no longer jumps big -> small on refresh. Safety: always shown after 10 s (slow phones need several seconds). */
 (function(){var d=document.documentElement;d.classList.add('rdl-boot');
 try{var p=JSON.parse(localStorage.getItem('rdl.prefs.v1')||'{}');if(p.theme==='dark'||(p.theme==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))d.dataset.theme='dark'}catch(e){}
-var t0=Date.now(),done=0;window.__rdlReveal=function(){if(done)return;done=1;d.classList.remove('rdl-boot')};
+var ld=document.createElement('div');ld.id='rdl-ld';   /* waiting screen: three coloured rings turning at different speeds (no logo) */
+ld.innerHTML='<svg viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="rdlLa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b5b0"/><stop offset="1" stop-color="#1650d8"/></linearGradient><linearGradient id="rdlLb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5cff"/><stop offset="1" stop-color="#ff7ab6"/></linearGradient><linearGradient id="rdlLc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><radialGradient id="rdlLg"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#8fd3ff"/><stop offset="1" stop-color="#1650d8"/></radialGradient></defs><circle class="rg r1" cx="70" cy="70" r="58"/><circle class="rg r2" cx="70" cy="70" r="42"/><circle class="rg r3" cx="70" cy="70" r="26"/><circle class="core" cx="70" cy="70" r="9"/></svg><div class="tt"><b>RDL</b> Credit Tracker</div><div class="ss">Loading\u2026</div>';
+d.appendChild(ld);
+var t0=Date.now(),done=0;window.__rdlReveal=function(){if(done)return;done=1;d.classList.remove('rdl-boot');setTimeout(function(){try{ld.remove()}catch(e){}},50)};
 function ready(){var m=document.getElementById('mdash');return(m&&m.children.length>2)||document.querySelector('#ddash .k')}
 function hz(){var h=document.getElementById('home');return(!h||!h.classList.contains('on'))?'-':h.style.zoom}   /* the Home screen is shrunk to fit the phone by script: until that value stops changing, the first draw looks 'zoomed in' */
 function fitNow(){try{window.__rdlTextFit&&window.__rdlTextFit();window.__rdlFitNow&&window.__rdlFitNow();window.__rdlTextFit&&window.__rdlTextFit()}catch(e){}}
