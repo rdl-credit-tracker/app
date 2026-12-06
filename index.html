@@ -1729,6 +1729,10 @@ html body :is(#overdue,#upcoming) .sbody .od-table-wrap:not(#_a):not(#_b){margin
 html body #orp .orp-cc:not(#_a):not(#_b){margin-left:-8px!important;margin-right:-8px!important;border-radius:0!important}
 html body #cstm .st-card:has(.od-table-wrap):not(#_a):not(#_b){margin-left:-12px!important;margin-right:-12px!important;border-radius:0!important}
 }
+@media (min-width:1000px){
+/* Desktop: tables inside Customer Statement / Outstanding Register fill the whole card width */
+html body :is(#cstm,#orp) .od-table.od-table.od-table.od-table:not(#_a):not(#_b):not(#_c):not(#_d){width:100%!important;min-width:100%!important}
+}
 </style>
 </head>
 <body>
