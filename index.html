@@ -1662,6 +1662,46 @@ html body .reg-a.reg-a .rg-tg b{font-size:clamp(14px,4.4vw,17px)!important}
 html body .reg-a.reg-a .rg-two .rg-tg:not(#_a):not(#_b){padding-right:24px!important}
 }
 </style>
+<style id="rdl-sc-flat-css">
+/* Sales Register + Collection Register (tables' top part): same flat design as the other pages, search box first */
+html body :is(#sales,#collection).on.on{display:flex!important;flex-direction:column}
+html body :is(#sales,#collection).on.on >*{order:5}
+html body :is(#sales,#collection).on.on >.st-top{order:0}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c){display:contents!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-filters:not(#_a):not(#_b){display:contents!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-filters>*{order:6}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-filters>:nth-child(1){display:none!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-filters>:nth-child(2){order:1!important;display:block;width:100%;box-sizing:border-box;height:44px;border-radius:999px!important;margin:0 0 8px!important;padding:0 14px 0 42px!important;font-size:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231650d8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center/20px!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-filters>.od-label:has(+.tp){display:none!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-filters>:nth-child(3){order:1!important}
+html body :is(#sales,#collection).on.on .wk-box:not(#_a):not(#_b){order:2;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:2px 4px 8px!important;margin:0 0 8px!important;border-bottom:1.5px solid #cfdcf0!important}
+html body :is(#sales,#collection).on.on .wk-box::before,html body :is(#sales,#collection).on.on .wk-box::after{display:none!important}
+html body :is(#sales,#collection).on.on .wk-box h3 small:not(#_a):not(#_b){font-size:clamp(14px,1.25vw,17px)!important;font-weight:900!important;letter-spacing:0!important;text-transform:none!important}
+html body :is(#sales,#collection).on.on .wk-box h3 strong:not(#_a):not(#_b){font-size:clamp(21px,2.2vw,28px)!important;font-weight:900!important;display:block}
+#sales.on .wk-box h3 small,#sales.on .wk-box h3 strong{color:#0a7a47!important}
+#collection.on .wk-box h3 small,#collection.on .wk-box h3 strong{color:#0f3ca3!important}
+html body :is(#sales,#collection).on.on >.qk-go{order:3}
+/* filters: flat */
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-label:not(#_a):not(#_b){font-size:12.5px!important;font-weight:900!important;color:#0a49b5!important;margin-top:8px}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-actions{order:7}
+/* totals: flat 2-column with lines */
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary:not(#_a):not(#_b){order:8;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;margin:10px 0 10px -2px!important;width:calc(100% + 2px)!important;clip-path:inset(0 0 0 2px);background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div:not(#_a):not(#_b){grid-column:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:8px 4px 8px 16px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important;box-shadow:inset 1.5px 0 0 #cfdcf0!important;border-bottom:1px solid #cfdcf0!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gs:not(#_a):not(#_b),html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gc:not(#_a):not(#_b){grid-column:1/-1!important;box-shadow:none!important;padding-left:6px!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div small:not(#_a):not(#_b){font-size:clamp(12.5px,1.05vw,15px)!important;font-weight:900!important;color:#3b5287!important;text-align:left!important;width:100%}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div strong:not(#_a):not(#_b){font-size:clamp(15px,1.6vw,22px)!important;font-weight:900!important;white-space:nowrap;text-align:left!important;width:100%}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gs strong{color:#0a7a47!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gc strong,html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gk strong{color:#0f3ca3!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gt strong{color:#9a5a00!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gu strong{color:#5b2db8!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.gy strong{color:#0a7a6e!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-summary>div.off{display:none!important}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .fbar{order:9}
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-table-wrap{order:10}
+@media (max-width:999px){
+html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-table-wrap:not(#_a):not(#_b){margin-left:-10px!important;margin-right:-10px!important;border-radius:0!important}
+}
+</style>
 </head>
 <body>
 <script>
@@ -5613,6 +5653,7 @@ R.history=function(w0,P){
   <div class="od-summary ${w==='c'?'four':'s3'}">${w==='c'?'<div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small>Actual Collected</small><strong class="am">৳ 0.00/=</strong></div><div><small>Total TDS</small><strong class="tx">৳ 0.00/=</strong></div><div><small>Total Collected</small><strong class="ctot">৳ 0.00/=</strong></div>':'<div><small>Today Total Sales</small><strong class="tsd">৳ 0.00/=</strong></div><div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small class="tcl">Company</small><strong class="tco">0</strong></div>'}</div>
   <div class="fbar"></div><div class="od-table-wrap"><table class="od-table"><thead><tr>${C.heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody class="tb"></tbody><tfoot class="tf"></tfoot></table></div>`;
   const q=host.querySelector('.q'),sg=host.querySelector('.sg'),co=host.querySelector('.co'),tb=host.querySelector('.tb');
+  if((w0==='s'||w0==='c')&&!q.placeholder)q.placeholder='Depot, Customer, Code or Document';
   if(w0==='a'&&!LOCK){const sr=host.querySelector('.rg-sr'),tw=host.querySelector('.rg-two');if(sr&&tw){tw.before(sr);sr.after(sg)}}   /* Register: search box on top */
   if(LOCK){const ot=host.querySelector('.rg-tg[data-k="'+(LOCK==='RV'?'DZ':'RV')+'"]');if(ot)ot.style.display='none';const rt=host.querySelector('.rg-two');if(rt)rt.style.gridTemplateColumns='1fr';const hn=host.querySelector('.rg-hint');if(hn)hn.style.display='none';
     q.placeholder='Customer name or code';
