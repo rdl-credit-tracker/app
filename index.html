@@ -1616,6 +1616,50 @@ html body #ddash .ac li span{font-size:17px;font-weight:800;color:#0a2a5e}
 html body #ddash#ddash .tbl th:last-child,html body #ddash#ddash .tbl td:last-child{text-align:right;padding-right:0;white-space:nowrap}
 html body #ddash#ddash .tbl td:last-child *{margin-right:0;padding-right:0}
 html body #ddash#ddash .ac li,html body #ddash#ddash .ac li b{padding-right:0;margin-right:0}
+
+/* Sales page + Collection page tables: stretch to the full width of the screen */
+html body :is(#sales,#collection) .od-table.od-table.od-table.od-table:not(#_a):not(#_b):not(#_c):not(#_d){width:100%!important;min-width:100%!important}
+}
+</style>
+<style id="rdl-reg-flat-css">
+/* Sales & Collection Register — top part: flat sections split by lines, no box inside box */
+html body .reg-a.reg-a .rg-two{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;margin:0 0 8px!important;border-bottom:1.5px solid #cfdcf0}
+html body .reg-a.reg-a .rg-two .rg-tg:not(#_a):not(#_b){position:relative;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 34px 8px 4px!important;text-align:left!important;min-height:0!important}
+html body .reg-a.reg-a .rg-two .rg-tg+.rg-tg:not(#_a):not(#_b){border-left:1.5px solid #cfdcf0!important;padding-left:14px!important;border-bottom:1px solid #dbe6f6!important}
+html body .reg-a.reg-a .rg-tg small{display:block;font-size:clamp(14px,1.25vw,17px)!important;font-weight:900!important;line-height:1.2}
+html body .reg-a.reg-a .rg-tg.s small,html body .reg-a.reg-a .rg-tg.s b{color:#0a7a47!important}
+html body .reg-a.reg-a .rg-tg.c small,html body .reg-a.reg-a .rg-tg.c b{color:#0f3ca3!important}
+html body .reg-a.reg-a .rg-tg b{display:block;font-size:clamp(17px,1.7vw,23px)!important;font-weight:900!important;margin:2px 0 0!important;line-height:1.2}
+html body .reg-a.reg-a .rg-tg i{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#3b5287}
+html body .reg-a.reg-a .rg-tg .ck{position:absolute;right:6px;top:6px}
+html body .reg-a.reg-a .rg-hint{margin:0 2px 8px!important;font-size:12px;font-weight:600}
+/* filter summary chips: 2 x 2 flat grid */
+html body .reg-a.reg-a .rg-chips{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;margin:8px 0 6px!important;border-top:1.5px solid #cfdcf0;border-bottom:1.5px solid #cfdcf0}
+html body .reg-a.reg-a .rg-chips .rgc:not(#_a):not(#_b){background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:7px 4px!important;gap:0!important;border-bottom:1px solid #dbe6f6!important}
+html body .reg-a.reg-a .rg-chips .rgc:nth-child(even){border-left:1.5px solid #cfdcf0!important;padding-left:14px!important;border-bottom:1px solid #dbe6f6!important}
+html body .reg-a.reg-a .rg-chips .rgc:nth-last-child(-n+2){border-bottom:0!important}
+html body .reg-a.reg-a .rg-chips .rgc i{display:none!important}
+html body .reg-a.reg-a .rg-chips .rgc small{font-size:11px!important;font-weight:900!important;opacity:1!important;letter-spacing:.05em}
+html body .reg-a.reg-a .rg-chips .rgc b{font-size:clamp(13px,1.1vw,15.5px)!important;font-weight:900!important;color:#0a2a5e!important}
+html body .reg-a.reg-a .rg-chips .k-co small{color:#0a49b5}
+/* totals: 3 flat rows x 2 columns */
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;margin:0 0 10px -2px!important;width:calc(100% + 2px)!important;clip-path:inset(0 0 0 2px)}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div:not(#_a):not(#_b){grid-column:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:8px 4px 8px 6px!important;box-shadow:inset 1.5px 0 0 #cfdcf0!important;text-align:left!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;border-bottom:1px solid #cfdcf0!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div small:not(#_a):not(#_b){font-size:clamp(12.5px,1.05vw,15px)!important;font-weight:900!important;color:#3b5287!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div strong:not(#_a):not(#_b){font-size:clamp(15px,1.5vw,21px)!important;font-weight:900!important;margin-top:1px!important;white-space:nowrap}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div.gs strong{color:#0a7a47!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div.gc strong,html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div.gk strong{color:#0f3ca3!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div.gt strong{color:#9a5a00!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div.gu strong{color:#5b2db8!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div.gy strong{color:#0a7a6e!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div small:not(#_a):not(#_b),html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div strong:not(#_a):not(#_b){text-align:left!important;width:100%}
+html body .reg-a.reg-a .rg-chips .rgc:nth-last-child(-n+2):not(#_a):not(#_b){border-bottom:0!important}
+html body .reg-a.reg-a .rg-sum.rg-sum.od-summary>div:not(#_a):not(#_b){padding-left:16px!important}
+html body .reg-a.reg-a .rg-tg b{white-space:nowrap}
+@media (max-width:600px){
+html body .reg-a.reg-a .rg-tg small{font-size:12px!important}
+html body .reg-a.reg-a .rg-tg b{font-size:clamp(14px,4.4vw,17px)!important}
+html body .reg-a.reg-a .rg-two .rg-tg:not(#_a):not(#_b){padding-right:24px!important}
 }
 </style>
 </head>
@@ -5569,6 +5613,7 @@ R.history=function(w0,P){
   <div class="od-summary ${w==='c'?'four':'s3'}">${w==='c'?'<div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small>Actual Collected</small><strong class="am">৳ 0.00/=</strong></div><div><small>Total TDS</small><strong class="tx">৳ 0.00/=</strong></div><div><small>Total Collected</small><strong class="ctot">৳ 0.00/=</strong></div>':'<div><small>Today Total Sales</small><strong class="tsd">৳ 0.00/=</strong></div><div><small class="bcl">Customer</small><strong class="bc">0</strong></div><div><small class="tcl">Company</small><strong class="tco">0</strong></div>'}</div>
   <div class="fbar"></div><div class="od-table-wrap"><table class="od-table"><thead><tr>${C.heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody class="tb"></tbody><tfoot class="tf"></tfoot></table></div>`;
   const q=host.querySelector('.q'),sg=host.querySelector('.sg'),co=host.querySelector('.co'),tb=host.querySelector('.tb');
+  if(w0==='a'&&!LOCK){const sr=host.querySelector('.rg-sr'),tw=host.querySelector('.rg-two');if(sr&&tw){tw.before(sr);sr.after(sg)}}   /* Register: search box on top */
   if(LOCK){const ot=host.querySelector('.rg-tg[data-k="'+(LOCK==='RV'?'DZ':'RV')+'"]');if(ot)ot.style.display='none';const rt=host.querySelector('.rg-two');if(rt)rt.style.gridTemplateColumns='1fr';const hn=host.querySelector('.rg-hint');if(hn)hn.style.display='none';
     q.placeholder='Customer name or code';
     if(LOCK==='DZ'){const pl0=host.querySelector('.ptf label');if(pl0)pl0.textContent='Payment Status'}
