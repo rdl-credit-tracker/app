@@ -1702,6 +1702,14 @@ html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-table-wrap{order:
 html body :is(#sales,#collection).on.on :is(.reg-s,.reg-c) .od-table-wrap:not(#_a):not(#_b){margin-left:-10px!important;margin-right:-10px!important;border-radius:0!important}
 }
 </style>
+<style id="rdl-narrow-gutter-css">
+/* PHONES (<1000px): tables on Outstanding Register, Customer Statement, Total Overdue, Upcoming Due (+ their detail views) use almost the full screen width */
+@media (max-width:999px){
+html body :is(#overdue,#upcoming) .sbody .od-table-wrap:not(#_a):not(#_b){margin-left:-7px!important;margin-right:-7px!important;border-radius:0!important}
+html body #orp .orp-cc:not(#_a):not(#_b){margin-left:-8px!important;margin-right:-8px!important;border-radius:0!important}
+html body #cstm .st-card:has(.od-table-wrap):not(#_a):not(#_b){margin-left:-12px!important;margin-right:-12px!important;border-radius:0!important}
+}
+</style>
 </head>
 <body>
 <script>
