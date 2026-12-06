@@ -14405,5 +14405,15 @@ html body .pg.qk-on .qkf .sq-dock .st-card .hint{font-size:11px;margin:1px 0}
 html body .pg.qk-on .qkf .sq-dock .st-card .cl-f{margin-top:3px}
 html body .pg.qk-on .qkf-s>div>.st-card>.cl-f{grid-column:auto;min-width:0}
 </style>
+<style id="rdl-filter-btn-css">
+/* header controls (CSS only): filter + sort sit side by side, small, centred under the header label, bottom-aligned across all columns. Covers every table (all use button.fb / span.pd-arw inside thead th). */
+html body thead th{vertical-align:bottom;text-align:center;position:relative;padding-bottom:38px!important}
+html body thead th>button.fb{position:absolute!important;bottom:7px!important;left:calc(50% - 26px)!important;top:auto!important;right:auto!important;margin:0!important;width:24px!important;height:24px!important;min-width:0!important;max-width:24px!important;padding:0!important;border-radius:50%!important;border:1px solid #93c5fd!important;background-color:#2563eb!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16l-6 8v6l-4 2v-8z'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:center!important;background-size:12px 12px!important;color:transparent!important;font-size:0!important;line-height:0!important;box-shadow:0 0 0 2px #bfdbfe!important;transform:none!important}
+html body thead th:not(:has(>span.pd-arw)):not(:has(>button.s))>button.fb{left:calc(50% - 12px)!important}
+html body thead th>button.fb.on{background-color:#f59e0b!important;border-color:#fcd34d!important;box-shadow:0 0 0 2px #fde68a!important}
+html body thead th>span.pd-arw{position:absolute!important;bottom:7px!important;left:calc(50% + 2px)!important;top:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #93c5fd!important;background:#2563eb!important;box-shadow:0 0 0 2px #bfdbfe!important;font-size:10px!important;line-height:1!important;white-space:nowrap!important;color:#fff!important;cursor:pointer}
+html body thead th>span.pd-arw b{font-size:9px!important;line-height:1!important;font-weight:800!important;opacity:.5!important;color:#fff!important}
+html body thead th>span.pd-arw b.on{opacity:1!important}
+</style>
 </body>
 </html>
