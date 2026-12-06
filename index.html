@@ -2003,7 +2003,7 @@ function mergeOwn(strict,onlyIfOther){
     if(!j||j.empty||!j.data)return false;
     if(onlyIfOther&&(!j.device||j.device===devId()||(+new Date(j.at)||0)<=(+LS.getItem('rdlgate.bk')||0)))return false;   /* the newest backup came from this very device: nothing to add */
     var inc;try{inc=JSON.parse(j.data['rdl.ledger.v1']||'null')}catch(e){inc=null}
-    var before=LS.getItem('rdl.ledger.v1');
+    var before=LS.getItem('rdl.ledger.v1'),vch=0;
     sysW=1;try{
       if(isObj(inc)){
         var L=jget('rdl.ledger.v1')||{};L.rv=L.rv||[];L.dz=L.dz||[];L.n=L.n||{RV:0,DZ:0};L.ps=L.ps||{};L.pc=L.pc||{};L.pl=L.pl||{};
@@ -2021,10 +2021,15 @@ function mergeOwn(strict,onlyIfOther){
       Object.keys(j.data).forEach(function(k){if(k==='rdl.ledger.v1')return;
         if(LS.getItem(k)===null){LS.setItem(k,j.data[k]);return}
         var a,b;try{a=JSON.parse(LS.getItem(k));b=JSON.parse(j.data[k])}catch(e){return}
+        if(k==='rdl.visit.v1'&&isObj(a)&&isObj(b)){   /* DCR visits made on the other device: add each visit that this device does not have (the old code skipped them because "visits" already existed here) */
+          var va=Array.isArray(a.visits)?a.visits:[],vb=Array.isArray(b.visits)?b.visits:[],hv={},vk=function(x){return String(x.id||[x.date,x.cu,x.tin,x.tout].join('~'))};
+          va.forEach(function(x){if(isObj(x))hv[vk(x)]=1});
+          vb.forEach(function(x){if(isObj(x)&&!hv[vk(x)]){hv[vk(x)]=1;va.push(x);vch=1}});
+          a.visits=va;Object.keys(b).forEach(function(q){if(!(q in a))a[q]=b[q]});LS.setItem(k,JSON.stringify(a));return}
         if(Array.isArray(a)&&Array.isArray(b)){var seen={};a.forEach(function(x){seen[strip(x)]=1});b.forEach(function(x){if(!seen[strip(x)]){seen[strip(x)]=1;a.push(x)}});LS.setItem(k,JSON.stringify(a))}
         else if(isObj(a)&&isObj(b)){Object.keys(b).forEach(function(q){if(!(q in a))a[q]=b[q]});LS.setItem(k,JSON.stringify(a))}})
     }finally{sysW=0}
-    return before!==LS.getItem('rdl.ledger.v1')}).catch(function(e){if(/Unknown action/.test(String(e&&e.message)))return false;   /* server not updated yet: carry on as before */
+    return before!==LS.getItem('rdl.ledger.v1')||!!vch}).catch(function(e){if(/Unknown action/.test(String(e&&e.message)))return false;   /* server not updated yet: carry on as before */
     if(strict)throw new Error('Could not bring back your saved data ('+msgOf(e)+'). Check the internet and sign in again.');return false})}
 function pullData(force,safe){
   if(safe&&S&&S.role==='admin'&&hasUnpublished())return Promise.resolve(false);   /* this admin has changes not sent yet: never replace them by a pull */
@@ -2072,6 +2077,9 @@ function autoBackup(noPrompt){var sg;try{sg=sigOf(collect())}catch(e){return sen
 function sendBackup(noPrompt){
   if(S&&S.role==='user'&&LS.getItem('rdlgate.owner')!=='user')return Promise.reject(new Error('still preparing this device, backup not sent'));   /* never send a half-loaded device as a backup */
   if(S&&S.role==='admin'&&!LS.getItem('rdl.master.v1'))return Promise.reject(new Error('this phone has no data yet, so no backup was sent (your saved backup is safe)'));
+  if(S&&S.role==='user'&&!sendBackup._m){   /* before this phone's backup replaces the saved one, bring in the work saved from the OTHER device (else the other device's DCR / entries would be lost from the backup) */
+    sendBackup._m=1;
+    return mergeOwn(false,true).catch(function(){return false}).then(function(ch){if(ch)setTimeout(function(){try{deferReload('আপনার অন্য ডিভাইসের তথ্য')}catch(e){}},300);return sendBackup(noPrompt)}).then(function(r){sendBackup._m=0;return r},function(e){sendBackup._m=0;throw e})}
   var D0=collect(),sg0='';try{sg0=sigOf(D0)}catch(e){}
   if(!bkHasData(D0))return Promise.reject(new Error('this phone has no data yet, so no backup was sent (your saved backup is safe)'));
   return api('putBackup',{data:D0,meta:{dataAt:+LS.getItem('rdlgate.dataAt')||0,device:devId(),ua:devLabel()}},noPrompt).then(function(r){
