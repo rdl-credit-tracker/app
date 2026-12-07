@@ -2161,7 +2161,8 @@ function mergeAdminLedger(led){
     var own=L[k].filter(function(x){return !x._adm}),have={},dl=L.del||{};own.forEach(function(x){have[x.bill]=1});
     var add=(led[k]||[]).filter(function(x){return !have[x.bill]&&!dl[x.bill]}).map(function(x){var c={};for(var q in x)c[q]=x[q];c._adm=1;return c});
     L[k]=own.concat(add)});
-  jset('rdl.ledger.v1',L)}
+  jset('rdl.ledger.v1',L);
+  if(Array.isArray(led.tds)&&!(S&&S.root))jset('rdl.sapds.v1',{rows:led.tds,at:led.at||Date.now(),pulled:1})}   /* SAP TDS lines: the Main Admin is the only source, a depot user just receives them */
 /* ---------- keep my own posted data safe across devices ----------
    A new (or long unused) phone / PC first brings back my newest saved backup and ADDS it to what is on the device,
    so a device that is missing posts can never send an "emptier" backup over a fuller one. */
@@ -2291,7 +2292,7 @@ function pullData(force,safe){
     return true})}
 
 /* ---------- backup (user and admin) ---------- */
-function collect(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k.indexOf('rdl.')===0&&k!=='rdl.ring.v1')o[k]=LS.getItem(k)}return o}   /* the phone's own ringtone file (up to ~1 MB) stays on the phone: never part of a backup */
+function collect(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k.indexOf('rdl.')===0&&k!=='rdl.ring.v1'&&(k!=='rdl.sapds.v1'||(S&&S.root)))o[k]=LS.getItem(k)}return o}   /* the phone's own ringtone file (up to ~1 MB) stays on the phone: never part of a backup */
 /* a phone that has not loaded its data yet (just signed in, or another account was used in the same browser) holds only settings: such a thing is never a backup */
 var BK_IGN={'rdl.prefs.v1':1,'rdl.cleanstart.v2':1,'rdl.bkp.v1':1,'rdl.notif.v1':1,'rdl.schedn.v1':1,'rdl.wa.v1':1,'rdl.upskip.v1':1};
 function bkHasData(d){return Object.keys(d).some(function(k){return !BK_IGN[k]&&String(d[k]||'').length>20})}
@@ -2335,7 +2336,7 @@ var P=Storage.prototype,_s=P.setItem;
    Every change to the posted data on this phone (a record added, edited or deleted, an upload ...) is noted in a short list.
    The list travels to the Google Sheet (tab "Changes") together with the backup. The Admin reads it in User Manage. */
 var CHG='rdlgate.chg',sysW=0;
-var KIND={'rdl.ledger.v1':'Posted data','rdl.tds.v1':'TDS','rdl.notes.v1':'Notes','rdl.promise.v1':'Promise','rdl.sched.v1':'Schedule','rdl.visit.v1':'Visit','rdl.coe.v1':'Collection & Order entry','rdl.croff.v1':'Credit line On/Off','rdl.master.v1':'Database','rdl.dcr.v1':'Daily Collection & Order'};
+var KIND={'rdl.ledger.v1':'Posted data','rdl.tds.v1':'TDS','rdl.sapds.v1':'SAP TDS','rdl.notes.v1':'Notes','rdl.promise.v1':'Promise','rdl.sched.v1':'Schedule','rdl.visit.v1':'Visit','rdl.coe.v1':'Collection & Order entry','rdl.croff.v1':'Credit line On/Off','rdl.master.v1':'Database','rdl.dcr.v1':'Daily Collection & Order'};
 var SUB={dz:'Collection (DZ)',rv:'Sales (RV)',dr:'Collection draft',sd:'Sales draft'};
 function idOf(x){return isObj(x)?(x.bill||x.id||''):''}
 function brief(x){
@@ -2385,7 +2386,7 @@ P.setItem=function(k,v){
   var same=false;if(this===LS&&typeof k==='string'&&k.indexOf('rdl.')===0){try{same=(LS.getItem(k)===String(v))}catch(e){}}   /* the same value written again is no change */
   var r=_s.apply(this,arguments);
   if(ch){try{noteChange(k,old,String(v))}catch(e){}}
-  if(this===LS&&S&&S.role==='admin'&&!sysW&&(k==='rdl.master.v1'||k==='rdl.croff.v1')){clearTimeout(pubT);pubT=setTimeout(function(){publishDirty()},4000)}   /* Upload / Update / Correction / Credit Line On-Off: published a few seconds after the last change */
+  if(this===LS&&S&&S.role==='admin'&&!sysW&&(k==='rdl.master.v1'||k==='rdl.croff.v1'||k==='rdl.sapds.v1')){clearTimeout(pubT);pubT=setTimeout(function(){publishDirty()},4000)}   /* Upload / Update / Correction / Credit Line On-Off: published a few seconds after the last change */
   if(this===LS&&typeof k==='string'&&k.indexOf('rdl.')===0&&k!=='rdl.bkp.v1'&&S&&!same){_s.call(LS,'rdlgate.bkdirty','1');clearTimeout(timer);timer=setTimeout(function(){
     if(Date.now()-lastPrompt<600000&&!hasAuth()){bkAlert('Backup NOT saved \u2014 sign-in expired. Tap here to sign in and save.');return}lastPrompt=Date.now();autoBackup().catch(function(){})},3000)}
   return r};
@@ -2424,7 +2425,8 @@ function buildPkgs(){
   /* posted Sales (RV) and Collections (DZ): each goes to the depot its customer belongs to, so depot users see the same balances as the admin */
   var cmap={},LL=jget('rdl.ledger.v1')||{},lat=Date.now();
   (m.out||[]).forEach(function(r){if(r.dp)cmap[String(r.cu)]=String(r.dp).trim()});(m.cr||[]).forEach(function(r){if(r.dp)cmap[String(r.bp)]=String(r.dp).trim()});
-  names.forEach(function(k){by[k].led={at:lat,rv:[],dz:[]}});
+  names.forEach(function(k){by[k].led={at:lat,rv:[],dz:[],tds:[]}});
+  ((jget('rdl.sapds.v1')||{}).rows||[]).forEach(function(r){var k=cmap[String(r.cu)]||String(r.dp||'').trim();if(k&&by[k])by[k].led.tds.push(r)});   /* SAP TDS lines go to the depot of their customer */
   ['rv','dz'].forEach(function(t){(LL[t]||[]).forEach(function(x){var k=cmap[String(x.cu)];if(k&&by[k])by[k].led[t].push(x)})});
   names.forEach(function(k){var b=by[k];
     b.dcr=(d&&d.rows)?{rows:dedupDcr(d.rows.filter(function(x){return b._n[String(x.n||'').toLowerCase()]})),lastSheet:d.lastSheet,lastDate:d.lastDate,fileName:d.fileName,at:d.at}:null;delete b._n});
@@ -2433,7 +2435,7 @@ function buildPkgs(){
    rdlgate.ver  = version of every depot this phone last received or published (the server refuses a publish that is not based on the latest)
    rdlgate.dsig = what each depot looked like at that moment, so "changed since" can be found without any button */
 function hsh(t){var x=5381;for(var i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return (x>>>0).toString(36)+t.length.toString(36)}
-function curSigs(b){var db={},led={};b.names.forEach(function(k){var q=b.by[k];db[k]=hsh(JSON.stringify([q.out,q.cr,q.cut]));led[k]=hsh(JSON.stringify([q.led.rv,q.led.dz]))});return{db:db,led:led}}
+function curSigs(b){var db={},led={};b.names.forEach(function(k){var q=b.by[k];db[k]=hsh(JSON.stringify([q.out,q.cr,q.cut]));led[k]=hsh(JSON.stringify([q.led.rv,q.led.dz,q.led.tds]))});return{db:db,led:led}}
 function verMap(){return jget('rdlgate.ver')||{}}
 function vsigOf(v){return Object.keys(v||{}).sort().map(function(k){return k+'='+v[k]}).join(';')}
 /* the Admin has database changes that are not on the server yet (a pull would wipe them) */
@@ -3546,6 +3548,14 @@ window.RDLGATE={autoBackup:autoBackup,bkRender:bkRender,mergeBackups:mergeBackup
         <select id="dbScope" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #c9d6ee;font:inherit;background:#fff;color:inherit"><option value="all">All depots (whole database)</option><option value="dep">Only the depots in the file</option><option value="cus">Only the customers in the file</option></select></label>
       <button class="st-btn" id="bDb" disabled>Upload &amp; Reset Database</button>
       <div class="stt" id="sDb"></div><div class="cur" id="curDb"></div>
+      <div id="tdsUpSec" style="margin-top:18px;padding-top:14px;border-top:1px dashed #b9c9e6">
+        <h3 style="margin:0 0 6px">TDS Data (SAP)</h3>
+        <p class="hint">SAP TDS file. Every line becomes a pending TDS entry in the TDS Ledger until its challan is received. Lines already in the app, or already uploaded, are not added twice.</p>
+        <label class="fp" for="fTds"><span>TDS data</span><em id="nTds">Choose .xlsx file</em></label>
+        <input id="fTds" type="file" accept=".xlsx" hidden><div class="stt" id="sTds"></div><div id="tdsUnm"></div>
+        <button class="st-btn" id="bTds" disabled>Upload TDS Data</button>
+        <div class="cur" id="curTds"></div>
+      </div>
     </div>
     <div class="st-card">
       <h3>Daily Collection &amp; Order</h3>
@@ -3999,7 +4009,7 @@ function openDpPick(){if(!dAdmin()||document.getElementById('dpPick'))return;
 /* the old round icon on the hidden Outstanding card opens the same picker */
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.total .ic');if(!t||!dAdmin())return;e.stopPropagation();e.preventDefault();openDpPick()},true);
 let _gv=-1,_gm=null;
-window.RDL={get master(){if(_gv===window.__rdlV)return _gm;const v=window.__rdlV,m=depotView(store.get('m'));_gm=m;_gv=v;return m},get dcr(){return store.get('d')},fmt,curStatus:()=>curStatus()};window.RDL.readXlsx=readXlsx;
+window.RDL={get master(){if(_gv===window.__rdlV)return _gm;const v=window.__rdlV,m=depotView(store.get('m'));_gm=m;_gv=v;return m},get dcr(){return store.get('d')},fmt,curStatus:()=>curStatus()};window.RDL.readXlsx=readXlsx;window.RDL.cdLookup=cdLookup;
 /* company display: RPL(1000), RNL(2000) ...; every list of companies runs from 1000 up to 9000 */
 (function(){let cm=null,cmM=null;
   window.RDL.coName=c=>{c=String(c);const m=window.RDL.master;if(!m)return c;if(cmM!==m){cmM=m;cm=new Map();m.cr.forEach(r=>{const k=String(r.co);if(r.cn&&!cm.get(k))cm.set(k,String(r.cn).trim());else if(!cm.has(k))cm.set(k,'')})}
@@ -6116,6 +6126,7 @@ function open(id){
   show(id);if(id==='setdcr'&&window.applyUpModeFn)window.applyUpModeFn();
   if(pg&&window.RDLACC&&PAGEMOD[id])RDLACC.lock(pg.body,RDLACC.level(PAGEMOD[id])===1);   /* view only: buttons that change something are switched off */
   if(id==='setup'&&window.RDLACC){[['fOut','dbup.out'],['fCr','dbup.cr']].forEach(([f,k])=>{const ok=RDLACC.can(k),lb=document.querySelector('label[for='+f+']'),inp=document.getElementById(f);if(lb)lb.style.display=ok?'':'none';if(inp)inp.disabled=!ok})}   /* each file option can be closed on its own */
+  if(id==='setup'){const ts=document.getElementById('tdsUpSec');if(ts)ts.style.display=window.RDL_ROLE==='admin'?'':'none';if(window.tdsStatusFn)window.tdsStatusFn()}
   if(id==='setup'||id==='setdcr')R.curStatus&&R.curStatus()}
 const card=(h,hint)=>{const c=el('div','st-card');if(h)c.appendChild(el('h3',null,h));if(hint)c.appendChild(el('p','hint',hint));return c};
 const msgBox=()=>el('div','stt');
@@ -6708,11 +6719,11 @@ page('setusers','User Manage & Access Control','setsec',b=>{
       (m.sub||[]).forEach(sm=>{if(sm.adminOnly&&role!=='admin')return;const sv=p&&p[sm.k];if(sv===0||sv===2)r.push(sm.t+': '+LVT[sv])})});
     return r.length?'Changed from default — '+r.join(' • '):'Default access'};
 
-  /* ---- add a user or an admin ---- */
-  const add=ucard('Add a user or an admin','New account','user','blue');
+  /* ---- add a user (only one admin exists: the Main Admin) ---- */
+  const add=ucard('Add a user','New account','user','blue');
   const mk=(ph,type,lab,ic)=>{const i=el('input');i.placeholder=ph;i.type=type||'text';i.autocomplete='off';ufield(add,lab,ic,i);return i};
   const fe=mk('name@gmail.com','email','Gmail address','mail'),fn=mk('Full name','text','Name','user');
-  const rs=el('select');[['user','User — works on chosen depots and customers'],['admin','Admin — sees every depot and customer']].forEach(o=>{const op=el('option',null,o[1]);op.value=o[0];rs.appendChild(op)});ufield(add,'Role','shield',rs,true);
+  const rs=el('select');[['user','User — works on chosen depots and customers']].forEach(o=>{const op=el('option',null,o[1]);op.value=o[0];rs.appendChild(op)});ufield(add,'Role','shield',rs,true).style.display='none';
   const asgBox=el('div');add.appendChild(asgBox);
   const asgF=RDLAssign.field(asgBox,{users:()=>GT.api('listUsers').then(j=>j.users),email:()=>fe.value});
   {const sm=asgBox.querySelector('.asg-sum');if(sm){const t=()=>sm.classList.toggle('none',/^No depot/i.test(sm.textContent));t();new MutationObserver(t).observe(sm,{childList:true,characterData:true,subtree:true})}}
@@ -6938,6 +6949,7 @@ page('setupd','Database Update','setdb',b=>{
   const l=el('div','set-list'),A=window.RDLACC;
   if(A.can('corr.out'))l.appendChild(tile(IC.edit,G.blue,'Outstanding Update','Edit bills of one customer, business and date',()=>open('updout')));
   if(A.any(['corr.cr','corr.off','newcust','shift']))l.appendChild(tile(IC.edit,G.purple,'Business & Credit Update','Credit line update, credit line on / off and add new customer',()=>open('bcu')));
+  if(window.RDL_ROLE==='admin')l.appendChild(tile(IC.edit,G.amber,'TDS Update','Edit a pending SAP TDS line',()=>open('updtds')));
   if(A.can('erase'))l.appendChild(tile(IC.del,G.red,'Database Erase','Delete Outstanding, Credit limit, Collection & Order or ALL data',()=>open('seterase')));
   b.appendChild(l)});
 
@@ -7087,6 +7099,126 @@ page('updcr','Credit Line Update','bcu',b=>{
       saveBase(bm);if(moved)jset(LK,L);refreshAll();draw();const mm=msgBox();say(mm,'✓ '+n+' credit line'+(n===1?'':'s')+' updated in the main database.'+(moved?' Payment Date recalculated for '+moved+' bill'+(moved===1?'':'s')+' (Posting Date + Days Limit).':''),'ok');res.insertBefore(mm,res.firstChild)};
   }});
 
+/* ---------- SAP TDS: Upload (Database Upload page), Update and Erase — Main Admin only ---------- */
+const SDK='rdl.sapds.v1',TDK2='rdl.tds.v1';
+const sdLoad=()=>{const x=jget(SDK);return{rows:(x&&Array.isArray(x.rows))?x.rows:[]}};
+const sdSave=o=>localStorage.setItem(SDK,JSON.stringify({rows:o.rows,at:Date.now()}));
+const pad2=n=>String(n).padStart(2,'0');
+const dd2=s=>{if(!s)return '—';const d=new Date(s+'T00:00:00');return pad2(d.getDate())+' '+d.toLocaleString('en',{month:'short'})+' '+d.getFullYear()};
+const nref=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const skey=r=>[r.co,r.cu,(+r.amt).toFixed(2),nref(r.ref)].join('|');
+const inChallan=()=>{const t=jget(TDK2),u=new Set();((t&&t.ch)||[]).forEach(c=>(c.items||[]).forEach(i=>u.add(i.z)));return u};
+const depOf=r=>(R.cdLookup&&R.cdLookup(r.cu))||r.dp||'';
+function toIso(v){if(typeof v==='number'&&v>20000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+  const t=String(v==null?'':v).trim();let m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);if(m)return m[3]+'-'+pad2(m[2])+'-'+pad2(m[1]);
+  m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'-'+m[2]+'-'+m[3]:''}
+const tdsAmt=v=>typeof v==='number'?v:(parseFloat(String(v==null?'':v).replace(/,/g,''))||0);
+const idStr=v=>v==null?'':(typeof v==='number'?String(Math.round(v)):String(v).trim());
+async function parseTds(buf){
+  const x=await R.readXlsx(buf);
+  for(const sh of x.sheets){const W=await x.rows(sh),ks=Object.keys(W).map(Number).sort((a,b)=>a-b);let hi=0,m=null;
+    for(const i of ks.slice(0,15)){const mm={};(W[i]||[]).forEach((v,j)=>{if(typeof v==='string')mm[v.trim().toLowerCase()]=j});
+      if(['posting date','tds amount','company code','customer'].every(k=>k in mm)){hi=i;m=mm;break}}
+    if(!m)continue;
+    const g=(a,k)=>k in m?a[m[k]]:undefined,out=[];let skipped=0;
+    ks.filter(i=>i>hi).forEach(i=>{const a=W[i]||[];if(!a.some(v=>v!=null&&v!==''))return;
+      const amt=tdsAmt(g(a,'tds amount')),co=idStr(g(a,'company code')),cu=idStr(g(a,'customer')),date=toIso(g(a,'posting date'));
+      if(!co&&!cu&&!date)return;   /* the total row at the bottom */
+      if(!(amt>0)||!co||!cu||!date){skipped++;return}
+      out.push({co,cu,nm:idStr(g(a,'customer name')),date,amt:Math.round(amt*100)/100,ref:idStr(g(a,'cheque no.'))||idStr(g(a,'beftn no.'))})});
+    out.skipped=skipped;return out}
+  return null}
+let pendT=null;
+const sT=(t,c)=>{const e=document.getElementById('sTds');if(e){e.textContent=t;e.className='stt '+(c||'')}};
+function tdsStatus(){const e=document.getElementById('curTds');if(!e)return;const r=sdLoad().rows;
+  e.textContent=r.length?'Current SAP TDS: '+fmt(r.length)+' lines • '+__m(r.reduce((s,x)=>s+x.amt,0))+' • '+new Set(r.map(x=>x.cu)).size+' customers':'No SAP TDS uploaded yet.'}
+window.tdsStatusFn=tdsStatus;
+async function onTds(file){
+  pendT=null;const bt=document.getElementById('bTds'),un=document.getElementById('tdsUnm');if(!bt)return;bt.disabled=true;un.textContent='';if(!file)return;
+  document.getElementById('nTds').textContent=file.name;sT('Reading…');
+  try{const r=await parseTds(await file.arrayBuffer());
+    if(!r){sT('✗ Wrong file — expected columns Posting Date, TDS Amount, Company Code, Customer','bad');return}
+    if(!r.length){sT('✗ No TDS line found in this file','bad');return}
+    const ok=[],no=new Map();
+    r.forEach(x=>{const dp=R.cdLookup(x.cu);if(dp){x.dp=dp;ok.push(x)}else{const q=no.get(x.cu)||{cu:x.cu,nm:x.nm,n:0,amt:0};q.n++;q.amt+=x.amt;no.set(x.cu,q)}});
+    const L=jget('rdl.ledger.v1'),pool={};((L&&L.dz)||[]).forEach(z=>{const t=(+z.tds||0)+(+z.xt||0);if(t>0){const k=z.co+'|'+z.cu+'|'+t.toFixed(2);pool[k]=(pool[k]||0)+1}});
+    const have={};sdLoad().rows.forEach(x=>{const k=skey(x);have[k]=(have[k]||0)+1});
+    const add=[];let dup=0,inApp=0;
+    ok.forEach(x=>{const k=skey(x);if(have[k]>0){have[k]--;dup++;return}const k2=x.co+'|'+x.cu+'|'+x.amt.toFixed(2);if(pool[k2]>0){pool[k2]--;inApp++}add.push(x)});
+    const dts=ok.map(x=>x.date).sort();
+    let t='✓ '+fmt(r.length)+' lines in file • '+__m(r.reduce((s,x)=>s+x.amt,0))+' • '+new Set(r.map(x=>x.cu)).size+' customers'+(dts.length?' • '+dd2(dts[0])+' to '+dd2(dts[dts.length-1]):'');
+    t+='\nNew lines to add: '+fmt(add.length)+' ('+__m(add.reduce((s,x)=>s+x.amt,0))+')';
+    if(dup)t+='\n⚠ '+fmt(dup)+' line'+(dup===1?'':'s')+' already uploaded before — not added again';
+    if(inApp)t+='\n⚠ '+fmt(inApp)+' line'+(inApp===1?'':'s')+' match TDS already in the app (same company + customer + amount) — counted once only';
+    if(no.size)t+='\n⚠ '+fmt([...no.values()].reduce((s,x)=>s+x.n,0))+' line'+'s of '+no.size+' customer'+(no.size===1?'':'s')+' are NOT in the depot list — they will not be uploaded';
+    if(r.skipped)t+='\n⚠ '+fmt(r.skipped)+' row'+(r.skipped===1?'':'s')+' skipped (amount, company, customer or date missing)';
+    sT(t,(dup||inApp||no.size||r.skipped)?'warn':'ok');document.getElementById('sTds').style.whiteSpace='pre-line';
+    if(no.size){const w=el('div');w.style.cssText='margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4a00;font-size:13px;max-height:200px;overflow:auto';
+      w.appendChild(el('div',null,'Not in the depot list:')).style.fontWeight='800';
+      [...no.values()].slice(0,40).forEach(x=>{const d=el('div',null,x.cu+' • '+(x.nm||'(no name)')+' • '+x.n+' line'+(x.n===1?'':'s')+' • '+__m(x.amt));d.style.cssText='padding:4px 0;border-top:1px solid #f0e2b4';w.appendChild(d)});
+      if(no.size>40)w.appendChild(el('div',null,'… and '+(no.size-40)+' more'));un.appendChild(w)}
+    if(add.length){pendT={add};bt.disabled=false}else sT(t+'\nNothing new to add.','warn')
+  }catch(e){sT('✗ Could not read this file','bad')}}
+function applyTds(){if(!pendT)return;const o=sdLoad(),t0=Date.now().toString(36),n=pendT.add.length;
+  pendT.add.forEach((x,i)=>o.rows.push({id:'SD'+t0+'-'+i,co:x.co,cu:x.cu,nm:x.nm,date:x.date,amt:x.amt,ref:x.ref,dp:x.dp}));
+  try{sdSave(o)}catch(e){sT('✗ Could not save on this device','bad');return}
+  pendT=null;document.getElementById('bTds').disabled=true;document.getElementById('nTds').textContent='Choose .xlsx file';
+  sT('✓ '+fmt(n)+' TDS line'+(n===1?'':'s')+' added as pending. See them in the TDS Ledger. They go to the depots automatically.','ok');tdsStatus();document.dispatchEvent(new Event('visibilitychange'))}
+{const f=document.getElementById('fTds'),b=document.getElementById('bTds');if(f)f.addEventListener('change',e=>{onTds(e.target.files[0]);e.target.value=''});if(b)b.addEventListener('click',applyTds)}
+PROT.add('updtds');PROT.add('erasetds');
+
+/* ---- TDS Update: edit one pending SAP TDS line ---- */
+page('updtds','TDS Update','setupd',b=>{
+  const c=card('Edit a pending SAP TDS line','Tap a line to change it. Lines already on a challan cannot be edited.'),msg=msgBox();
+  if(!sdLoad().rows.length){c.appendChild(el('div','nempty','No SAP TDS uploaded yet.'));b.appendChild(c);return}
+  const cos=[...new Set(sdLoad().rows.map(r=>r.co))].sort();
+  const cs=el('select','list-search');[['','All companies']].concat(cos.map(x=>[x,R.coName(x)])).forEach(([v,t])=>{const o=el('option',null,t);o.value=v;cs.appendChild(o)});
+  const q=el('input','list-search');q.type='search';q.placeholder='Search customer name, code or number';
+  const info=el('p','hint'),box=el('div','set-list');
+  const draw=()=>{box.textContent='';const k=q.value.trim().toLowerCase(),u=inChallan();
+    const all=sdLoad().rows.filter(r=>(!cs.value||r.co===cs.value)&&(!k||(r.nm+' '+r.cu+' '+r.ref).toLowerCase().includes(k))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+    info.textContent=fmt(all.length)+' line'+(all.length===1?'':'s')+(all.length>60?' • showing the first 60 — use search':'');
+    all.slice(0,60).forEach(r=>{const on=u.has(r.id);
+      box.appendChild(tile(IC.edit,on?G.grey:G.amber,(r.nm||'Customer '+r.cu)+' • '+r.cu,R.coName(r.co)+' • '+dd2(r.date)+' • '+(r.ref||'—')+' • '+__m(r.amt)+(on?' • on challan':''),()=>editTds(r)))})};
+  async function editTds(r){
+    if(inChallan().has(r.id)){await RDLUI.alert('Cannot edit','This line is already on a challan. Delete or edit the challan first.');return}
+    const w=el('div'),mk=(lab,ty,v)=>{w.appendChild(el('label','od-label',lab));const i=el('input','list-search');i.type=ty;i.value=v;if(ty==='number')i.step='any';w.appendChild(i);return i};
+    const iDt=mk('Posting date','date',r.date),iAm=mk('TDS amount','number',r.amt),iCo=mk('Company code','text',r.co),iCu=mk('Customer code','text',r.cu),iNm=mk('Customer name','text',r.nm||''),iRf=mk('Cheque / BEFTN no.','text',r.ref||'');
+    if(!await RDLUI.ask({title:'Edit TDS line',node:w,ok:'Save'}))return;
+    const amt=Math.round((+iAm.value||0)*100)/100,co=iCo.value.trim(),cu=iCu.value.trim(),ref=iRf.value.trim();
+    if(!iDt.value||!(amt>0)||!co||!cu){await RDLUI.alert('Not saved','Date, amount, company code and customer code are all needed.');return}
+    const dp=R.cdLookup(cu);if(!dp){await RDLUI.alert('Not saved','Customer code '+cu+' is not in the depot list.');return}
+    const o=sdLoad(),i=o.rows.findIndex(x=>x.id===r.id);if(i<0)return;
+    const nr={...r,date:iDt.value,amt,co,cu,nm:iNm.value.trim(),ref,dp};
+    if(o.rows.some(x=>x.id!==r.id&&skey(x)===skey(nr))){await RDLUI.alert('Not saved','Another line with the same company, customer, amount and number already exists.');return}
+    o.rows[i]=nr;sdSave(o);say(msg,'✓ TDS line updated','ok');draw();document.dispatchEvent(new Event('visibilitychange'))}
+  cs.onchange=draw;q.oninput=draw;c.appendChild(cs);c.appendChild(q);c.appendChild(info);c.appendChild(box);c.appendChild(msg);b.appendChild(c);draw()});
+
+/* ---- TDS Erase: by depot / business / customer / date ---- */
+page('erasetds','TDS Erase','seterase',b=>{
+  const c=card('Erase SAP TDS lines','Choose what to delete. You can use more than one choice together. Lines already on a challan stay.'),msg=msgBox(),rows0=sdLoad().rows;
+  if(!rows0.length){c.appendChild(el('div','nempty','No SAP TDS uploaded yet.'));b.appendChild(c);return}
+  const mkSel=(lab,opts)=>{c.appendChild(el('label','od-label',lab));const s=el('select','list-search');[['','All']].concat(opts).forEach(([v,t])=>{const o=el('option',null,t);o.value=v;s.appendChild(o)});c.appendChild(s);return s};
+  const dpS=mkSel('Depot',[...new Set(rows0.map(depOf).filter(Boolean))].sort().map(x=>[x,x]));
+  const coS=mkSel('Business (company)',[...new Set(rows0.map(r=>r.co))].sort().map(x=>[x,R.coName(x)]));
+  c.appendChild(el('label','od-label','Customer (code or part of the name)'));const cuI=el('input','list-search');cuI.type='search';cuI.placeholder='All customers';c.appendChild(cuI);
+  c.appendChild(el('label','od-label','Posting date from'));const fI=el('input','list-search');fI.type='date';c.appendChild(fI);
+  c.appendChild(el('label','od-label','Posting date to'));const tI=el('input','list-search');tI.type='date';c.appendChild(tI);
+  const info=el('p','hint');info.style.fontWeight='700';c.appendChild(info);
+  const pick=()=>{const k=cuI.value.trim().toLowerCase(),f=fI.value,t=tI.value;
+    return sdLoad().rows.filter(r=>(!dpS.value||depOf(r)===dpS.value)&&(!coS.value||r.co===coS.value)&&(!k||String(r.cu).toLowerCase()===k||String(r.nm||'').toLowerCase().includes(k))&&(!f||r.date>=f)&&(!t||r.date<=t))};
+  const upd=()=>{const l=pick(),u=inChallan(),d=l.filter(r=>!u.has(r.id));info.textContent=fmt(d.length)+' line'+(d.length===1?'':'s')+' will be deleted • '+__m(d.reduce((s,x)=>s+x.amt,0))+(l.length-d.length?' • '+(l.length-d.length)+' on challan will stay':'')};
+  [dpS,coS,fI,tI].forEach(x=>x.onchange=upd);cuI.oninput=upd;upd();
+  const go=el('button','st-btn danger','Erase TDS lines');go.type='button';
+  go.onclick=async()=>{const l=pick(),u=inChallan(),d=l.filter(r=>!u.has(r.id));
+    if(!d.length){say(msg,'There is no line to delete for this choice','warn');return}
+    const none=!dpS.value&&!coS.value&&!cuI.value.trim()&&!fI.value&&!tI.value;
+    if(!await RDLUI.ask({title:none?'Erase ALL SAP TDS lines?':'Erase these TDS lines?',msg:fmt(d.length)+' line'+(d.length===1?'':'s')+' ('+__m(d.reduce((s,x)=>s+x.amt,0))+') will be deleted from the TDS Ledger'+(l.length-d.length?'. '+(l.length-d.length)+' line(s) on a challan stay.':'.')+' You can upload the file again.',ok:'Erase',danger:true}))return;
+    if(none&&!await RDLUI.ask({title:'Are you absolutely sure?',msg:'Every SAP TDS line will be deleted.',ok:'Yes, erase all',danger:true}))return;
+    const ids=new Set(d.map(r=>r.id)),o=sdLoad();o.rows=o.rows.filter(r=>!ids.has(r.id));sdSave(o);
+    say(msg,'✓ '+fmt(d.length)+' TDS line'+(d.length===1?'':'s')+' deleted','ok');upd();document.dispatchEvent(new Event('visibilitychange'))};
+  c.appendChild(go);c.appendChild(msg);b.appendChild(c)});
+
 /* ---------- Database Erase ---------- */
 page('seterase','Database Erase','setupd',b=>{
   const m0=R.master,d0=R.dcr;
@@ -7101,6 +7233,7 @@ page('seterase','Database Erase','setupd',b=>{
     if(!await RDLUI.ask({title:'Erase Credit limit data?',msg:fmt(bm.cr.length)+' credit lines will be deleted.',ok:'Erase',danger:true}))return;
     bm.cr=[];saveBase(bm);refreshAll();say(msg,'✓ Credit limit data erased. Upload new Credit limit data when ready.','ok')}));
   if(eok('erase.dcr'))l.appendChild(tile(IC.del,G.red,'Collection & Order','Delete the Collection & Order of one date',()=>eraseDcr(msg)));
+  if(window.RDL_ROLE==='admin')l.appendChild(tile(IC.del,G.red,'TDS Erase','Delete SAP TDS lines by depot, business, customer or date',()=>open('erasetds')));
   if(eok('erase.all'))l.appendChild(tile(IC.del,G.red,'Erase ALL data','Delete everything and start fresh',()=>eraseAll(msg)));
   c.appendChild(l);c.appendChild(msg);b.appendChild(c)});
 
@@ -8644,12 +8777,21 @@ const days=()=>{const p=jget(PK)||{};return +p.tdsDays>0?+p.tdsDays:90};
 /* ---- sync: every DZ collection that carries TDS becomes a ledger entry; retired DZ (database update) keep their entry ---- */
 function sync(S){const L=jget(LK),dz=(L&&L.dz)||[],live=new Set();let ch=false;
   dz.forEach(z=>{const tt=(+z.tds||0)+(+z.xt||0);if(!(tt>0))return;const cu=String(z.cu),co=String(z.co);
-    let e=Object.values(S.en).find(x=>!x.ret&&x.bill===z.bill&&x.cu===cu&&x.co===co);
+    let e=Object.values(S.en).find(x=>!x.ret&&x.src!=='sap'&&x.bill===z.bill&&x.cu===cu&&x.co===co);
     if(!e){let id=z.bill;while(S.en[id])id=z.bill+'~'+(++S.n);
       e=S.en[id]={id,bill:z.bill,cu,nm:z.nm||'',co,date:z.date,tds:tt,ex:+z.xt||0,ag:z.ag};ch=true}
     else if(e.tds!==tt||(e.ex||0)!==(+z.xt||0)||e.date!==z.date||(z.nm&&e.nm!==z.nm)){e.tds=tt;e.ex=+z.xt||0;e.date=z.date;if(z.nm)e.nm=z.nm;ch=true}
     live.add(e.id)});
   const used=new Set();S.ch.forEach(c=>(c.items||[]).forEach(i=>used.add(i.z)));
+  /* SAP TDS lines (Database Upload > TDS Data): pending like any TDS. A line that is already an app TDS (same company + customer + amount) is not counted twice. */
+  {const sd=jget('rdl.sapds.v1'),sr=(sd&&Array.isArray(sd.rows))?sd.rows:[],pool={};
+    Object.values(S.en).forEach(x=>{if(x.src!=='sap'&&!x.ret&&live.has(x.id)){const k=x.co+'|'+x.cu+'|'+(+x.tds).toFixed(2);(pool[k]||(pool[k]=[])).push(x.id)}});
+    sr.forEach(r=>{const cu=String(r.cu),co=String(r.co),amt=+r.amt;if(!(amt>0)||!r.id)return;const k=co+'|'+cu+'|'+amt.toFixed(2);
+      if(!used.has(r.id)&&pool[k]&&pool[k].length){pool[k].pop();return}
+      const bill=r.ref||'SAP',nm=r.nm||'';let e=S.en[r.id];
+      if(!e){S.en[r.id]={id:r.id,bill,cu,nm,co,date:r.date,tds:amt,ex:0,src:'sap'};ch=true}
+      else if(e.src==='sap'&&(e.ret||e.tds!==amt||e.date!==r.date||e.cu!==cu||e.co!==co||e.nm!==nm||e.bill!==bill)){Object.assign(e,{bill,cu,nm,co,date:r.date,tds:amt});delete e.ret;ch=true}
+      live.add(r.id)})}
   Object.keys(S.en).forEach(k=>{const e=S.en[k];if(live.has(k)||e.ret)return;
     if(used.has(k)){e.ret=1}else delete S.en[k];ch=true});
   return ch}
@@ -8670,7 +8812,29 @@ const PM=mkPage('tdsl','TDS Ledger',()=>{const b=$('.nav button[data-p="more"]')
 if(window.RDL_ROLE==='admin'&&window.RDLACC){RDLACC.lock(PM,true);RDLACC.lock(PF,true)}   /* admins only look at TDS / Challan */
 const V={tab:'e',co:'',st:'open',q:'',dp:''};
 {const dst=document.createElement('style');dst.textContent='#tdsl .cs-dpt td.c-dp{position:sticky;left:0;z-index:2;background:#fff;white-space:normal;border-left:1px solid #e6eef9;min-width:96px;max-width:96px;width:96px;box-shadow:4px 0 6px -4px #0a3a9a30;vertical-align:middle}#tdsl .cs-dpt tbody tr:nth-child(even) td.c-dp{background:#f4f8ff}#tdsl .cs-dpt td.c-dp .chip-g{font-size:12px;word-break:break-word}html body #tdsl .cs-dpt th:first-child{position:sticky;left:0;z-index:4;min-width:96px!important;max-width:96px!important;width:96px}html body #tdsl .cs-dpt td.c-n2{left:96px!important}html body #tdsl .cs-dpt thead th:nth-child(2){position:sticky;left:96px;z-index:3}html body #tdsl .cs-dpt tr.cs-tot>td.c-dp{background:#0b2a8a!important}';document.head.appendChild(dst)}
-const dpOf=c=>RDLDEPOT.nameOf(c)||'';
+{const fs=document.createElement('style');fs.id='tdl-flat';fs.textContent=`#tdsl .tdf{margin:6px 2px 8px}
+#tdsl .tdf-h{padding:2px 2px 10px;border-bottom:2px solid #c9d6ee;margin-bottom:2px}
+#tdsl .tdf-h small{display:block;font-size:20px;font-weight:800;color:#0a3fa8}
+#tdsl .tdf-h strong{display:block;font-size:30px;font-weight:900;color:#0a3fa8;margin:2px 0;white-space:nowrap;overflow:hidden}
+#tdsl .tdf-h em{font-style:normal;font-size:13px;font-weight:700;color:#0a3fa8}
+#tdsl .tdf-r{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;padding:8px 2px;border-bottom:1px solid #dfe8f6}
+#tdsl .tdf-r small{font-size:14px;font-weight:700;color:var(--c);white-space:nowrap}
+#tdsl .tdf-r strong{font-size:19px;font-weight:900;color:var(--c);text-align:right;white-space:nowrap;overflow:hidden}
+#tdsl .tdf-t{font-size:16px;font-weight:800;color:#b45309;margin:12px 2px 0}
+#tdsl .tdf-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:2px}
+#tdsl .tdf-a div{text-align:center;padding:8px 2px;border-right:1px solid #dfe8f6}
+#tdsl .tdf-a div:last-child{border-right:0}
+#tdsl .tdf-a small{display:block;font-size:12.5px;font-weight:700;color:#4b608e}
+#tdsl .tdf-a strong{display:block;font-size:14.5px;font-weight:900;color:var(--c);white-space:nowrap;margin-top:3px}
+#tdsl .tdf-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+#tdsl .tdf-f select,#tdsl .tdf-f input{margin:0!important;min-width:0}
+#tdsl .tdf-f input{grid-column:1/-1}
+#tdsl .tdf-f>select:first-child:nth-last-child(4){grid-column:1/-1}
+#tdsl .tdf-bar{display:flex;gap:6px;margin:12px 0 8px}
+#tdsl .tdf-bar .st-btn{margin:0!important;padding:10px 4px!important;min-height:0!important;height:42px!important;font-size:14px!important;flex:1;white-space:nowrap}
+#tdsl .tdf-bar .st-btn.tdf-add{flex:1.3;background:#fff!important;color:#0a3fa8!important;border:1.5px solid #0a3fa8!important;box-shadow:none!important}
+`;document.head.appendChild(fs)}
+const dpOf=c=>RDLDEPOT.nameOf(c)||(R.cdLookup?R.cdLookup(c):'')||'';
 function go(){render();show('tdsl')}
 function strip(host,items,cols){const g=el('div','od-summary');g.style.gridTemplateColumns='repeat('+(cols||2)+',1fr)';items.forEach(([l,v,c])=>{const d=el('div');d.appendChild(el('small',null,l));const s=el('strong',null,v);if(c)s.style.color=c;d.appendChild(s);g.appendChild(d)});host.appendChild(g)}
 function table(host,heads,rows,minW,onRow){const w=el('div','od-table-wrap'),t=el('table','od-table cs-dpt');if(minW)t.style.minWidth=(minW+96)+'px';heads=['Depot Name'].concat(heads);
@@ -8682,18 +8846,19 @@ function sel(opts,val,fn){const s=el('select','list-search');s.style.marginBotto
 
 function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=PM;B.textContent='';
   const open=all.filter(isOpen),wo=all.filter(e=>e.st==='wo');
-  strip(B,[['Total TDS deducted',money(sum(all,e=>e.tds))],['Challan received',money(sum(all,e=>e.r)),'#0b7a4a'],['Challan pending',money(sum(open,e=>e.open)),'#c4203d'],['Written-off',money(sum(wo,e=>e.open))]]);
-  const ag=n=>money(sum(open.filter(e=>e.age>n),e=>e.open));
-  strip(B,[['Over 30 days',ag(30)],['Over 60 days',ag(60)],['Over 90 days',ag(90),'#c4203d']],3);
-  const add=el('button','st-btn','+ Add challan received');add.type='button';add.onclick=()=>form(null,[]);B.appendChild(add);
-  const tabs=el('div','od-actions');[['e','Entries'],['c','Challans'],['r','By company']].forEach(([k,t])=>{const b=el('button','st-btn'+(V.tab===k?'':' od-clear'),t);b.type='button';b.onclick=()=>{V.tab=k;render()};tabs.appendChild(b)});B.appendChild(tabs);
+  {const f=el('div','tdf'),h=el('div','tdf-h');h.appendChild(el('small',null,'Total TDS deducted'));h.appendChild(el('strong',null,money(sum(all,e=>e.tds))));h.appendChild(el('em',null,fmt(all.length)+' entr'+(all.length===1?'y':'ies')));f.appendChild(h);
+    [['Challan received',money(sum(all,e=>e.r)),'#0a7a3d'],['Challan pending',money(sum(open,e=>e.open)),'#d93025'],['Written-off',money(sum(wo,e=>e.open)),'#c97a00']].forEach(([l,v,c])=>{const r=el('div','tdf-r');r.style.setProperty('--c',c);r.appendChild(el('small',null,l));r.appendChild(el('strong',null,v));f.appendChild(r)});
+    f.appendChild(el('div','tdf-t','Pending by age'));const ag=n=>money(sum(open.filter(e=>e.age>n),e=>e.open));
+    [['Over 30 days',30,'#0a49b5'],['Over 60 days',60,'#b45309'],['Over 90 days',90,'#d93025']].forEach(([l,n,c])=>{const r=el('div','tdf-r');r.style.setProperty('--c',c);r.appendChild(el('small',null,l));r.appendChild(el('strong',null,ag(n)));f.appendChild(r)});B.appendChild(f)}
+  const bar=el('div','tdf-bar'),add=el('button','st-btn tdf-add','+ Challan');add.type='button';add.onclick=()=>form(null,[]);bar.appendChild(add);
+  [['e','Entries'],['c','Challans'],['r','By company']].forEach(([k,t])=>{const b=el('button','st-btn'+(V.tab===k?'':' od-clear'),t);b.type='button';b.onclick=()=>{V.tab=k;render()};bar.appendChild(b)});B.appendChild(bar);
   if(V.tab==='c')return challans(B,S,all);
   if(V.tab==='r')return byCo(B,open);
   const cos=[...new Set(all.map(e=>e.co))].sort();
-  const f=el('div');f.style.marginTop='10px';
+  const f=el('div','tdf-f');
   {const dn=RDLDEPOT.pool();if(dn.length>1)f.appendChild(sel([['','All depots'],...dn.map(n=>[n,n])],V.dp,v=>{V.dp=v;render()}))}
   f.appendChild(sel([['','All companies'],...cos.map(c=>[c,coName(c)])],V.co,v=>{V.co=v;render()}));
-  f.appendChild(sel([['open','Open (Pending + Short)'],['all','All'],['rec','Received'],['wo','Written-off']],V.st,v=>{V.st=v;render()}));
+  f.appendChild(sel([['open','Pending + Short'],['all','All'],['rec','Received'],['wo','Written-off']],V.st,v=>{V.st=v;render()}));
   const q=el('input','list-search');q.type='search';q.placeholder='Search depot, customer, DZ or challan no.';q.value=V.q;
   q.onchange=()=>{V.q=q.value;render()};f.appendChild(q);B.appendChild(f);
   const k=V.q.trim().toLowerCase(),cnos={};S.ch.forEach(c=>(c.items||[]).forEach(i=>cnos[i.z]=(cnos[i.z]||'')+' '+c.no));
@@ -8707,7 +8872,7 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
         c:[nameChip(list),coName(e.co),e.bill,dd(e.date),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),money(e.r),(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})()]}))});
     const hc=el('p','hint',g.size+' customer'+(g.size===1?'':'s')+' \u2022 '+rows.length+' entr'+(rows.length===1?'y':'ies')+' \u2022 Pending '+money(sum(rows.filter(isOpen),e=>e.open)));hc.style.margin='8px 4px';B.appendChild(hc);
-    table(B,['Customer Name','Company','DZ','Posting Date','TDS','Received','Status'],trs,1040,true)}
+    table(B,['Customer Name','Company','DZ / Cheque no.','Posting Date','TDS','Received','Status'],trs,1040,true)}
   const rc=el('div','st-card');rc.appendChild(el('h3',null,'Reminder'));rc.appendChild(el('p','hint','Show a notification when TDS has been without a challan for more than this many days.'));
   const di=el('input','list-search');di.type='number';di.min='1';di.value=days();di.onchange=()=>{const p=jget(PK)||{};p.tdsDays=Math.max(1,Math.round(+di.value)||90);localStorage.setItem(PK,JSON.stringify(p));home2()};rc.appendChild(di);B.appendChild(rc)}
 function home2(){tile()}
