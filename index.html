@@ -8830,7 +8830,7 @@ const V={tab:'e',co:'',st:'open',q:'',dp:'',cf:{},ds:'',pa:''};
 #tdsl .tdf-f select,#tdsl .tdf-f input{margin:0!important;min-width:0}
 #tdsl .tdf-f input{grid-column:1/-1}
 #tdsl .tdf-f>select:first-child:nth-last-child(4){grid-column:1/-1}
-@media(min-width:1000px){html body #tdsl .od-table-wrap:not(#_a):not(#_b):not(#_c){overflow-x:auto}html body #tdsl table.od-table.od-table.od-table.od-table:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){width:100%!important;min-width:1100px!important}}
+@media(min-width:1000px){html body #tdsl .od-table-wrap:not(#_a):not(#_b):not(#_c){overflow-x:auto}html body #tdsl table.od-table.od-table.od-table.od-table:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){width:100%!important;min-width:1500px!important}}
 #tdsl .tdf-bar{display:flex;gap:6px;margin:8px 0 6px}
 #tdsl .tdf-bar .st-btn{margin:0!important;padding:0 6px!important;min-height:0!important;height:32px!important;line-height:1!important;font-size:12.5px!important;font-weight:800!important;border-radius:99px!important;flex:1;white-space:nowrap;letter-spacing:.2px;display:flex;align-items:center;justify-content:center}
 #tdsl .tdf-bar .st-btn:not(.od-clear):not(.tdf-add){box-shadow:0 2px 6px #0a3fa83d!important}
@@ -8895,15 +8895,27 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
   q.onchange=()=>{V.q=q.value;render()};f.appendChild(q);B.appendChild(f);
   const k=V.q.trim().toLowerCase(),cnos={};S.ch.forEach(c=>(c.items||[]).forEach(i=>cnos[i.z]=(cnos[i.z]||'')+' '+c.no));
   const STL={pend:'Pending',short:'Short',rec:'Received',wo:'Written-off'};
-  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),e.bill,dd(e.date),money(e.tds),money(e.r),STL[e.st]||e.st];
-  const HN=['Depot Name','Customer Name','Company','DZ / Cheque no.','Posting Date','TDS','Received','Status'];
+  /* lookups for the extra columns: the DZ collection (cheque / BEFTN amount, date, no.) and the bill (Total Bill) of each TDS entry */
+  const LG=jget(LK)||{},CHQ=new Map(),BILL=new Map();
+  (LG.dz||[]).forEach(z=>{const k=z.bill+'|'+String(z.cu)+'|'+String(z.co);if(!CHQ.has(k))CHQ.set(k,z)});
+  (LG.rv||[]).forEach(r=>{const k=[r.bill,r.co,r.cu].join('|');if(!BILL.has(k))BILL.set(k,r)});
+  const chqOf=e=>CHQ.get(e.bill+'|'+String(e.cu)+'|'+String(e.co))||null,
+    billOf=e=>{const z=chqOf(e),r=z&&z.ag?BILL.get(z.ag):null;return r?(+r.amt||0):null},
+    refOf=e=>{const z=chqOf(e);return z&&z.ref?String(z.ref):''},
+    chqAmt=e=>{const z=chqOf(e);return z&&z.col!=null?(+z.col||0):null},
+    chqDt=e=>{const z=chqOf(e);return z&&z.rd?String(z.rd):''},
+    dspBill=e=>e.bill+(refOf(e)?' / '+refOf(e):''),
+    dsp=(v,f)=>v==null?'\u2014':f(v);
+  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),dd(e.date),dspBill(e),dsp(chqAmt(e),money),dsp(chqDt(e)||null,dd),dsp(billOf(e),money),money(e.tds),money(e.r),STL[e.st]||e.st,cnos[e.id]?cnos[e.id].trim():'\u2014'];
+  const HN=['Depot Name','Customer Name','Company','Posting Date','DZ / Cheque no. / Beftn no.','Chq. / Bef. Amount','Chq. / Bef. Date','Total Bill','TDS Amount','Received','Status','Text'];
+  const DATEC=new Set([3,6]),NUMC=new Set([5,7,8,9]),keyOf=(e,i)=>i===3?e.date:i===6?chqDt(e):'';   /* date columns sort by date, amount columns by number */
   const base=all.filter(e=>(V.st==='all'||(V.st==='open'?isOpen(e):e.st===V.st))&&(!k||(e.nm+' '+e.cu+' '+dpOf(e.cu)+' '+e.bill+(cnos[e.id]||'')).toLowerCase().includes(k)));
   const cfOk=(e,ex)=>{const a=rv(e);return Object.keys(V.cf).every(i=>+i===ex||V.cf[i].has(a[i]))};
   let rows=base.filter(e=>cfOk(e,-1));
   const multiDp=RDLDEPOT.admin()||RDLDEPOT.pool().length>1;   /* depot filter: Main Admin, or a user who has more than one depot */
-  const hf={depot:multiDp,sortCol:-1,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
-    open:i=>{const m=new Map();base.filter(e=>cfOk(e,i)).forEach(e=>{const a=rv(e)[i];if(!m.has(a))m.set(a,e.date)});
-      let it=[...m.keys()];if(i===4)it.sort((a,b)=>m.get(a)<m.get(b)?-1:1);else if(i===5||i===6)it.sort((a,b)=>(parseFloat(a.replace(/[^0-9.]/g,''))||0)-(parseFloat(b.replace(/[^0-9.]/g,''))||0));else it.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const hf={depot:multiDp,sortCol:6,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
+    open:i=>{const m=new Map();base.filter(e=>cfOk(e,i)).forEach(e=>{const a=rv(e)[i];if(!m.has(a))m.set(a,keyOf(e,i))});
+      let it=[...m.keys()];if(DATEC.has(i))it.sort((a,b)=>{const x=m.get(a)||'\uffff',y=m.get(b)||'\uffff';return x<y?-1:x>y?1:0});else if(NUMC.has(i))it.sort((a,b)=>(parseFloat(a.replace(/[^0-9.]/g,''))||0)-(parseFloat(b.replace(/[^0-9.]/g,''))||0));else it.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
       pickCol(HN[i],it,V.cf[i],v=>{if(v.size)V.cf[i]=v;else delete V.cf[i];render()})},
     sort:()=>{V.ds=V.ds===''?'a':V.ds==='a'?'d':'';render()}};
   const g=new Map();rows.forEach(e=>{(g.get(e.cu)||g.set(e.cu,[]).get(e.cu)).push(e)});
@@ -8911,12 +8923,12 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
   else{
     /* one table for all customers: same size and design as the Overdue / Upcoming tables */
     const nameChip=l=>{const sp=el('span','chip-g cn');sp.appendChild(document.createTextNode(l[0].nm||'Customer '+l[0].cu));sp.appendChild(el('small',null,'Code: '+l[0].cu));return sp};
-    const trs=[];const gl=V.ds?[...rows].sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:0)*(V.ds==='d'?-1:1)||(a.nm||'').localeCompare(b.nm||'')).map(e=>[e]):[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open));
+    const trs=[];const gl=V.ds?[...rows].sort((a,b)=>{const x=chqDt(a),y=chqDt(b);if(!x||!y){if(x===y)return (a.nm||'').localeCompare(b.nm||'');return x?-1:1}return (x<y?-1:x>y?1:0)*(V.ds==='d'?-1:1)||(a.nm||'').localeCompare(b.nm||'')}).map(e=>[e]):[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open));
     gl.forEach(list=>{if(!V.ds)list.sort((a,b)=>a.date<b.date?-1:1);
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
-        c:[nameChip(list),coName(e.co),e.bill,dd(e.date),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),money(e.r),(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})()]}))});
+        c:[nameChip(list),coName(e.co),dd(e.date),dspBill(e),dsp(chqAmt(e),money),dsp(chqDt(e)||null,dd),dsp(billOf(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),money(e.r),(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),cnos[e.id]?cnos[e.id].trim():'\u2014']}))});
     const hc=el('div','tdf-s');[['Customers',fmt(g.size),'#0a3fa8'],['Entries',fmt(rows.length),'#0a3fa8'],['Pending',money(sum(rows.filter(isOpen),e=>e.open)),'#c4203d']].forEach(([l,v,c],i)=>{const d=el('div','tdf-c'+(i===2?' w':''));d.appendChild(el('small',null,l));const x=el('strong',null,v);x.style.color=c;d.appendChild(x);hc.appendChild(d)});B.appendChild(hc);
-    table(B,['Customer Name','Company','DZ / Cheque no.','Posting Date','TDS','Received','Status'],trs,1040,true,hf)}
+    table(B,HN.slice(1),trs,1500,true,hf)}
   const rc=el('div','st-card');rc.appendChild(el('h3',null,'Reminder'));rc.appendChild(el('p','hint','Show a notification when TDS has been without a challan for more than this many days.'));
   const di=el('input','list-search');di.type='number';di.min='1';di.value=days();di.onchange=()=>{const p=jget(PK)||{};p.tdsDays=Math.max(1,Math.round(+di.value)||90);localStorage.setItem(PK,JSON.stringify(p));home2()};rc.appendChild(di);B.appendChild(rc)}
 function home2(){tile()}
