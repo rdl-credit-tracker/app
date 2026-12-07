@@ -8810,7 +8810,7 @@ function mkPage(id,title,back){const p=el('div','pg st');p.id=id;app.appendChild
 const home=()=>$('.nav button[data-p="home"]').click();
 const PM=mkPage('tdsl','TDS Ledger',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()}),PF=mkPage('tdsf','Challan',()=>go());
 if(window.RDL_ROLE==='admin'&&window.RDLACC){RDLACC.lock(PM,true);RDLACC.lock(PF,true)}   /* admins only look at TDS / Challan */
-const V={tab:'e',co:'',st:'open',q:'',dp:''};
+const V={tab:'e',co:'',st:'open',q:'',dp:'',cf:{},ds:''};
 {const dst=document.createElement('style');dst.textContent='#tdsl .cs-dpt td.c-dp{position:sticky;left:0;z-index:2;background:#fff;white-space:normal;border-left:1px solid #e6eef9;min-width:96px;max-width:96px;width:96px;box-shadow:4px 0 6px -4px #0a3a9a30;vertical-align:middle}#tdsl .cs-dpt tbody tr:nth-child(even) td.c-dp{background:#f4f8ff}#tdsl .cs-dpt td.c-dp .chip-g{font-size:12px;word-break:break-word}html body #tdsl .cs-dpt th:first-child{position:sticky;left:0;z-index:4;min-width:96px!important;max-width:96px!important;width:96px}html body #tdsl .cs-dpt td.c-n2{left:96px!important}html body #tdsl .cs-dpt thead th:nth-child(2){position:sticky;left:96px;z-index:3}html body #tdsl .cs-dpt tr.cs-tot>td.c-dp{background:#0b2a8a!important}';document.head.appendChild(dst)}
 {const fs=document.createElement('style');fs.id='tdl-flat';fs.textContent=`#tdsl .tdf{margin:6px 2px 8px}
 #tdsl .tdf-h{padding:2px 2px 10px;border-bottom:2px solid #c9d6ee;margin-bottom:2px}
@@ -8830,6 +8830,7 @@ const V={tab:'e',co:'',st:'open',q:'',dp:''};
 #tdsl .tdf-f select,#tdsl .tdf-f input{margin:0!important;min-width:0}
 #tdsl .tdf-f input{grid-column:1/-1}
 #tdsl .tdf-f>select:first-child:nth-last-child(4){grid-column:1/-1}
+@media(min-width:1000px){html body #tdsl .od-table-wrap:not(#_a):not(#_b):not(#_c){overflow-x:auto}html body #tdsl table.od-table.od-table.od-table.od-table:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){width:100%!important;min-width:1100px!important}}
 #tdsl .tdf-bar{display:flex;gap:6px;margin:12px 0 8px}
 #tdsl .tdf-bar .st-btn{margin:0!important;padding:10px 4px!important;min-height:0!important;height:42px!important;font-size:14px!important;flex:1;white-space:nowrap}
 #tdsl .tdf-bar .st-btn.tdf-add{flex:1.3;background:#fff!important;color:#0a3fa8!important;border:1.5px solid #0a3fa8!important;box-shadow:none!important}
@@ -8837,11 +8838,28 @@ const V={tab:'e',co:'',st:'open',q:'',dp:''};
 const dpOf=c=>RDLDEPOT.nameOf(c)||(R.cdLookup?R.cdLookup(c):'')||'';
 function go(){render();show('tdsl')}
 function strip(host,items,cols){const g=el('div','od-summary');g.style.gridTemplateColumns='repeat('+(cols||2)+',1fr)';items.forEach(([l,v,c])=>{const d=el('div');d.appendChild(el('small',null,l));const s=el('strong',null,v);if(c)s.style.color=c;d.appendChild(s);g.appendChild(d)});host.appendChild(g)}
-function table(host,heads,rows,minW,onRow){const w=el('div','od-table-wrap'),t=el('table','od-table cs-dpt');if(minW)t.style.minWidth=(minW+96)+'px';heads=['Depot Name'].concat(heads);
-  const th=el('thead'),hr=el('tr');heads.forEach(h=>hr.appendChild(el('th',null,h)));th.appendChild(hr);t.appendChild(th);const tb=el('tbody');
+function table(host,heads,rows,minW,onRow,hf){const w=el('div','od-table-wrap'),t=el('table','od-table cs-dpt');if(minW)t.style.minWidth=(minW+96)+'px';heads=['Depot Name'].concat(heads);
+  const th=el('thead'),hr=el('tr');
+  heads.forEach((h,i)=>{const c=el('th',null,h);
+    if(hf){const on=hf.on(i);
+      if(i===0&&!hf.depot){const ph=el('button','fb');ph.style.display='none';ph.type='button';c.appendChild(ph)}   /* one depot only: no depot filter (also stops the automatic one) */
+      else{const b=el('button','fb'+(on?' on':''),'\u25be');b.type='button';b.title='Filter '+h;b.onclick=e=>{e.stopPropagation();hf.open(i)};c.appendChild(b)}
+      if(hf.sortCol===i){const sb=el('button','fb ds'+(hf.ds?' on':''),hf.ds==='a'?'\u2191':hf.ds==='d'?'\u2193':'\u2191\u2193');sb.type='button';sb.title='Sort '+h;sb.onclick=e=>{e.stopPropagation();hf.sort()};c.appendChild(sb)}}
+    hr.appendChild(c)});th.appendChild(hr);t.appendChild(th);const tb=el('tbody');
   rows.forEach(r=>{const tr=el('tr',r.late?'row-late':'row-ok');if(onRow&&r.go){tr.style.cursor='pointer';tr.onclick=r.go}
     [r.dp||'\u2014'].concat(r.c).forEach((c,i)=>{const td=el('td',i===0?'c-dp':i===1?'c-name c-n2':'');if(c instanceof Node)td.appendChild(c);else{const s=el('span','chip-g '+(i<=1?'cn':'cn2'),c);td.appendChild(s)}tr.appendChild(td)});tb.appendChild(tr)});
   t.appendChild(tb);w.appendChild(t);host.appendChild(w)}
+/* tick-the-values filter sheet for one column of the Entries table */
+function pickCol(title,items,cur,apply){const ov=el('div','fs-ov'),sh=el('div','fs-sh');ov.appendChild(sh);const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  sh.appendChild(el('h3',null,title));const sr=el('input','list-search');sr.placeholder='Search '+title;sh.appendChild(sr);
+  const sel0=new Set(cur&&cur.size?[...cur]:items.map(x=>x)),bar=el('div','fs-row'),cnt=el('span','fs-cnt'),b1=el('button','fs-mini','Select all'),b2=el('button','fs-mini','Clear');b1.type=b2.type='button';bar.appendChild(b1);bar.appendChild(b2);bar.appendChild(cnt);sh.appendChild(bar);
+  const list=el('div','fs-list');sh.appendChild(list);let vis=items;
+  const dr=()=>{const k=sr.value.trim().toLowerCase();vis=k?items.filter(x=>x.toLowerCase().includes(k)):items;list.textContent='';
+    vis.slice(0,400).forEach(x=>{const l=el('label','fs-it'),ck=el('input');ck.type='checkbox';ck.checked=sel0.has(x);ck.onchange=()=>{ck.checked?sel0.add(x):sel0.delete(x);cnt.textContent=sel0.size+' selected'};l.appendChild(ck);l.appendChild(el('span',null,x));list.appendChild(l)});
+    if(vis.length>400)list.appendChild(el('div','fs-more','Showing first 400 of '+vis.length+' \u2014 type to narrow down'));if(!vis.length)list.appendChild(el('div','fs-more','No values'));cnt.textContent=sel0.size+' selected'};
+  sr.oninput=dr;b1.onclick=()=>{vis.forEach(x=>sel0.add(x));dr()};b2.onclick=()=>{vis.forEach(x=>sel0.delete(x));dr()};
+  const ft=el('div','fs-ft'),ap=el('button','st-btn','Apply'),rs=el('button','st-btn od-clear','Reset');ap.type=rs.type='button';ft.appendChild(ap);ft.appendChild(rs);sh.appendChild(ft);
+  const put=v=>{close();apply(v)};ap.onclick=()=>put(items.every(x=>sel0.has(x))?new Set():new Set(sel0));rs.onclick=()=>put(new Set());document.body.appendChild(ov);dr()}
 function sel(opts,val,fn){const s=el('select','list-search');s.style.marginBottom='8px';opts.forEach(([v,t])=>{const o=el('option',null,t);o.value=v;if(v===val)o.selected=true;s.appendChild(o)});s.onchange=()=>fn(s.value);return s}
 
 function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=PM;B.textContent='';
@@ -8854,25 +8872,34 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
   [['e','Entries'],['c','Challans'],['r','By company']].forEach(([k,t])=>{const b=el('button','st-btn'+(V.tab===k?'':' od-clear'),t);b.type='button';b.onclick=()=>{V.tab=k;render()};bar.appendChild(b)});B.appendChild(bar);
   if(V.tab==='c')return challans(B,S,all);
   if(V.tab==='r')return byCo(B,open);
-  const cos=[...new Set(all.map(e=>e.co))].sort();
   const f=el('div','tdf-f');
-  {const dn=RDLDEPOT.pool();if(dn.length>1)f.appendChild(sel([['','All depots'],...dn.map(n=>[n,n])],V.dp,v=>{V.dp=v;render()}))}
-  f.appendChild(sel([['','All companies'],...cos.map(c=>[c,coName(c)])],V.co,v=>{V.co=v;render()}));
   f.appendChild(sel([['open','Pending + Short'],['all','All'],['rec','Received'],['wo','Written-off']],V.st,v=>{V.st=v;render()}));
   const q=el('input','list-search');q.type='search';q.placeholder='Search depot, customer, DZ or challan no.';q.value=V.q;
   q.onchange=()=>{V.q=q.value;render()};f.appendChild(q);B.appendChild(f);
   const k=V.q.trim().toLowerCase(),cnos={};S.ch.forEach(c=>(c.items||[]).forEach(i=>cnos[i.z]=(cnos[i.z]||'')+' '+c.no));
-  let rows=all.filter(e=>(!V.co||e.co===V.co)&&(!V.dp||RDLDEPOT.key(dpOf(e.cu))===RDLDEPOT.key(V.dp))&&(V.st==='all'||(V.st==='open'?isOpen(e):e.st===V.st))&&(!k||(e.nm+' '+e.cu+' '+dpOf(e.cu)+' '+e.bill+(cnos[e.id]||'')).toLowerCase().includes(k)));
+  const STL={pend:'Pending',short:'Short',rec:'Received',wo:'Written-off'};
+  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),e.bill,dd(e.date),money(e.tds),money(e.r),STL[e.st]||e.st];
+  const HN=['Depot Name','Customer Name','Company','DZ / Cheque no.','Posting Date','TDS','Received','Status'];
+  const base=all.filter(e=>(V.st==='all'||(V.st==='open'?isOpen(e):e.st===V.st))&&(!k||(e.nm+' '+e.cu+' '+dpOf(e.cu)+' '+e.bill+(cnos[e.id]||'')).toLowerCase().includes(k)));
+  const cfOk=(e,ex)=>{const a=rv(e);return Object.keys(V.cf).every(i=>+i===ex||V.cf[i].has(a[i]))};
+  let rows=base.filter(e=>cfOk(e,-1));
+  const multiDp=RDLDEPOT.admin()||RDLDEPOT.pool().length>1;   /* depot filter: Main Admin, or a user who has more than one depot */
+  const hf={depot:multiDp,sortCol:-1,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
+    open:i=>{const m=new Map();base.filter(e=>cfOk(e,i)).forEach(e=>{const a=rv(e)[i];if(!m.has(a))m.set(a,e.date)});
+      let it=[...m.keys()];if(i===4)it.sort((a,b)=>m.get(a)<m.get(b)?-1:1);else if(i===5||i===6)it.sort((a,b)=>(parseFloat(a.replace(/[^0-9.]/g,''))||0)-(parseFloat(b.replace(/[^0-9.]/g,''))||0));else it.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+      pickCol(HN[i],it,V.cf[i],v=>{if(v.size)V.cf[i]=v;else delete V.cf[i];render()})},
+    sort:()=>{V.ds=V.ds===''?'a':V.ds==='a'?'d':'';render()}};
   const g=new Map();rows.forEach(e=>{(g.get(e.cu)||g.set(e.cu,[]).get(e.cu)).push(e)});
-  if(!rows.length)B.appendChild(el('div','nempty',all.length?'No entries match the filter.':'No TDS yet. TDS from posted DZ collections appears here automatically.'));
+  if(!rows.length){B.appendChild(el('div','nempty',all.length?'No entries match the filter.':'No TDS yet. TDS from posted DZ collections appears here automatically.'));if(Object.keys(V.cf).length){const cb=el('button','st-btn od-clear','Clear column filters');cb.type='button';cb.onclick=()=>{V.cf={};render()};B.appendChild(cb)}}
   else{
     /* one table for all customers: same size and design as the Overdue / Upcoming tables */
     const nameChip=l=>{const sp=el('span','chip-g cn');sp.appendChild(document.createTextNode(l[0].nm||'Customer '+l[0].cu));sp.appendChild(el('small',null,'Code: '+l[0].cu));return sp};
-    const trs=[];[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open)).forEach(list=>{list.sort((a,b)=>a.date<b.date?-1:1);
+    const trs=[];const gl=V.ds?[...rows].sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:0)*(V.ds==='d'?-1:1)||(a.nm||'').localeCompare(b.nm||'')).map(e=>[e]):[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open));
+    gl.forEach(list=>{if(!V.ds)list.sort((a,b)=>a.date<b.date?-1:1);
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
         c:[nameChip(list),coName(e.co),e.bill,dd(e.date),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),money(e.r),(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})()]}))});
     const hc=el('p','hint',g.size+' customer'+(g.size===1?'':'s')+' \u2022 '+rows.length+' entr'+(rows.length===1?'y':'ies')+' \u2022 Pending '+money(sum(rows.filter(isOpen),e=>e.open)));hc.style.margin='8px 4px';B.appendChild(hc);
-    table(B,['Customer Name','Company','DZ / Cheque no.','Posting Date','TDS','Received','Status'],trs,1040,true)}
+    table(B,['Customer Name','Company','DZ / Cheque no.','Posting Date','TDS','Received','Status'],trs,1040,true,hf)}
   const rc=el('div','st-card');rc.appendChild(el('h3',null,'Reminder'));rc.appendChild(el('p','hint','Show a notification when TDS has been without a challan for more than this many days.'));
   const di=el('input','list-search');di.type='number';di.min='1';di.value=days();di.onchange=()=>{const p=jget(PK)||{};p.tdsDays=Math.max(1,Math.round(+di.value)||90);localStorage.setItem(PK,JSON.stringify(p));home2()};rc.appendChild(di);B.appendChild(rc)}
 function home2(){tile()}
