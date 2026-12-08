@@ -6221,6 +6221,7 @@ page('setrep','Reports','settings',b=>{
    ['Collection Report','Collections against bills, TDS, balance, filter and Excel',I.wal,G.blue,()=>RR().openColRpt&&RR().openColRpt()],
    ['Collection Analysis Report','Customer-wise collection analysis',I.wal,G.blue,()=>RR().openStatement&&RR().openStatement(null,'c')],
    ['Credit Limit & Utilization','Credit limit, outstanding, available limit and risk of every customer',I.bar,G.blue,()=>RR().openCreditUtil&&RR().openCreditUtil()],
+   ['TDS Statement','TDS entries with cheque, bill, challan and status \u2014 view only',I.doc,G.blue,()=>RR().tds&&RR().tds.openStmt&&RR().tds.openStmt()],
    ['Sales & Collection Register','Sales and collection together',I.doc,G.purple,()=>RR().openReg&&RR().openReg(['RV','DZ'])],
    ['Overdue Report','All overdue bills, customer-wise and company-wise',I.warn,G.red,()=>ck('#home .grid .card.red')],
    ['Upcoming Due Report','Bills falling due in the next 7 days',I.clock,G.amber,()=>ck('#home .grid .card.amb')],
@@ -8818,7 +8819,7 @@ const app=$('.app');
 function show(id){$$('.pg').forEach(x=>x.classList.remove('on'));$$('.nav button').forEach(x=>x.classList.remove('on'));$('#'+id).classList.add('on');window.scrollTo(0,0)}
 function mkPage(id,title,back){const p=el('div','pg st');p.id=id;app.appendChild(p);const top=el('div','st-top'),b=el('button');b.type='button';b.innerHTML='<svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12h-15M10.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.setAttribute('aria-label','Back');b.onclick=back;top.appendChild(b);top.appendChild(el('h2',null,title));p.appendChild(top);const body=el('div','sbody');p.appendChild(body);return body}
 const home=()=>$('.nav button[data-p="home"]').click();
-const PM=mkPage('tdsl','TDS Ledger',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()}),PF=mkPage('tdsf','Challan',()=>go());
+const PM=mkPage('tdsl','TDS Ledger',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()}),PF=mkPage('tdsf','Challan',()=>go()),PR=mkPage('tdsr','TDS Statement',()=>{const b=document.querySelector('#ddSide .dd-nav button[data-v="reports"]');if(b&&b.offsetParent!==null)b.click();else if(window.RDL_openSet)window.RDL_openSet('setrep')});let RO=false;   /* RO = read-only TDS Statement (Reports): same table, no challan, no input */
 if(window.RDL_ROLE==='admin'&&window.RDLACC){RDLACC.lock(PM,true);RDLACC.lock(PF,true)}   /* admins only look at TDS / Challan */
 const V={tab:'e',co:'',st:'open',q:'',dp:'',cf:{},ds:'',pa:''};
 {const dst=document.createElement('style');dst.textContent='#tdsl .cs-dpt td.c-dp{position:sticky;left:0;z-index:2;background:#fff;white-space:normal;border-left:1px solid #e6eef9;min-width:96px;max-width:96px;width:96px;box-shadow:4px 0 6px -4px #0a3a9a30;vertical-align:middle}#tdsl .cs-dpt tbody tr:nth-child(even) td.c-dp{background:#f4f8ff}#tdsl .cs-dpt td.c-dp .chip-g{font-size:12px;word-break:break-word}html body #tdsl .cs-dpt th:first-child{position:sticky;left:0;z-index:4;min-width:96px!important;max-width:96px!important;width:96px}html body #tdsl .cs-dpt td.c-n2{left:96px!important}html body #tdsl .cs-dpt thead th:nth-child(2){position:sticky;left:96px;z-index:3}html body #tdsl .cs-dpt tr.cs-tot>td.c-dp{background:#0b2a8a!important}';document.head.appendChild(dst)}
@@ -8862,7 +8863,8 @@ html body #tdsl .by-co .od-table td:not(#_a){font-size:16px;padding:13px 12px;wh
 html body #tdsl .by-co .od-table td.c-name:not(#_a){min-width:200px;max-width:240px}
 `;document.head.appendChild(bc)}
 {const c4=document.createElement('style');c4.id='tdl-pa';c4.textContent='html body #tdsl .tdf-pa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}html body #tdsl .tdf-pb{display:flex;align-items:center;justify-content:space-between;gap:4px;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--c);background:#fff;color:var(--c);font-size:12.5px;font-weight:800;line-height:1.1;text-align:left;cursor:pointer;min-width:0}html body #tdsl .tdf-pb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #tdsl .tdf-pb i{font-style:normal;font-size:11px;transition:transform .2s;flex:none}html body #tdsl .tdf-pb.on{background:var(--c);color:#fff}html body #tdsl .tdf-pb.on i{transform:rotate(180deg)}html body #tdsl .tdf-pn{margin-top:4px}html body #tdsl .tdf-pn .tdf-g{padding:5px 2px 5px 9px;border-left-width:4px}html body #tdsl .tdf-pn .tdf-gt span{font-size:12px}html body #tdsl .tdf-pn .tdf-gt b{font-size:14px}html body #tdsl .tdf-pn .tdf-tk{height:5px;margin:4px 0 2px}html body #tdsl .tdf-pn .tdf-g small{font-size:10.5px}html body #tdsl .tdf-cr{padding:7px 4px 7px;border-bottom:1px solid #dfe8f6}html body #tdsl .tdf-ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px}html body #tdsl .tdf-ct span{font-size:13px;font-weight:800;color:#10285c}html body #tdsl .tdf-ct b{font-size:14px;font-weight:900;white-space:nowrap}html body #tdsl .tdf-cd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:3px}html body #tdsl .tdf-cd small{display:block;font-size:10px;font-weight:700;color:#6b7fa6}html body #tdsl .tdf-cd em{display:block;font-style:normal;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #tdsl .tdf-cs{display:block;margin-top:2px;font-size:10px;font-weight:700;color:#6b7fa6}html body #tdsl .tdf-ce{padding:8px 4px;font-size:12px;color:#6b7fa6}';document.head.appendChild(c4)}
-function go(){render();show('tdsl')}
+function go(){RO=false;render();show('tdsl')}
+function openStmt(){RO=true;V.tab='e';V.st='all';V.cf={};V.q='';V.ds='';render();show('tdsr')}
 function strip(host,items,cols){const g=el('div','od-summary');g.style.gridTemplateColumns='repeat('+(cols||2)+',1fr)';items.forEach(([l,v,c])=>{const d=el('div');d.appendChild(el('small',null,l));const s=el('strong',null,v);if(c)s.style.color=c;d.appendChild(s);g.appendChild(d)});host.appendChild(g)}
 function table(host,heads,rows,minW,onRow,hf){const w=el('div','od-table-wrap'),t=el('table','od-table cs-dpt');if(minW)t.style.minWidth=(minW+96)+'px';heads=['Depot Name'].concat(heads);
   const th=el('thead'),hr=el('tr');
@@ -8888,7 +8890,7 @@ function pickCol(title,items,cur,apply){const ov=el('div','fs-ov'),sh=el('div','
   const put=v=>{close();apply(v)};ap.onclick=()=>put(items.every(x=>sel0.has(x))?new Set():new Set(sel0));rs.onclick=()=>put(new Set());document.body.appendChild(ov);dr()}
 function sel(opts,val,fn){const s=el('select','list-search');s.style.marginBottom='8px';opts.forEach(([v,t])=>{const o=el('option',null,t);o.value=v;if(v===val)o.selected=true;s.appendChild(o)});s.onchange=()=>fn(s.value);return s}
 
-function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=PM;B.textContent='';
+function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=RO?PR:PM;B.textContent='';
   const open=all.filter(isOpen),wo=all.filter(e=>e.st==='wo');
   {const f=el('div','tdf'),h=el('div','tdf-h');h.appendChild(el('strong',null,money(sum(all,e=>e.tds))));h.appendChild(el('em',null,fmt(all.length)+' entr'+(all.length===1?'y':'ies')));f.appendChild(h);
     [['Challan received',money(sum(all,e=>e.r)),'#0a7a3d'],['Challan pending',money(sum(open,e=>e.open)),'#d93025'],['Written-off',money(sum(wo,e=>e.open)),'#c97a00']].forEach(([l,v,c])=>{const r=el('div','tdf-r');r.style.setProperty('--c',c);r.appendChild(el('small',null,l));r.appendChild(el('strong',null,v));f.appendChild(r)});
@@ -8906,10 +8908,10 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
             const olds=l.filter(isOpen);r.appendChild(el('small','tdf-cs',l.length+' entr'+(l.length===1?'y':'ies')+(olds.length?' \u2022 '+olds.length+' pending \u2022 oldest '+Math.max(...olds.map(e=>e.age))+' days':' \u2022 nothing pending')));panel.appendChild(r)})}};
       f.appendChild(pa);f.appendChild(panel);fill()}
     B.appendChild(f)}
-  const bar=el('div','tdf-bar'),add=el('button','st-btn tdf-add','+ Challan');add.type='button';add.onclick=()=>form(null,[]);bar.appendChild(add);
+  if(!RO){const bar=el('div','tdf-bar'),add=el('button','st-btn tdf-add','+ Challan');add.type='button';add.onclick=()=>form(null,[]);bar.appendChild(add);
   [['e','Entries'],['c','Challans'],['r','By company']].forEach(([k,t])=>{const b=el('button','st-btn'+(V.tab===k?'':' od-clear'),t);b.type='button';b.onclick=()=>{V.tab=k;render()};bar.appendChild(b)});B.appendChild(bar);
   if(V.tab==='c')return challans(B,S,all);
-  if(V.tab==='r')return byCo(B,open);
+  if(V.tab==='r')return byCo(B,open)}
   const f=el('div','tdf-f');
   f.appendChild(sel([['open','Pending + Short'],['all','All'],['rec','Received'],['wo','Written-off']],V.st,v=>{V.st=v;render()}));
   const q=el('input','list-search');q.type='search';q.placeholder='Search depot, customer, DZ or challan no.';q.value=V.q;
@@ -8958,7 +8960,8 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
         c:[nameChip(list),coName(e.co),dd(e.date),docNo(e),refNo(e),(()=>{const v=chqAmt(e);if(v==null)return '\u2014';const w=el('div');w.appendChild(document.createTextNode(money(v)));if(isPart(e)){const p=el('small',null,'Partial');p.style.cssText='display:block;opacity:.55;font-size:10px;font-weight:600';w.appendChild(p)}return w})(),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),txt(e)]}))});
     const hc=el('div','tdf-s');[['Customers',fmt(g.size),'#0a3fa8'],['Entries',fmt(rows.length),'#0a3fa8'],['Pending',money(sum(rows.filter(isOpen),e=>e.open)),'#c4203d']].forEach(([l,v,c],i)=>{const d=el('div','tdf-c'+(i===2?' w':''));d.appendChild(el('small',null,l));const x=el('strong',null,v);x.style.color=c;d.appendChild(x);hc.appendChild(d)});B.appendChild(hc);
-    table(B,HN.slice(1),trs,1850,true,hf)}
+    table(B,HN.slice(1),trs,1850,!RO,hf)}
+  if(RO)return;
   const rc=el('div','st-card');rc.appendChild(el('h3',null,'Reminder'));rc.appendChild(el('p','hint','Show a notification when TDS has been without a challan for more than this many days.'));
   const di=el('input','list-search');di.type='number';di.min='1';di.value=days();di.onchange=()=>{const p=jget(PK)||{};p.tdsDays=Math.max(1,Math.round(+di.value)||90);localStorage.setItem(PK,JSON.stringify(p));home2()};rc.appendChild(di);B.appendChild(rc)}
 function home2(){tile()}
@@ -9036,7 +9039,7 @@ let busy=0;function notif(){const L=$('#nList');if(!L||busy)return;busy=1;try{L.
 const nl=$('#nList');if(nl)new MutationObserver(()=>{if(!busy)notif()}).observe(nl,{childList:true});
 setTimeout(()=>{try{notif()}catch(e){}},600);
 /* search page index */
-if(R){R.tds={open:openL,info:()=>{const o=derive(get()).filter(isOpen);return{n:o.length,amt:sum(o,e=>e.open)}}}}
+if(R){R.tds={open:openL,openStmt,info:()=>{const o=derive(get()).filter(isOpen);return{n:o.length,amt:sum(o,e=>e.open)}}}}
 })();
 </script>
 
@@ -14592,6 +14595,7 @@ html body #ddash .ac li b{margin-left:auto}
       ['Collection Report','Collections against bills, TDS, balance, filter and Excel','b','i-wal',function(){R().openColRpt&&R().openColRpt()}],
       ['Collection Analysis Report','Customer-wise collection analysis and payment habit','b','i-wal',function(){R().openStatement&&R().openStatement(null,'c')}],
       ['Credit Limit & Utilization','Credit limit, outstanding, available limit and risk of every customer','b','i-doc',function(){R().openCreditUtil&&R().openCreditUtil()}],
+      ['TDS Statement','TDS entries with cheque, bill, challan and status — view only','b','i-doc',function(){R().tds&&R().tds.openStmt&&R().tds.openStmt()}],
       ['Sales & Collection Register','Sales and collection together','v','i-stmt',function(){R().openReg&&R().openReg(['RV','DZ'])}],
       ['Overdue Report','All overdue bills, customer-wise and company-wise','r','i-over',function(){clk('#home .grid .card.red')}],
       ['Upcoming Due Report','Bills falling due in the next 7 days','a','i-up',function(){clk('#home .grid .card.amb')}],
@@ -14738,6 +14742,7 @@ html body .set-list.rep-list .set-ic.repic svg:not(#_a):not(#_b):not(#_c),html b
 'Collection Report':['#3b82f6','#1d4ed8','<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>'],
 'Collection Analysis Report':['#22d3ee','#0e7490','<path d="M11 4a8 8 0 1 0 9 9h-9z"/><path d="M14 3a7 7 0 0 1 7 7h-7z"/>'],
 'Credit Limit & Utilization':['#38bdf8','#0369a1','<path d="M4 20V9M10 20V4M16 20v-8M22 20H2"/><path d="M13 7l3-3 3 3"/>'],
+'TDS Statement':['#2dd4bf','#0d8f86','<path d="M18 2H6a2 2 0 0 0-2 2v18l3-2 2 2 3-2 3 2 2-2 3 2V4a2 2 0 0 0-2-2z"/><path d="M8 8h8M8 12h8"/>'],
 'Sales & Collection Register':['#a78bfa','#6d28d9','<path d="M12 6c-2-1.5-5-2-8-1v13c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1z"/><path d="M12 6v13"/>'],
 'Overdue Report':['#fb7185','#be123c','<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V14M12 17v.01M4 5l2.5-2M20 5l-2.5-2"/>'],
 'Upcoming Due Report':['#fbbf24','#d97706','<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>'],
