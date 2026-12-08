@@ -4737,6 +4737,7 @@ function manualPage(P,ttl,bk){
     const ty=el('select','list-search');['Cash','Cheque','BEFTN'].forEach(x=>ty.appendChild(new Option(x)));G('Payment type',ty).classList.add('sq-3');
     const rf=el('input','list-search');rf.placeholder='Number (optional)';const rfW=G('Cheque / BEFTN number (optional)',rf,true);
     const rd=el('input','list-search');rd.type='date';rd.max=t0;const rdW=G('Cheque / BEFTN date (optional)',rd,true);rfW.classList.add('sq-3');rdW.classList.add('sq-3');
+    const tx=el('input','list-search');tx.placeholder='Text (optional)';tx.maxLength=120;const txW=G('Text (optional)',tx);txW.style.display='';txW.classList.add('sq-3');   /* shown for Cash too; goes to the Text column of the TDS Ledger */
     /* Combined (optional): only for Cheque / BEFTN */
     const cw=el('label','cl-comb');cw.appendChild(el('span',null,'Combined'));const ck=el('input');ck.type='checkbox';cw.appendChild(ck);cw.style.display='none';body.appendChild(cw);
     const cdet=el('details','od-company-box'),csum=el('summary'),copt=el('div','od-company-options');cdet.appendChild(csum);cdet.appendChild(copt);const cF=G('Company Code (tick every company this payment covers)',cdet,true);
@@ -4753,7 +4754,7 @@ function manualPage(P,ttl,bk){
     const tdh=el('div','hint');body.appendChild(tdh);
     const tdet=el('details','od-company-box'),tsum=el('summary'),topt=el('div','od-company-options');tdet.appendChild(tsum);tdet.appendChild(topt);const tF=G('TDS was deducted from (company)',tdet,true);
     let tsw=null;
-    const o={co,box,body,cov,ty,rf,rd,am,td,tsep:false,tm:new Map(),sel:new Set(),pm:false,pa:new Map(),ibs:new Map(),tdsAuto:true,combined:false,cos:new Set([String(co)]),tcos:new Set([String(co)])};
+    const o={co,box,body,cov,ty,rf,rd,tx,am,td,tsep:false,tm:new Map(),sel:new Set(),pm:false,pa:new Map(),ibs:new Map(),tdsAuto:true,combined:false,cos:new Set([String(co)]),tcos:new Set([String(co)])};
     const bills=()=>bp==null?[]:R.coSort([...o.cos]).flatMap(c=>m.out.filter(b=>String(b.cu)===String(bp)&&String(b.co)===String(c)&&bal(b)>0)).sort(byDue);
     {const tg=tdsToggle(o,body,td.closest('.cl-f,.fld,div')||td.parentNode,()=>{if(o.tsep)o.tdsAuto=false;else o.tdsAuto=true;buildTcos()});tsw=tg;}
     o.bills=bills;o.chosen=()=>bills().filter(b=>o.sel.has(uid(b)));o.tdv=()=>+td.value||0;o.col=()=>+am.value||0;
@@ -4803,8 +4804,8 @@ function manualPage(P,ttl,bk){
     ty.onchange=mode;ck.onchange=mode;am.oninput=()=>{o.pm=false;upd()};fx.onchange=()=>{if(fx.checked){o.pm=false;o.pa=new Map()}upd()};td.oninput=()=>{o.tdsAuto=false;upd()};
     {const amt=el('div','sq-body');[sa.closest('.cl-f'),amRow.closest('.cl-f'),du,td.closest('.cl-f'),tsw&&tsw.w,tdb,tdh,tF].forEach(x=>{if(x)amt.appendChild(x)});body.appendChild(amt);o.amt=amt;o.title=()=>R.coName(co);
       box.addEventListener('click',e=>{const t=e.target;if(act===o)return;setActive(o);if(t&&t.focus&&/^(INPUT|SELECT)$/.test(t.tagName)&&t.type!=='checkbox')t.focus()})}   /* after the tap is finished, so the dock never covers the thing being tapped */
-    o.snap=()=>({co:String(co),ty:ty.value,rf:rf.value,rd:rd.value,cb:ck.checked,cos:[...o.cos],tcos:[...o.tcos],tsep:o.tsep,tm:[...o.tm],sel:[...o.sel],pm:o.pm,pa:[...o.pa],fx:fx.checked,am:am.value,td:td.value,tdsAuto:o.tdsAuto});
-    o.restore=x=>{ty.value=x.ty;rf.value=x.rf;rd.value=x.rd;ck.checked=x.cb;o.sel=new Set(x.sel);o.pm=x.pm;o.pa=new Map(x.pa);o.tsep=x.tsep;o.tm=new Map(x.tm);if(tsw&&tsw.k)tsw.k.checked=x.tsep;
+    o.snap=()=>({co:String(co),ty:ty.value,rf:rf.value,rd:rd.value,tx:tx.value,cb:ck.checked,cos:[...o.cos],tcos:[...o.tcos],tsep:o.tsep,tm:[...o.tm],sel:[...o.sel],pm:o.pm,pa:[...o.pa],fx:fx.checked,am:am.value,td:td.value,tdsAuto:o.tdsAuto});
+    o.restore=x=>{ty.value=x.ty;rf.value=x.rf;rd.value=x.rd;tx.value=x.tx||'';ck.checked=x.cb;o.sel=new Set(x.sel);o.pm=x.pm;o.pa=new Map(x.pa);o.tsep=x.tsep;o.tm=new Map(x.tm);if(tsw&&tsw.k)tsw.k.checked=x.tsep;
       o.cos=new Set(x.cos);o.tcos=new Set(x.tcos);copt.querySelectorAll('input').forEach(i=>i.checked=o.cos.has(i.value));sumCsum();mode();
       fx.checked=x.fx;am.value=x.am;td.value=x.td;o.tdsAuto=x.tdsAuto;upd()};
     rebuildBills();buildTcos();return o}
@@ -4906,7 +4907,7 @@ function manualPage(P,ttl,bk){
     function back(){window.RDLNav&&RDLNav.level('c',1);pv.style.display='none';form.style.display='';if(cd0)cd0.style.display='';ttl.textContent='Quick Collection';bk.onclick=formBack;window.scrollTo(0,0)}
     cn.onclick=detBack;
     go.onclick=()=>{go.disabled=true;const L2=ld();let n=0;L2.dr=L2.dr||[];   /* goes to Pending Sales first; nothing is posted until you press Post there */
-      for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
+      for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),...(o.tx&&o.tx.value.trim()?{tx:o.tx.value.trim()}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
       try{sv(L2)}catch(e){go.disabled=false;st2.className='stt bad';st2.textContent='Could not save on this device';return}
       QCS.length=0;
       msg.c='✓ Saved '+n+' pending collection'+(n===1?'':'s')+' • '+__m(gc+gt)+'. Review and post it from Posting Center → Pending Collections.';cards();document.dispatchEvent(new Event('visibilitychange'));render('c');hubReload()};
@@ -4920,7 +4921,7 @@ function manualPage(P,ttl,bk){
       if(g.o.ty.value!=='Cash'&&!rf)warns.push(R.coName(g.o.co)+': '+g.o.ty.value+' number is empty.')});
     if(parts.some(x=>x.b.post&&x.e.f<x.b.post))warns.push('Posting date is earlier than the date of one or more selected bills.');
     groups.forEach(g=>{const a=+(g.col+g.tds).toFixed(2);if(a>0&&(L2.dz.some(z=>String(z.cu)===String(g.e.bp)&&String(z.co)===String(g.o.co)&&z.date===g.e.f&&+((+z.col||0)+(+z.tds||0)).toFixed(2)===a)||(L2.dr||[]).some(z=>String(z.cu)===String(g.e.bp)&&String(z.co)===String(g.o.co)&&+((+z.col||0)+(+z.tds||0)).toFixed(2)===a)))warns.push(R.coName(g.o.co)+': a collection of the same amount ('+__m(a)+') for this customer is already posted or pending — check for a duplicate.')});
-    for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
+    for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),...(o.tx&&o.tx.value.trim()?{tx:o.tx.value.trim()}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
     try{sv(L2)}catch(e){L2.dr.length=len0;if(errEl){errEl.className='stt bad';errEl.textContent='Could not save on this device'}return}
     QCS.length=0;
     const note='✓ Sent '+n+' collection'+(n===1?'':'s')+' • '+__m(gc+gt)+' to Pending Collections. Tick the customers below and press Post Selected.'+(warns.length?' ⚠ '+warns.join(' ⚠ '):'');
@@ -5245,7 +5246,7 @@ function buildDrafts(kind){const P=$('#drf');P.textContent='';const L=ld(),all0=
           if(v.c+v.tx+((used&&used.get(d.ag))||0)>bal0+EPS)return bad('More than the open balance ('+money(bal0)+')');
           const L2=ld();if(!L2.dr)return;
           {const pd0=(L2.dz||[]).reduce((a,z)=>z.ag===d.ag?a+(+z.col||0)+(+z.tds||0):a,0);if(pd0+v.c+v.tx>(+bill.amt||0)+EPS)return bad('This bill already has '+money(pd0)+' collected against it. This collection would take it above the bill amount ('+money(+bill.amt||0)+').')}   /* send79: checked against the posted collections themselves, not only the screen balance */const x=upd(L2,v);window.RDLDDEL&&RDLDDEL(L2,[d.id]);L2.dr=L2.dr.filter(e=>e.id!==d.id);const n=nextNo(L2,'DZ');blk._res={k:'DZ',cu:x.cu,doc:'DZ-'+String(n).padStart(6,'0'),d:pd.value};
-          L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:x.ag,cu:x.cu,co:x.co,nm:x.nm,col:x.col,tds:x.tds,...(x.xt?{xt:x.xt}:{}),type:x.type,ref:x.ref,...(x.rd?{rd:x.rd}:{}),date:pd.value,...(x.dcr?{dcr:x.dcr}:{}),...(x.bd?{bd:x.bd}:{}),...(x.manual?{manual:1}:{})});
+          L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:x.ag,cu:x.cu,co:x.co,nm:x.nm,col:x.col,tds:x.tds,...(x.xt?{xt:x.xt}:{}),type:x.type,ref:x.ref,...(x.rd?{rd:x.rd}:{}),...(x.tx?{tx:x.tx}:{}),date:pd.value,...(x.dcr?{dcr:x.dcr}:{}),...(x.bd?{bd:x.bd}:{}),...(x.manual?{manual:1}:{})});
           try{sv(L2)}catch(e){return bad('Could not save on this device')}if(used)used.set(d.ag,((used.get(d.ag))||0)+v.c+v.tx);return true};
         blk._post=doPost;blk._amt=()=>(+col.value||0)+(+tds.value||0);blk._id=d.id;blk._info=()=>({bn:d.bn,co:c.co,t:ty.value,c:+col.value||0,x:+tds.value||0});mkB('Post','st-btn').onclick=()=>{if(doPost()){cards();document.dispatchEvent(new Event('visibilitychange'));buildDrafts(kind)}};
         mkB('Delete','st-btn od-clear').onclick=async()=>{const ok=window.RDLUI&&RDLUI.ask?await RDLUI.ask({title:'Delete this pending bill?',msg:(d.nm||d.cu)+' \u2022 '+money(d.col+d.tds)+'. The bill stays open.',ok:'Delete'}):confirm('Delete this pending bill?');if(!ok)return;const L2=ld();window.RDLDDEL&&RDLDDEL(L2,[d.id]);L2.dr=(L2.dr||[]).filter(e=>e.id!==d.id);try{sv(L2)}catch(e){return}buildDrafts(kind)};
@@ -7117,15 +7118,16 @@ const idStr=v=>v==null?'':(typeof v==='number'?String(Math.round(v)):String(v).t
 async function parseTds(buf){
   const x=await R.readXlsx(buf);
   for(const sh of x.sheets){const W=await x.rows(sh),ks=Object.keys(W).map(Number).sort((a,b)=>a-b);let hi=0,m=null;
-    for(const i of ks.slice(0,15)){const mm={};(W[i]||[]).forEach((v,j)=>{if(typeof v==='string')mm[v.trim().toLowerCase()]=j});
+    for(const i of ks.slice(0,15)){const mm={};(W[i]||[]).forEach((v,j)=>{if(typeof v==='string')mm[v.trim().toLowerCase().replace(/\s+/g,' ')]=j});
       if(['posting date','tds amount','company code','customer'].every(k=>k in mm)){hi=i;m=mm;break}}
     if(!m)continue;
-    const g=(a,k)=>k in m?a[m[k]]:undefined,out=[];let skipped=0;
+    const g=(a,k)=>k in m?a[m[k]]:undefined,gx=(a,ks)=>{for(const k of ks)if(k in m&&a[m[k]]!=null&&a[m[k]]!=='')return a[m[k]];return undefined},out=[];let skipped=0;
     ks.filter(i=>i>hi).forEach(i=>{const a=W[i]||[];if(!a.some(v=>v!=null&&v!==''))return;
       const amt=tdsAmt(g(a,'tds amount')),co=idStr(g(a,'company code')),cu=idStr(g(a,'customer')),date=toIso(g(a,'posting date'));
       if(!co&&!cu&&!date)return;   /* the total row at the bottom */
       if(!(amt>0)||!co||!cu||!date){skipped++;return}
-      out.push({co,cu,nm:idStr(g(a,'customer name')),date,amt:Math.round(amt*100)/100,ref:idStr(g(a,'cheque no.'))||idStr(g(a,'beftn no.'))})});
+      const ca=tdsAmt(gx(a,['chq. amount','chq amount','cheque amount','cheque amount.','beftn amount','bef. amount','chq. / bef. amount','chq / bef amount'])),cdv=gx(a,['chq. date','chq date','cheque date','beftn date','bef. date','chq. / bef. date','chq / bef date']),cd=cdv==null?'':toIso(cdv),tb=tdsAmt(gx(a,['total bill','total bill amount'])),tx=gx(a,['text','remarks','note']);
+      out.push({co,cu,nm:idStr(g(a,'customer name')),date,amt:Math.round(amt*100)/100,ref:idStr(g(a,'cheque no.'))||idStr(g(a,'cheque no'))||idStr(g(a,'beftn no.'))||idStr(g(a,'beftn no')),...(ca>0?{ca:Math.round(ca*100)/100}:{}),...(cd?{cd}:{}),...(tb>0?{tb:Math.round(tb*100)/100}:{}),...(tx!=null&&String(tx).trim()?{tx:String(tx).trim().slice(0,120)}:{})})});
     out.skipped=skipped;return out}
   return null}
 let pendT=null;
@@ -7140,7 +7142,7 @@ async function onTds(file){
     if(!r){sT('✗ Wrong file — expected columns Posting Date, TDS Amount, Company Code, Customer','bad');return}
     if(!r.length){sT('✗ No TDS line found in this file','bad');return}
     const ok=[],no=new Map();
-    r.forEach(x=>{const dp=R.cdLookup(x.cu);if(dp){x.dp=dp;ok.push(x)}else{const q=no.get(x.cu)||{cu:x.cu,nm:x.nm,n:0,amt:0};q.n++;q.amt+=x.amt;no.set(x.cu,q)}});
+    r.forEach(x=>{const dp=R.cdLookup(x.cu);if(dp){x.dp=dp;if(!x.nm){const c=((R.master||{}).cr||[]).find(q=>String(q.bp)===String(x.cu));if(c&&c.nm)x.nm=c.nm}ok.push(x)}else{const q=no.get(x.cu)||{cu:x.cu,nm:x.nm,n:0,amt:0};q.n++;q.amt+=x.amt;no.set(x.cu,q)}});
     const L=jget('rdl.ledger.v1'),pool={};((L&&L.dz)||[]).forEach(z=>{const t=(+z.tds||0)+(+z.xt||0);if(t>0){const k=z.co+'|'+z.cu+'|'+t.toFixed(2);pool[k]=(pool[k]||0)+1}});
     const have={};sdLoad().rows.forEach(x=>{const k=skey(x);have[k]=(have[k]||0)+1});
     const add=[];let dup=0,inApp=0;
@@ -7160,7 +7162,7 @@ async function onTds(file){
     if(add.length){pendT={add};bt.disabled=false}else sT(t+'\nNothing new to add.','warn')
   }catch(e){sT('✗ Could not read this file','bad')}}
 function applyTds(){if(!pendT)return;const o=sdLoad(),t0=Date.now().toString(36),n=pendT.add.length;
-  pendT.add.forEach((x,i)=>o.rows.push({id:'SD'+t0+'-'+i,co:x.co,cu:x.cu,nm:x.nm,date:x.date,amt:x.amt,ref:x.ref,dp:x.dp}));
+  pendT.add.forEach((x,i)=>o.rows.push({id:'SD'+t0+'-'+i,co:x.co,cu:x.cu,nm:x.nm,date:x.date,amt:x.amt,ref:x.ref,dp:x.dp,...(x.ca?{ca:x.ca}:{}),...(x.cd?{cd:x.cd}:{}),...(x.tb?{tb:x.tb}:{}),...(x.tx?{tx:x.tx}:{})}));
   try{sdSave(o)}catch(e){sT('✗ Could not save on this device','bad');return}
   pendT=null;document.getElementById('bTds').disabled=true;document.getElementById('nTds').textContent='Choose .xlsx file';
   sT('✓ '+fmt(n)+' TDS line'+(n===1?'':'s')+' added as pending. See them in the TDS Ledger. They go to the depots automatically.','ok');tdsStatus();document.dispatchEvent(new Event('visibilitychange'))}
@@ -8791,8 +8793,10 @@ function sync(S){const L=jget(LK),dz=(L&&L.dz)||[],live=new Set();let ch=false;
     sr.forEach(r=>{const cu=String(r.cu),co=String(r.co),amt=+r.amt;if(!(amt>0)||!r.id)return;const k=co+'|'+cu+'|'+amt.toFixed(2);
       if(!used.has(r.id)&&pool[k]&&pool[k].length){pool[k].pop();return}
       const bill=r.ref||'SAP',nm=r.nm||'';let e=S.en[r.id];
-      if(!e){S.en[r.id]={id:r.id,bill,cu,nm,co,date:r.date,tds:amt,ex:0,src:'sap'};ch=true}
+      const sxn={...(r.ca?{ca:r.ca}:{}),...(r.cd?{cd:r.cd}:{}),...(r.tb?{tb:r.tb}:{}),...(r.tx?{tx:r.tx}:{})};
+      if(!e){S.en[r.id]={id:r.id,bill,cu,nm,co,date:r.date,tds:amt,ex:0,src:'sap',...(Object.keys(sxn).length?{sx:sxn}:{})};ch=true}
       else if(e.src==='sap'&&(e.ret||e.tds!==amt||e.date!==r.date||e.cu!==cu||e.co!==co||e.nm!==nm||e.bill!==bill)){Object.assign(e,{bill,cu,nm,co,date:r.date,tds:amt});delete e.ret;ch=true}
+      {const e2=S.en[r.id];if(e2&&e2.src==='sap'&&JSON.stringify(e2.sx||{})!==JSON.stringify(sxn)){if(Object.keys(sxn).length)e2.sx=sxn;else delete e2.sx;ch=true}}
       live.add(r.id)})}
   Object.keys(S.en).forEach(k=>{const e=S.en[k];if(live.has(k)||e.ret)return;
     if(used.has(k)){e.ret=1}else delete S.en[k];ch=true});
@@ -8916,21 +8920,30 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
   const LG=jget(LK)||{},CHQ=new Map(),BILL=new Map();
   (LG.dz||[]).forEach(z=>{const k=z.bill+'|'+String(z.cu)+'|'+String(z.co);if(!CHQ.has(k))CHQ.set(k,z)});
   (LG.rv||[]).forEach(r=>{const k=[r.bill,r.co,r.cu].join('|');if(!BILL.has(k))BILL.set(k,r)});
-  const chqOf=e=>CHQ.get(e.bill+'|'+String(e.cu)+'|'+String(e.co))||null,
-    billOf=e=>{const z=chqOf(e),r=z&&z.ag?BILL.get(z.ag):null;return r?(+r.amt||0):null},
-    refOf=e=>{const z=chqOf(e);return z&&z.ref?String(z.ref):''},
-    chqAmt=e=>{const z=chqOf(e);return z&&z.col!=null?(+z.col||0):null},
-    chqDt=e=>{const z=chqOf(e);return z&&z.rd?String(z.rd):''},
-    dspBill=e=>e.bill+(refOf(e)?' / '+refOf(e):''),
+  const chqOf=e=>e.src==='sap'?null:(CHQ.get(e.bill+'|'+String(e.cu)+'|'+String(e.co))||null);
+  /* one cheque / BEFTN can pay several bills and companies: its lines (same customer + type + number + date) are added up. Cash or no number: the line alone. */
+  const GRP=new Map();(LG.dz||[]).forEach(z=>{if(z.ref&&z.type!=='Cash'){const k=[z.cu,z.type,String(z.ref).toLowerCase(),z.rd||''].join('|');(GRP.get(k)||GRP.set(k,[]).get(k)).push(z)}});
+  const grpOf=e=>{const z=chqOf(e);if(!z)return null;const L=(z.ref&&z.type!=='Cash')?(GRP.get([z.cu,z.type,String(z.ref).toLowerCase(),z.rd||''].join('|'))||[z]):[z];
+    const ags=[...new Set(L.map(x=>x.ag).filter(Boolean))];let tb=0,miss=!ags.length;ags.forEach(a=>{const r=BILL.get(a);if(r)tb+=(+r.amt||0);else miss=true});
+    const col=L.reduce((a,x)=>a+(+x.col||0),0),tds=L.reduce((a,x)=>a+(+x.tds||0)+(+x.xt||0),0);
+    return{z,col,tds,tb:miss?null:tb,part:!miss&&tb-(col+tds)>0.5}};
+  const sx=e=>e.sx||{};
+  const docNo=e=>e.src==='sap'?'\u2014':e.bill,
+    refNo=e=>{if(e.src==='sap')return e.bill&&e.bill!=='SAP'?String(e.bill):'SAP';const z=chqOf(e);if(!z)return '\u2014';if(z.type==='Cash')return 'Cash';return z.ref?String(z.ref):'\u2014'},
+    chqAmt=e=>{if(e.src==='sap')return sx(e).ca>0?+sx(e).ca:null;const g=grpOf(e);return g&&g.z.type!=='Cash'?g.col:(g?g.col:null)},
+    chqDt=e=>e.src==='sap'?(sx(e).cd||''):(()=>{const z=chqOf(e);return z&&z.rd?String(z.rd):''})(),
+    billAmt=e=>{if(e.src==='sap')return sx(e).tb>0?+sx(e).tb:null;const g=grpOf(e);return g?g.tb:null},
+    isPart=e=>{if(e.src==='sap')return false;const g=grpOf(e);return !!(g&&g.part)},
+    txt=e=>e.src==='sap'?(sx(e).tx||'\u2014'):((chqOf(e)||{}).tx||'\u2014'),
     dsp=(v,f)=>v==null?'\u2014':f(v);
-  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),dd(e.date),dspBill(e),dsp(chqAmt(e),money),dsp(chqDt(e)||null,dd),dsp(billOf(e),money),money(e.tds),money(e.r),STL[e.st]||e.st,cnos[e.id]?cnos[e.id].trim():'\u2014'];
-  const HN=['Depot Name','Customer Name','Company','Posting Date','DZ / Cheque no. / Beftn no.','Chq. / Bef. Amount','Chq. / Bef. Date','Total Bill','TDS Amount','Received','Status','Text'];
-  const DATEC=new Set([3,6]),NUMC=new Set([5,7,8,9]),keyOf=(e,i)=>i===3?e.date:i===6?chqDt(e):'';   /* date columns sort by date, amount columns by number */
-  const base=all.filter(e=>(V.st==='all'||(V.st==='open'?isOpen(e):e.st===V.st))&&(!k||(e.nm+' '+e.cu+' '+dpOf(e.cu)+' '+e.bill+(cnos[e.id]||'')).toLowerCase().includes(k)));
+  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),dd(e.date),docNo(e),refNo(e),dsp(chqAmt(e),money),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),money(e.tds),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',STL[e.st]||e.st,txt(e)];
+  const HN=['Depot Name','Customer Name','Company','Posting Date','Document No','Cheque / Beftn no.','Chq. / Bef. Amount','Chq. / Bef. Date','Total Bill','TDS Amount','Received','Challan No','Status','Text'];
+  const DATEC=new Set([3,7]),NUMC=new Set([6,8,9,10]),keyOf=(e,i)=>i===3?e.date:i===7?chqDt(e):'';   /* date columns sort by date, amount columns by number */
+  const base=all.filter(e=>(V.st==='all'||(V.st==='open'?isOpen(e):e.st===V.st))&&(!k||(e.nm+' '+e.cu+' '+dpOf(e.cu)+' '+e.bill+' '+refNo(e)+' '+txt(e)+(cnos[e.id]||'')).toLowerCase().includes(k)));
   const cfOk=(e,ex)=>{const a=rv(e);return Object.keys(V.cf).every(i=>+i===ex||V.cf[i].has(a[i]))};
   let rows=base.filter(e=>cfOk(e,-1));
   const multiDp=RDLDEPOT.admin()||RDLDEPOT.pool().length>1;   /* depot filter: Main Admin, or a user who has more than one depot */
-  const hf={depot:multiDp,sortCol:6,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
+  const hf={depot:multiDp,sortCol:7,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
     open:i=>{const m=new Map();base.filter(e=>cfOk(e,i)).forEach(e=>{const a=rv(e)[i];if(!m.has(a))m.set(a,keyOf(e,i))});
       let it=[...m.keys()];if(DATEC.has(i))it.sort((a,b)=>{const x=m.get(a)||'\uffff',y=m.get(b)||'\uffff';return x<y?-1:x>y?1:0});else if(NUMC.has(i))it.sort((a,b)=>(parseFloat(a.replace(/[^0-9.]/g,''))||0)-(parseFloat(b.replace(/[^0-9.]/g,''))||0));else it.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
       pickCol(HN[i],it,V.cf[i],v=>{if(v.size)V.cf[i]=v;else delete V.cf[i];render()})},
@@ -8943,9 +8956,9 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=P
     const trs=[];const gl=V.ds?[...rows].sort((a,b)=>{const x=chqDt(a),y=chqDt(b);if(!x||!y){if(x===y)return (a.nm||'').localeCompare(b.nm||'');return x?-1:1}return (x<y?-1:x>y?1:0)*(V.ds==='d'?-1:1)||(a.nm||'').localeCompare(b.nm||'')}).map(e=>[e]):[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open));
     gl.forEach(list=>{if(!V.ds)list.sort((a,b)=>a.date<b.date?-1:1);
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
-        c:[nameChip(list),coName(e.co),dd(e.date),dspBill(e),dsp(chqAmt(e),money),dsp(chqDt(e)||null,dd),dsp(billOf(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),money(e.r),(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),cnos[e.id]?cnos[e.id].trim():'\u2014']}))});
+        c:[nameChip(list),coName(e.co),dd(e.date),docNo(e),refNo(e),(()=>{const v=chqAmt(e);if(v==null)return '\u2014';const w=el('div');w.appendChild(document.createTextNode(money(v)));if(isPart(e)){const p=el('small',null,'Partial');p.style.cssText='display:block;opacity:.55;font-size:10px;font-weight:600';w.appendChild(p)}return w})(),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),txt(e)]}))});
     const hc=el('div','tdf-s');[['Customers',fmt(g.size),'#0a3fa8'],['Entries',fmt(rows.length),'#0a3fa8'],['Pending',money(sum(rows.filter(isOpen),e=>e.open)),'#c4203d']].forEach(([l,v,c],i)=>{const d=el('div','tdf-c'+(i===2?' w':''));d.appendChild(el('small',null,l));const x=el('strong',null,v);x.style.color=c;d.appendChild(x);hc.appendChild(d)});B.appendChild(hc);
-    table(B,HN.slice(1),trs,1500,true,hf)}
+    table(B,HN.slice(1),trs,1850,true,hf)}
   const rc=el('div','st-card');rc.appendChild(el('h3',null,'Reminder'));rc.appendChild(el('p','hint','Show a notification when TDS has been without a challan for more than this many days.'));
   const di=el('input','list-search');di.type='number';di.min='1';di.value=days();di.onchange=()=>{const p=jget(PK)||{};p.tdsDays=Math.max(1,Math.round(+di.value)||90);localStorage.setItem(PK,JSON.stringify(p));home2()};rc.appendChild(di);B.appendChild(rc)}
 function home2(){tile()}
@@ -9653,7 +9666,7 @@ function dcrTable(B){entTable(B,{noDl:true,title:'My DCR table',sheet:'DCR',file
   rows:S=>getV().visits.filter(dpShow).filter(v=>!((S.from&&v.date<S.from)||(S.to&&v.date>S.to))).sort((a,b)=>a.date===b.date?((a.tin||'99')>(b.tin||'99')?1:-1):(a.date<b.date?1:-1)).map(v=>[dd(v.date),v.nm||'',(v.tin?hm(v.tin)+(v.tout?' \u2013 '+hm(v.tout):''):'')+(vmin(v)>0?(v.tin?' \u2022 ':'')+dur(vmin(v)):(v.tin?'':'\u2014')),v.vp||v.purpose||'Visit']),
   total:rows=>['Total',rows.length+' visit'+(rows.length===1?'':'s'),'','']})}
 const CP=mkPage('coep','Collection & Order Manual Entry',()=>{if(CX.commit)try{CX.commit()}catch(e){}if(R.openDailyEntry)R.openDailyEntry();else if(R.openUpload)R.openUpload()});
-function drawCO(){const B=CP.body;B.textContent='';
+function drawCO(){const B=CP.body;B.textContent='';const D0=CX.date;   /* the date this table was drawn for: auto-save must write to it, never to a newer CX.date */
   /* two ways to do the daily work: type business-wise entries (this page) or upload the Excel file (old page, unchanged) */
   {const sw=el('div','od-actions'),sx=el('button','st-btn od-clear','SAP Excel Upload'),a=el('button','st-btn','Manual Entry'),u=el('button','st-btn od-clear','Excel Upload');sx.type=a.type=u.type='button';
    sx.onclick=()=>{if(CX.commit)try{CX.commit()}catch(e){}if(R.openSapUpload)R.openSapUpload()};
@@ -9707,6 +9720,7 @@ function drawCO(){const B=CP.body;B.textContent='';
     x.onclick=()=>{const ovs=Object.values(r.ost||{});if(ovs.includes('p')){alert('The sales of this entry are waiting in Pending Sales. Delete them from Pending Sales first.');return}if(r.posted||ovs.includes('f')){if(!confirm('This entry is already posted. Delete it from this table?\n\nThe Sales / Collection already posted in the app stays as it is (remove it from Database Correction if needed).'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}if(r.saved){if(!confirm('Delete this saved entry?'))return;const X=coGet();X[CX.date]=coList(CX.date).filter(z=>z.id!==r.id);coSet(X);CX.rows=rows.filter(z=>z!==r);drawCO();return}
       const i=rows.indexOf(r);if(i>=0)rows.splice(i,1);tr.remove();if(!rows.length||!isBlank(rows[rows.length-1])){const nb=blank();rows.push(nb);tb.appendChild(mkRow(nb))}CX.dirty=true};
     if(r.posted){x.textContent='\u2713';x.className='co-x co-ok';x.title='Posted and locked';x.setAttribute('aria-label','Posted and locked');x.onclick=()=>alert(r.oo?'The Order is posted and locked. You can still write the Collection and Remarks; press the last button to lock everything.':'Posted and locked \u2014 only the Admin can change or delete it.')}
+    else if(!r.saved&&r.so&&Object.keys(r.so).length||Object.values(r.ost||{}).includes('f')){x.textContent='\u2713';x.className='co-x co-ok';x.title='SAP order locked';x.setAttribute('aria-label','SAP order locked');x.onclick=()=>alert('This Order comes from the SAP sales and is locked. Write only the Collection. Only the Admin can delete it (Database Correction) \u2014 then the report is reduced too.')}
     else if(r.cl){x.textContent='\u2713';x.className='co-x co-ok co-okc';x.title='Collection locked';x.setAttribute('aria-label','Collection locked');x.onclick=()=>alert('Collection is locked \u2014 only the Admin can change or delete it.')}
     tx.appendChild(x);tr.appendChild(tx);return tr}
   rows.forEach(r=>tb.appendChild(mkRow(r)));
@@ -9717,7 +9731,7 @@ function drawCO(){const B=CP.body;B.textContent='';
   const redraw=()=>{};
   const okRow=r=>!!r.cu&&Object.keys(r.c).length>0;
   const commit=upto=>{if(upto==null)upto=rows.length;const pgx=document.getElementById('coep');if(!pgx||!pgx.classList.contains('on'))return false;
-    const date=CX.date;if(!date||date>today())return false;
+    const date=D0;if(CX.date!==D0||!date||date>today())return false;
     const old=coList(date),out=[];
     rows.forEach((r,i)=>{if(i<upto&&okRow(r)){r.id=r.id||(Date.now()+'-'+Math.random().toString(36).slice(2,7));r.saved=true;if(r._tr)r._tr.classList.add('co-sv');
         out.push({id:r.id,cu:r.cu,nm:r.nm,o:Object.assign({},r.o),c:Object.assign({},r.c),rm:(r.rm||'').trim(),...(r.cl?{cl:1}:{}),...(r.rc?{rc:1}:{}),...(r.ul&&Object.keys(r.ul).length?{ul:r.ul}:{}),...(r.sw&&r.sw.length?{sw:r.sw}:{}),...(r.snt&&Object.keys(r.snt).length?{snt:r.snt}:{})})}
