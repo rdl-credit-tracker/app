@@ -7196,18 +7196,19 @@ page('updtds','TDS Update','setupd',b=>{
 
 /* ---- TDS Erase: by depot / business / customer / date ---- */
 page('erasetds','TDS Erase','seterase',b=>{
-  const c=card('Erase SAP TDS lines','Choose what to delete. You can use more than one choice together. Lines already on a challan stay.'),msg=msgBox(),rows0=sdLoad().rows;
-  if(!rows0.length){c.appendChild(el('div','nempty','No SAP TDS uploaded yet.'));b.appendChild(c);return}
+  const c=card('Erase TDS lines','Choose what to delete. You can use more than one choice together. Lines already on a challan stay.'),msg=msgBox(),allR=()=>sdLoad().rows.map(r=>({...r,k:'s'})).concat(window.RDLTDSX?RDLTDSX.list():[]),rows0=allR();
+  if(!rows0.length){c.appendChild(el('div','nempty','No TDS line can be erased. (TDS of Collections that are still in the app is erased by deleting the Collection.)'));b.appendChild(c);return}
   const mkSel=(lab,opts)=>{c.appendChild(el('label','od-label',lab));const s=el('select','list-search');[['','All']].concat(opts).forEach(([v,t])=>{const o=el('option',null,t);o.value=v;s.appendChild(o)});c.appendChild(s);return s};
   const dpS=mkSel('Depot',[...new Set(rows0.map(depOf).filter(Boolean))].sort().map(x=>[x,x]));
   const coS=mkSel('Business (company)',[...new Set(rows0.map(r=>r.co))].sort().map(x=>[x,R.coName(x)]));
+  c.appendChild(el('p','hint','Erases SAP TDS lines and TDS kept after an Outstanding update. TDS of Collections still in the app is not touched \u2014 delete that Collection instead.'));
   c.appendChild(el('label','od-label','Customer (code or part of the name)'));const cuI=el('input','list-search');cuI.type='search';cuI.placeholder='All customers';c.appendChild(cuI);
   c.appendChild(el('label','od-label','Posting date from'));const fI=el('input','list-search');fI.type='date';c.appendChild(fI);
   c.appendChild(el('label','od-label','Posting date to'));const tI=el('input','list-search');tI.type='date';c.appendChild(tI);
   const info=el('p','hint');info.style.fontWeight='700';c.appendChild(info);
   const pick=()=>{const k=cuI.value.trim().toLowerCase(),f=fI.value,t=tI.value;
-    return sdLoad().rows.filter(r=>(!dpS.value||depOf(r)===dpS.value)&&(!coS.value||r.co===coS.value)&&(!k||String(r.cu).toLowerCase()===k||String(r.nm||'').toLowerCase().includes(k))&&(!f||r.date>=f)&&(!t||r.date<=t))};
-  const upd=()=>{const l=pick(),u=inChallan(),d=l.filter(r=>!u.has(r.id));info.textContent=fmt(d.length)+' line'+(d.length===1?'':'s')+' will be deleted • '+__m(d.reduce((s,x)=>s+x.amt,0))+(l.length-d.length?' • '+(l.length-d.length)+' on challan will stay':'')};
+    return allR().filter(r=>(!dpS.value||depOf(r)===dpS.value)&&(!coS.value||r.co===coS.value)&&(!k||String(r.cu).toLowerCase()===k||String(r.nm||'').toLowerCase().includes(k))&&(!f||r.date>=f)&&(!t||r.date<=t))};
+  const upd=()=>{const l=pick(),u=inChallan(),d=l.filter(r=>!u.has(r.id));info.textContent=fmt(d.length)+' line'+(d.length===1?'':'s')+' will be deleted'+(d.some(r=>r.k==='a')?' ('+d.filter(r=>r.k==='a').length+' kept after Outstanding update)':'')+' • '+__m(d.reduce((s,x)=>s+x.amt,0))+(l.length-d.length?' • '+(l.length-d.length)+' on challan will stay':'')};
   [dpS,coS,fI,tI].forEach(x=>x.onchange=upd);cuI.oninput=upd;upd();
   const go=el('button','st-btn danger','Erase TDS lines');go.type='button';
   go.onclick=async()=>{const l=pick(),u=inChallan(),d=l.filter(r=>!u.has(r.id));
@@ -7215,7 +7216,8 @@ page('erasetds','TDS Erase','seterase',b=>{
     const none=!dpS.value&&!coS.value&&!cuI.value.trim()&&!fI.value&&!tI.value;
     if(!await RDLUI.ask({title:none?'Erase ALL SAP TDS lines?':'Erase these TDS lines?',msg:fmt(d.length)+' line'+(d.length===1?'':'s')+' ('+__m(d.reduce((s,x)=>s+x.amt,0))+') will be deleted from the TDS Ledger'+(l.length-d.length?'. '+(l.length-d.length)+' line(s) on a challan stay.':'.')+' You can upload the file again.',ok:'Erase',danger:true}))return;
     if(none&&!await RDLUI.ask({title:'Are you absolutely sure?',msg:'Every SAP TDS line will be deleted.',ok:'Yes, erase all',danger:true}))return;
-    const ids=new Set(d.map(r=>r.id)),o=sdLoad();o.rows=o.rows.filter(r=>!ids.has(r.id));sdSave(o);
+    const ids=new Set(d.filter(r=>r.k==='s').map(r=>r.id)),o=sdLoad();if(ids.size){o.rows=o.rows.filter(r=>!ids.has(r.id));sdSave(o)}
+    const ax=d.filter(r=>r.k==='a').map(r=>r.id);if(ax.length&&window.RDLTDSX)RDLTDSX.remove(ax);
     say(msg,'✓ '+fmt(d.length)+' TDS line'+(d.length===1?'':'s')+' deleted','ok');upd();document.dispatchEvent(new Event('visibilitychange'))};
   c.appendChild(go);c.appendChild(msg);b.appendChild(c)});
 
@@ -7233,7 +7235,7 @@ page('seterase','Database Erase','setupd',b=>{
     if(!await RDLUI.ask({title:'Erase Credit limit data?',msg:fmt(bm.cr.length)+' credit lines will be deleted.',ok:'Erase',danger:true}))return;
     bm.cr=[];saveBase(bm);refreshAll();say(msg,'✓ Credit limit data erased. Upload new Credit limit data when ready.','ok')}));
   if(eok('erase.dcr'))l.appendChild(tile(IC.del,G.red,'Collection & Order','Delete the Collection & Order of one date',()=>eraseDcr(msg)));
-  if(window.RDL_ROLE==='admin')l.appendChild(tile(IC.del,G.red,'TDS Erase','Delete SAP TDS lines by depot, business, customer or date',()=>open('erasetds')));
+  if(window.RDL_ROLE==='admin')l.appendChild(tile(IC.del,G.red,'TDS Erase','Delete SAP or leftover TDS lines by depot, business, customer or date',()=>open('erasetds')));
   if(eok('erase.all'))l.appendChild(tile(IC.del,G.red,'Erase ALL data','Delete everything and start fresh',()=>eraseAll(msg)));
   c.appendChild(l);c.appendChild(msg);b.appendChild(c)});
 
@@ -8797,6 +8799,10 @@ function sync(S){const L=jget(LK),dz=(L&&L.dz)||[],live=new Set();let ch=false;
   return ch}
 window.__tdsRetire=function(list){try{const S=load();sync(S);list.forEach(z=>{Object.values(S.en).forEach(e=>{if(e.bill===z.bill&&e.cu===String(z.cu)&&e.co===String(z.co))e.ret=1})});save(S)}catch(e){}};
 function get(){const S=load();if(sync(S))save(S);return S}
+/* TDS kept after an Outstanding update (its collection is gone) can be erased from Database Erase > TDS Erase; lines on a challan never */
+window.RDLTDSX={list(){const S=load();sync(S);const u=new Set();S.ch.forEach(c=>(c.items||[]).forEach(i=>u.add(i.z)));
+    return Object.values(S.en).filter(e=>e.ret&&e.src!=='sap'&&!u.has(e.id)).map(e=>({id:e.id,k:'a',co:String(e.co),cu:String(e.cu),nm:e.nm||'',date:e.date,amt:+e.tds||0,ref:e.bill,dp:''}))},
+  remove(ids){const S=load(),u=new Set();S.ch.forEach(c=>(c.items||[]).forEach(i=>u.add(i.z)));let n=0;ids.forEach(i=>{if(S.en[i]&&!u.has(i)){delete S.en[i];n++}});if(n)save(S);return n}};
 function derive(S,skip){const rec={};S.ch.forEach(c=>{if(c.id===skip)return;(c.items||[]).forEach(i=>rec[i.z]=(rec[i.z]||0)+i.a)});
   return Object.values(S.en).map(e=>{const r=rec[e.id]||0,open=Math.max(0,e.tds-r);
     return{...e,r,open,st:open<=EPS?'rec':e.w?'wo':r>EPS?'short':'pend',age:diff(today(),e.date)}})}
