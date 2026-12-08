@@ -4717,10 +4717,10 @@ function manualPage(P,ttl,bk){
   function barUpd(){let c=0,t=0,tt=0;blocks.forEach(o=>{if(o.covered)return;c+=o.col();t+=o.tdv();tt+=o.chosen().reduce((x,b)=>x+bal(b),0)});
     const rem=Math.max(0,+(tt-c-t).toFixed(2));const q=x=>__m(x).replace('/=','');bv.col.textContent=q(c);bv.tds.textContent=q(t);bv.tot.textContent=q(c+t);bv.bal.textContent=q(rem);bv.bal.className=tt>0?(rem>0.005?'sq-rem':'sq-ok'):''}
   const dock=form.appendChild(el('div'));{dock.className='sq-dock';dock.style.cssText='position:sticky;bottom:92px;z-index:20';dock.appendChild(st);dock.appendChild(bar);bar.style.position='static';bar.style.marginTop='0';
-   if(!document.getElementById('sq-dock-css')){const sy=document.createElement('style');sy.id='sq-dock-css';sy.textContent='.sq-dock>.stt:empty{display:none}.sq-dock>.stt{background:#fff;border:1px solid #cfd9ea;border-radius:8px;padding:5px 9px;margin:0 0 4px;box-shadow:0 -2px 8px #0a3a7a22}';document.head.appendChild(sy)}}
+   if(!document.getElementById('sq-dock-css')){const sy=document.createElement('style');sy.id='sq-dock-css';sy.textContent='.sq-amtbox{box-shadow:0 -2px 8px #0a3a7a22}@media(min-width:1000px){html body .sq-amtbox .sq-body:not(#_a){grid-template-columns:repeat(6,minmax(0,1fr));column-gap:12px;align-items:end}html body .sq-amtbox .sq-body>.sq-3:not(#_a){grid-column:span 2!important;order:0}html body .sq-amtbox .sq-body>.stt:not(#_a){grid-column:span 6;order:5;margin:2px 0 0}html body .sq-amtbox .sq-body>*:not(.sq-3):not(.stt):not(#_a){order:6}.sq-dock{bottom:12px!important}}.sq-dock>.stt:empty{display:none}.sq-dock>.stt{background:#fff;border:1px solid #cfd9ea;border-radius:8px;padding:5px 9px;margin:0 0 4px;box-shadow:0 -2px 8px #0a3a7a22}';document.head.appendChild(sy)}}
   let bp=null;const cos=new Set(),blocks=new Map();
   /* the amount boxes (Selected / Collected / status / TDS) of the company box you are working in ride in the bottom dock, above the Save Collection bar */
-  const ad=el('div','st-card sapq'),adt=el('div');ad.style.cssText='display:none;margin:0 0 4px;padding:6px 8px;box-shadow:0 -2px 8px #0a3a7a22';adt.style.cssText='font-weight:800;font-size:12.5px;color:#0b2a5b;margin-bottom:2px';ad.appendChild(adt);dock.insertBefore(ad,st);dock.style.maxHeight='62vh';dock.style.overflow='auto';
+  const ad=el('div','st-card sapq sq-amtbox'),adt=el('div');ad.style.cssText='display:none;margin:0 0 4px;padding:6px 8px;box-shadow:0 -2px 8px #0a3a7a22';adt.style.cssText='font-weight:800;font-size:12.5px;color:#0b2a5b;margin-bottom:2px';ad.appendChild(adt);dock.insertBefore(ad,st);dock.style.maxHeight='62vh';dock.style.overflow='auto';
   let act=null;
   const setActive=o=>{if(act===o)return;if(act&&act.amt)act.body.appendChild(act.amt);act=o;if(o){ad.appendChild(o.amt);adt.textContent=(names.get(String(bp))||'')+' • '+o.title()+' — amounts';ad.style.display=''}else ad.style.display='none'};
   const pickAct=()=>{if(act&&blocks.get(String(act.co))===act&&!act.covered)return;setActive([...blocks.values()].find(o=>!o.covered)||null)};
@@ -4831,6 +4831,7 @@ function manualPage(P,ttl,bk){
     hit.forEach(([c,n])=>{const b=el('button',null,c+' — '+n);b.type='button';b.style.cssText='display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #e6eefb;background:#fff;font-size:14px;color:#0b2a5b';b.onclick=()=>pick(String(c));sg.appendChild(b)});
     if(!hit.length)sg.appendChild(el('div','hint','No customer found'))};
   cu.onchange=()=>{const b=findBp();if(b!=null&&String(b)!==String(bp))loadCos()};
+  cu.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const k=findBp();if(k!=null){if(String(k)!==String(bp)||!cos.size)pick(String(k));else sg.textContent='';return}const f=sg.querySelector('button');if(f)f.click()});   /* Enter selects the typed code / first match, like tapping it */
 
   const buildEntry=()=>{const f=pd.value,err=x=>{st.className='stt bad';st.textContent=x;return null};
     if(bp==null)return err('Choose a customer');if(!f||f>t0)return err('Posting date cannot be after today');if(!blocks.size)return err('Tick at least one company');
