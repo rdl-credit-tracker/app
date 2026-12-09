@@ -8923,19 +8923,24 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=R
   const LG=jget(LK)||{},CHQ=new Map(),BILL=new Map();
   (LG.dz||[]).forEach(z=>{const k=z.bill+'|'+String(z.cu)+'|'+String(z.co);if(!CHQ.has(k))CHQ.set(k,z)});
   (LG.rv||[]).forEach(r=>{const k=[r.bill,r.co,r.cu].join('|');if(!BILL.has(k))BILL.set(k,r)});
+  /* bills of the uploaded Outstanding file (the usual bills a collection is made against) are the main source of the original bill amount */
+  try{((jget('rdl.master.v1')||{}).out||[]).forEach(r=>{const k=[r.bill,r.co,r.cu].join('|');if(!BILL.has(k))BILL.set(k,r)})}catch(e){}
   const chqOf=e=>e.src==='sap'?null:(CHQ.get(e.bill+'|'+String(e.cu)+'|'+String(e.co))||null);
   /* one cheque / BEFTN can pay several bills and companies: its lines (same customer + type + number + date) are added up. Cash or no number: the line alone. */
   const GRP=new Map();(LG.dz||[]).forEach(z=>{if(z.ref&&z.type!=='Cash'){const k=[z.cu,z.type,String(z.ref).toLowerCase(),z.rd||''].join('|');(GRP.get(k)||GRP.set(k,[]).get(k)).push(z)}});
   const grpOf=e=>{const z=chqOf(e);if(!z)return null;const L=(z.ref&&z.type!=='Cash')?(GRP.get([z.cu,z.type,String(z.ref).toLowerCase(),z.rd||''].join('|'))||[z]):[z];
     const ags=[...new Set(L.map(x=>x.ag).filter(Boolean))];let tb=0,miss=!ags.length;ags.forEach(a=>{const r=BILL.get(a);if(r)tb+=(+r.amt||0);else miss=true});
     const col=L.reduce((a,x)=>a+(+x.col||0),0),tds=L.reduce((a,x)=>a+(+x.tds||0)+(+x.xt||0),0);
-    return{z,col,tds,tb:miss?null:tb,part:!miss&&tb-(col+tds)>0.5}};
+    const MO=new Map();try{((window.RDL&&RDL.master&&RDL.master.out)||[]).forEach(b=>MO.set([b.bill,b.co,b.cu].join('|'),b))}catch(e){}
+    /* Partial = at least one bill this payment went to is still not fully paid (after all collections and TDS) */
+    const part=ags.some(a=>{const b=MO.get(a);return b&&((+b.amt||0)-(+b.collected||0)-(+b.tds||0))>0.5});
+    return{z,col,tds,tot:col+tds,tb:miss?null:tb,part}};   /* Total Bill shown = cheque amount + TDS of the same cheque; tb (the bills' original amount) is only used for the faint 'Partial' note */
   const sx=e=>e.sx||{};
   const docNo=e=>e.src==='sap'?'\u2014':e.bill,
     refNo=e=>{if(e.src==='sap')return e.bill&&e.bill!=='SAP'?String(e.bill):'SAP';const z=chqOf(e);if(!z)return '\u2014';if(z.type==='Cash')return 'Cash';return z.ref?String(z.ref):'\u2014'},
     chqAmt=e=>{if(e.src==='sap')return sx(e).ca>0?+sx(e).ca:null;const g=grpOf(e);return g&&g.z.type!=='Cash'?g.col:(g?g.col:null)},
     chqDt=e=>e.src==='sap'?(sx(e).cd||''):(()=>{const z=chqOf(e);return z&&z.rd?String(z.rd):''})(),
-    billAmt=e=>{if(e.src==='sap')return sx(e).tb>0?+sx(e).tb:null;const g=grpOf(e);return g?g.tb:null},
+    billAmt=e=>{if(e.src==='sap'){if(sx(e).tb>0)return +sx(e).tb;const ca=+sx(e).ca||0;if(!(ca>0))return null;const rf=refNo(e),cd=chqDt(e);return ca+all.filter(x=>x.src==='sap'&&String(x.cu)===String(e.cu)&&refNo(x)===rf&&chqDt(x)===cd&&(+(x.sx||{}).ca||0)>0).reduce((a,x)=>a+(+x.tds||0),0)}const g=grpOf(e);return g?g.tot:null},
     isPart=e=>{if(e.src==='sap')return false;const g=grpOf(e);return !!(g&&g.part)},
     txt=e=>e.src==='sap'?(sx(e).tx||'\u2014'):((chqOf(e)||{}).tx||'\u2014'),
     dsp=(v,f)=>v==null?'\u2014':f(v);
@@ -8959,7 +8964,7 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=R
     const trs=[];const gl=V.ds?[...rows].sort((a,b)=>{const x=chqDt(a),y=chqDt(b);if(!x||!y){if(x===y)return (a.nm||'').localeCompare(b.nm||'');return x?-1:1}return (x<y?-1:x>y?1:0)*(V.ds==='d'?-1:1)||(a.nm||'').localeCompare(b.nm||'')}).map(e=>[e]):[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open));
     gl.forEach(list=>{if(!V.ds)list.sort((a,b)=>a.date<b.date?-1:1);
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
-        c:[nameChip(list),coName(e.co),dd(e.date),docNo(e),refNo(e),(()=>{const v=chqAmt(e);if(v==null)return '\u2014';const w=el('div');w.appendChild(document.createTextNode(money(v)));if(isPart(e)){const p=el('small',null,'Partial');p.style.cssText='display:block;opacity:.55;font-size:10px;font-weight:600';w.appendChild(p)}return w})(),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),txt(e)]}))});
+        c:[nameChip(list),coName(e.co),dd(e.date),docNo(e),refNo(e),(()=>{const v=chqAmt(e);if(v==null)return '\u2014';const w=el('div');w.appendChild(el('span','chip-g cn2',money(v)));if(isPart(e)){const p=el('small',null,'Partial');p.style.cssText='display:block;opacity:.55;font-size:10px;font-weight:600';w.appendChild(p)}return w})(),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),txt(e)]}))});
     const hc=el('div','tdf-s');[['Customers',fmt(g.size),'#0a3fa8'],['Entries',fmt(rows.length),'#0a3fa8'],['Pending',money(sum(rows.filter(isOpen),e=>e.open)),'#c4203d']].forEach(([l,v,c],i)=>{const d=el('div','tdf-c'+(i===2?' w':''));d.appendChild(el('small',null,l));const x=el('strong',null,v);x.style.color=c;d.appendChild(x);hc.appendChild(d)});B.appendChild(hc);
     table(B,HN.slice(1),trs,1850,!RO,hf)}
   if(RO)return;
@@ -10684,7 +10689,7 @@ function enhance(t){
   var nCols=hs[0].parentNode.cells.length,idx=hs[0].cellIndex;
   hs.forEach(function(th){th.classList.add('pd-th');if(!th.classList.contains('df-th'))th.title='Tap to reverse the date order';arrow(th,t._pdDesc)});
   sortT(t,idx,nCols,t._pdDesc)}
-document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('th.pd-th');if(!th)return;if(th.classList.contains('df-th')&&!(e.target.closest&&e.target.closest('.pd-arw')))return;var t=th.closest('table');if(!t)return;
+document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('th.pd-th');if(!th)return;if(e.target.closest&&e.target.closest('.fb:not(.ds)'))return;   /* a click on the column's own filter funnel must reach the funnel, not toggle the sort */if(th.classList.contains('df-th')&&!(e.target.closest&&e.target.closest('.pd-arw')))return;var t=th.closest('table');if(!t)return;
   e.stopPropagation();if(t._pdOff){t._pdOff=false;t._pdDesc=true;if(t._onPd)t._onPd()}t._pdDesc=!t._pdDesc;mo.disconnect();enhance(t);mo.takeRecords();watch()},true);
 /* RV / DZ document cells (tables that list both kinds: Sales & Collection Register, All Entries) */
 function docCells(t){
