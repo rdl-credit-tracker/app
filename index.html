@@ -4741,7 +4741,7 @@ function manualPage(P,ttl,bk){
     const tx=el('input','list-search');tx.placeholder='Text (optional)';tx.maxLength=120;const txW=G('Text (optional)',tx);txW.style.display='';txW.classList.add('sq-3','pay-x');if(!document.getElementById('pay-row-css')){const pr=document.createElement('style');pr.id='pay-row-css';pr.textContent='@media(min-width:1000px){html body .sq-body>.pay-t1:not(#_a),html body .sq-body>.pay-cb:not(#_a),html body .sq-body>.pay-n:not(#_a),html body .sq-body>.pay-d:not(#_a),html body .sq-body>.pay-x:not(#_a){margin-top:0!important;min-width:0}html body .sq-body>.pay-t1:not(#_a){order:-5;grid-column:span 1!important}html body .sq-body>.pay-cb:not(#_a){order:-4;grid-column:span 1!important;align-self:end;height:28px;box-sizing:border-box;padding:0 8px;font-size:13px;white-space:nowrap;gap:6px;border-style:solid;border-width:1px;border-color:#cfd9ea;border-radius:8px;background:#fff;font-weight:700}html body .sq-body>.pay-n:not(#_a){order:-3;grid-column:span 1!important}html body .sq-body>.pay-d:not(#_a){order:-2;grid-column:span 1!important}html body .sq-body>.pay-x:not(#_a){order:-1;grid-column:span 2!important}html body .sq-body>.pay-t1 small:not(#_a),html body .sq-body>.pay-n small:not(#_a),html body .sq-body>.pay-d small:not(#_a),html body .sq-body>.pay-x small:not(#_a){font-size:10px!important;line-height:1.1;margin:0 0 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body .sq-body>.pay-t1 .list-search:not(#_a),html body .sq-body>.pay-n .list-search:not(#_a),html body .sq-body>.pay-d .list-search:not(#_a),html body .sq-body>.pay-x .list-search:not(#_a){height:28px!important;font-size:13px!important;padding:2px 8px!important;width:100%;min-width:0;box-sizing:border-box}}';document.head.appendChild(pr)}   /* shown for Cash too; goes to the Text column of the TDS Ledger */
     /* Combined (optional): only for Cheque / BEFTN */
     const cw=el('label','cl-comb');cw.appendChild(el('span',null,'Combined'));const ck=el('input');ck.type='checkbox';cw.appendChild(ck);cw.style.display='none';cw.classList.add('pay-cb');body.appendChild(cw);
-    const cdet=el('details','od-company-box'),csum=el('summary'),copt=el('div','od-company-options');cdet.appendChild(csum);cdet.appendChild(copt);const cF=G('Company Code (tick every company this payment covers)',cdet,true);
+    const cdet=el('details','od-company-box'),csum=el('summary'),copt=el('div','od-company-options');cdet.appendChild(csum);cdet.appendChild(copt);const cF=G('Company Code (select every company this payment covers)',cdet,true);
     const bdet=el('div','sq-bills'),bsum=el('div','sq-bsum'),bopt=el('div','sq-scroll');bdet.appendChild(bsum);bdet.appendChild(bopt);G('Against Bill',bdet);
     /* Selected Amount (fixed) -> Collected Amount (+ tick: same as Selected) -> status -> TDS (auto, red minus) */
     const sa=el('input','list-search');sa.type='text';sa.readOnly=true;sa.placeholder='Tick bills to see the selected amount';G('Selected Amount',sa).classList.add('sq-3');
@@ -4759,10 +4759,25 @@ function manualPage(P,ttl,bk){
     const bills=()=>bp==null?[]:R.coSort([...o.cos]).flatMap(c=>m.out.filter(b=>String(b.cu)===String(bp)&&String(b.co)===String(c)&&bal(b)>0)).sort(byDue);
     {const tg=tdsToggle(o,body,td.closest('.cl-f,.fld,div')||td.parentNode,()=>{if(o.tsep)o.tdsAuto=false;else o.tdsAuto=true;buildTcos()});tsw=tg;}
     o.bills=bills;o.chosen=()=>bills().filter(b=>o.sel.has(uid(b)));o.tdv=()=>+td.value||0;o.col=()=>+am.value||0;
-    const sumCsum=()=>{csum.textContent=R.coSort([...o.cos]).map(c=>R.coName(c)).join(', ')||'Select companies'};
+    const sumCsum=()=>{csum.textContent=R.coSort([...o.cos]).map(c=>R.coName(c)).join(', ')||'Select companies';if(o.coChipSync)o.coChipSync()};
     avail().forEach(c=>{const lb=el('label'),i=el('input');i.type='checkbox';i.value=c;i.checked=o.cos.has(c);if(c===String(co))i.disabled=true;
       i.onchange=()=>{i.checked?o.cos.add(c):o.cos.delete(c);o.tcos=new Set([...o.tcos].filter(x=>o.cos.has(x)));sumCsum();rebuildBills();buildTcos();refreshCovered()};
       lb.appendChild(i);lb.appendChild(document.createTextNode(' '+R.coName(c)));copt.appendChild(lb)});sumCsum();
+    /* Desktop + mobile: tap-to-select company chips (no tick boxes). The hidden tick boxes stay the source of truth, so all the existing logic is unchanged. */
+    {cdet.classList.add('sq-co-det');const crow=el('div','sq-cochips');cF.appendChild(crow);const cbtn=[];
+      [...copt.querySelectorAll('input')].forEach(i=>{const bt=el('button');bt.type='button';bt.textContent=(i.parentNode.textContent||i.value).trim();
+        if(i.disabled){bt.classList.add('cur');bt.disabled=true}
+        else bt.onclick=()=>{i.checked=!i.checked;i.dispatchEvent(new Event('change',{bubbles:true}))};
+        crow.appendChild(bt);cbtn.push([bt,i])});
+      o.coChipSync=()=>cbtn.forEach(([bt,i])=>{const on=i.checked;bt.classList.toggle('on',on);bt.setAttribute('aria-pressed',on)});o.coChipSync();
+      if(!document.getElementById('sq-cochips-css')){const st=document.createElement('style');st.id='sq-cochips-css';
+        st.textContent='html body .sq-co-det:not(#_a){display:none!important}html body .sq-cochips:not(#_a){display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:2px 0 4px}'
+        +'@media(max-width:999px){html body .sq-cochips:not(#_a){flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px 2px 6px;margin:0 -2px}html body .sq-cochips:not(#_a)::-webkit-scrollbar{display:none}html body .sq-cochips button:not(#_a){scroll-snap-align:start;white-space:nowrap}}'
+        +'html body .sq-cochips button:not(#_a){border:1px solid #cfd9ea;background:#fff;color:#0a2f7a;border-radius:999px;padding:5px 14px!important;font-size:12.5px!important;font-weight:800;line-height:1.2!important;min-height:0!important;height:auto!important;width:auto!important;flex:none;cursor:pointer;box-shadow:0 1px 2px #0a2f8a1f;transition:background .12s,color .12s}'
+        +'html body .sq-cochips button:not(#_a):hover{background:#eef4ff}'
+        +'html body .sq-cochips button.on:not(#_a){background:#0a3a9a;border-color:#0a3a9a;color:#fff}'
+        +'html body .sq-cochips button.cur:not(#_a){background:#8fa3d6;border-color:#8fa3d6;color:#fff;cursor:default;opacity:1}';
+        document.head.appendChild(st)}}
     function buildTcos(){topt.textContent='';R.coSort([...o.cos]).forEach(k=>{const lb=el('label'),i=el('input');i.type='checkbox';i.checked=o.tcos.has(k);
         i.onchange=()=>{i.checked?o.tcos.add(k):o.tcos.delete(k);o.tsep?buildTcos():upd()};lb.appendChild(i);lb.appendChild(document.createTextNode(' '+R.coName(k)));if(o.tsep&&i.checked)tdsBox(o,k,lb,upd);topt.appendChild(lb)});upd()}
     function upd(){const bl=o.chosen(),tot=bl.reduce((x,b)=>x+bal(b),0);
@@ -8921,7 +8936,7 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=R
   q.onchange=()=>{V.q=q.value;render()};f.appendChild(q);B.appendChild(f);
   const k=V.q.trim().toLowerCase(),cnos={};S.ch.forEach(c=>(c.items||[]).forEach(i=>cnos[i.z]=(cnos[i.z]||'')+' '+c.no));
   const STL={pend:'Pending',short:'Short',rec:'Received',wo:'Written-off'};
-  /* lookups for the extra columns: the DZ collection (cheque / BEFTN amount, date, no.) and the bill (Total Bill) of each TDS entry */
+  /* lookups for the extra columns: the DZ collection (cheque / BEFTN amount, date, no.) and the bill (Bills Amount) of each TDS entry */
   const LG=jget(LK)||{},CHQ=new Map(),BILL=new Map();
   (LG.dz||[]).forEach(z=>{const k=z.bill+'|'+String(z.cu)+'|'+String(z.co);if(!CHQ.has(k))CHQ.set(k,z)});
   (LG.rv||[]).forEach(r=>{const k=[r.bill,r.co,r.cu].join('|');if(!BILL.has(k))BILL.set(k,r)});
@@ -8936,7 +8951,7 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=R
     const MO=new Map();try{((window.RDL&&RDL.master&&RDL.master.out)||[]).forEach(b=>MO.set([b.bill,b.co,b.cu].join('|'),b))}catch(e){}
     /* Partial = at least one bill this payment went to is still not fully paid (after all collections and TDS) */
     const part=ags.some(a=>{const b=MO.get(a);return b&&((+b.amt||0)-(+b.collected||0)-(+b.tds||0))>0.5});
-    return{z,col,tds,tot:col+tds,tb:miss?null:tb,part}};   /* Total Bill shown = cheque amount + TDS of the same cheque; tb (the bills' original amount) is only used for the faint 'Partial' note */
+    return{z,col,tds,tot:col+tds,tb:miss?null:tb,part}};   /* Bills Amount shown = cheque amount + TDS of the same cheque; tb (the bills' original amount) is only used for the faint 'Partial' note */
   const sx=e=>e.sx||{};
   const docNo=e=>e.src==='sap'?'\u2014':e.bill,
     refNo=e=>{if(e.src==='sap')return e.bill&&e.bill!=='SAP'?String(e.bill):'SAP';const z=chqOf(e);if(!z)return '\u2014';if(z.type==='Cash')return 'Cash';return z.ref?String(z.ref):'\u2014'},
@@ -8946,14 +8961,14 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=R
     isPart=e=>{if(e.src==='sap')return false;const g=grpOf(e);return !!(g&&g.part)},
     txt=e=>e.src==='sap'?(sx(e).tx||'\u2014'):((chqOf(e)||{}).tx||'\u2014'),
     dsp=(v,f)=>v==null?'\u2014':f(v);
-  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),dd(e.date),docNo(e),refNo(e),dsp(chqAmt(e),money),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),money(e.tds),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',STL[e.st]||e.st,txt(e)];
-  const HN=['Depot Name','Customer Name','Company','Posting Date','Document No','Cheque / Beftn no.','Chq. / Bef. Amount','Chq. / Bef. Date','Total Bill','TDS Amount','Received','Challan No','Status','Text'];
-  const DATEC=new Set([3,7]),NUMC=new Set([6,8,9,10]),keyOf=(e,i)=>i===3?e.date:i===7?chqDt(e):'';   /* date columns sort by date, amount columns by number */
+  const rv=e=>[dpOf(e.cu)||'\u2014',e.nm||('Customer '+e.cu),coName(e.co),dd(e.date),docNo(e),refNo(e),dsp(chqDt(e)||null,dd),dsp(chqAmt(e),money),money(e.tds),dsp(billAmt(e),money),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',STL[e.st]||e.st,txt(e)];
+  const HN=['Depot Name','Customer Name','Company','Posting Date','Document No','Cheque / Beftn no.','Chq. / Bef. Date','Chq. / Bef. Amount','TDS Amount','Bills Amount','Received','Challan No','Status','Text'];
+  const DATEC=new Set([3,6]),NUMC=new Set([7,8,9,10]),keyOf=(e,i)=>i===3?e.date:i===6?chqDt(e):'';   /* date columns sort by date, amount columns by number */
   const base=all.filter(e=>(V.st==='all'||(V.st==='open'?isOpen(e):e.st===V.st))&&(!k||(e.nm+' '+e.cu+' '+dpOf(e.cu)+' '+e.bill+' '+refNo(e)+' '+txt(e)+(cnos[e.id]||'')).toLowerCase().includes(k)));
   const cfOk=(e,ex)=>{const a=rv(e);return Object.keys(V.cf).every(i=>+i===ex||V.cf[i].has(a[i]))};
   let rows=base.filter(e=>cfOk(e,-1));
   const multiDp=RDLDEPOT.admin()||RDLDEPOT.pool().length>1;   /* depot filter: Main Admin, or a user who has more than one depot */
-  const hf={depot:multiDp,sortCol:7,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
+  const hf={depot:multiDp,sortCol:6,ds:'',on:i=>!!(V.cf[i]&&V.cf[i].size),
     open:i=>{const m=new Map();base.filter(e=>cfOk(e,i)).forEach(e=>{const a=rv(e)[i];if(!m.has(a))m.set(a,keyOf(e,i))});
       let it=[...m.keys()];if(DATEC.has(i))it.sort((a,b)=>{const x=m.get(a)||'\uffff',y=m.get(b)||'\uffff';return x<y?-1:x>y?1:0});else if(NUMC.has(i))it.sort((a,b)=>(parseFloat(a.replace(/[^0-9.]/g,''))||0)-(parseFloat(b.replace(/[^0-9.]/g,''))||0));else it.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
       pickCol(HN[i],it,V.cf[i],v=>{if(v.size)V.cf[i]=v;else delete V.cf[i];render()})},
@@ -8966,7 +8981,7 @@ function render(){const S=get(),all=derive(S).filter(e=>RDLDEPOT.cuIn(e.cu)),B=R
     const trs=[];const gl=V.ds?[...rows].sort((a,b)=>{const x=chqDt(a),y=chqDt(b);if(!x||!y){if(x===y)return (a.nm||'').localeCompare(b.nm||'');return x?-1:1}return (x<y?-1:x>y?1:0)*(V.ds==='d'?-1:1)||(a.nm||'').localeCompare(b.nm||'')}).map(e=>[e]):[...g.values()].sort((a,b)=>sum(b,e=>e.open)-sum(a,e=>e.open));
     gl.forEach(list=>{if(!V.ds)list.sort((a,b)=>a.date<b.date?-1:1);
       list.forEach(e=>trs.push({dp:dpOf(e.cu),late:isOpen(e)&&e.age>days(),go:()=>{if(isOpen(e))form(null,[e.id]);else{const ch=S.ch.find(x=>(x.items||[]).some(i=>i.z===e.id)||(x.ids||[]).includes(e.id));if(ch)form(ch.id,ch.ids)}},
-        c:[nameChip(list),coName(e.co),dd(e.date),docNo(e),refNo(e),(()=>{const v=chqAmt(e);if(v==null)return '\u2014';const w=el('div');w.appendChild(el('span','chip-g cn2',money(v)));if(isPart(e)){const p=el('small',null,'Partial');p.style.cssText='display:block;opacity:.55;font-size:10px;font-weight:600';w.appendChild(p)}return w})(),dsp(chqDt(e)||null,dd),dsp(billAmt(e),money),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),txt(e)]}))});
+        c:[nameChip(list),coName(e.co),dd(e.date),docNo(e),refNo(e),dsp(chqDt(e)||null,dd),(()=>{const v=chqAmt(e);if(v==null)return '\u2014';const w=el('div');w.appendChild(el('span','chip-g cn2',money(v)));if(isPart(e)){const p=el('small',null,'Partial');p.style.cssText='display:block;opacity:.55;font-size:10px;font-weight:600';w.appendChild(p)}return w})(),(e.ex>0?(()=>{const w=el('div');w.appendChild(document.createTextNode(money(e.tds)));w.appendChild(el('small',null,' incl. Excess '+money(e.ex)));return w})():money(e.tds)),dsp(billAmt(e),money),e.r>0?money(e.r):'\u2014',cnos[e.id]?cnos[e.id].trim():'\u2014',(()=>{const w=el('div');w.appendChild(chip(e.st));if(isOpen(e))w.appendChild(el('small',null,' '+e.age+'d'));if(e.st==='wo'||e.st==='short')w.appendChild(el('small',null,' \u2212'+money(e.open)));return w})(),txt(e)]}))});
     const hc=el('div','tdf-s');[['Customers',fmt(g.size),'#0a3fa8'],['Entries',fmt(rows.length),'#0a3fa8'],['Pending',money(sum(rows.filter(isOpen),e=>e.open)),'#c4203d']].forEach(([l,v,c],i)=>{const d=el('div','tdf-c'+(i===2?' w':''));d.appendChild(el('small',null,l));const x=el('strong',null,v);x.style.color=c;d.appendChild(x);hc.appendChild(d)});B.appendChild(hc);
     table(B,HN.slice(1),trs,1850,!RO,hf)}
   if(RO)return;
