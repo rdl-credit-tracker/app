@@ -6362,7 +6362,7 @@ window.RDLBKP_EXTRA=function(b,bok){
       if(!em){if(!us.value){say(m3,'✗ First select whose backup this file is','bad');f3.value='';return}em=us.value;nm=opt.dataset.n;dp=opt.dataset.d}
       else if(us.value&&us.value.toLowerCase()!==em){say(m3,'✗ This file belongs to '+em+', but you selected '+us.value,'bad');f3.value='';return}
       const raw=o.data;if(!raw||typeof raw!=='object'){say(m3,'✗ This file has no data','bad');f3.value='';return}
-      const KEYS=['rdl.ledger.v1','rdl.tds.v1','rdl.notes.v1','rdl.promise.v1','rdl.sched.v1','rdl.visit.v1','rdl.coe.v1','rdl.croff.v1','rdl.cdnew.v1'],data={};
+      const KEYS=['rdl.ledger.v1','rdl.tds.v1','rdl.notes.v1','rdl.mrb.v1','rdl.promise.v1','rdl.sched.v1','rdl.visit.v1','rdl.coe.v1','rdl.croff.v1','rdl.cdnew.v1'],data={};
       KEYS.forEach(k=>{if(raw[k]!=null)data[k]=typeof raw[k]==='string'?raw[k]:JSON.stringify(raw[k])});
       if(!data['rdl.ledger.v1']){say(m3,'✗ No Sales / Collection data in this file','bad');f3.value='';return}
       const mm=JSON.parse(localStorage.getItem('rdl.master.v1')||'null'),dcr=raw['rdl.dcr.v1'];
@@ -10059,10 +10059,38 @@ const RCR_REQUIRED=['cu','nm','bank','chq','chqDate','amt','co','depDate','retDa
 window.RCR=(()=>{
   let page=null,fields={},lists={co:[],rs:[]},listEl=null,msgEl=null,nameIn=null,built=false;
   const now=()=>new Date();
-  const monthKey=()=>{const d=now();return d.getFullYear()+'-'+(d.getMonth()+1)};
+  const mkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const monthKey=()=>mkey(now());
+  const canEdit=()=>window.RDL_ROLE!=='admin';   /* users enter and delete; the Admin only views / checks / downloads */
+  const MONN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mlab=m=>{const a=String(m).split('-');return MONN[+a[1]-1]+' '+a[0]};
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let selM=monthKey(),syncMsg='',syncing=false,again=false;
   const baseBytes=()=>{const b64=localStorage.getItem(RCR_KEY.base)||RCR_DEFAULT_B64;const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
-  const loadRows=()=>{try{const o=JSON.parse(localStorage.getItem(RCR_KEY.rows))||{};return o.m===monthKey()?(o.rows||[]):[]}catch(e){return[]}};
-  const saveRows=rows=>{localStorage.setItem(RCR_KEY.rows,JSON.stringify({m:monthKey(),rows}))};
+  /* storage: { books:[ {id,dp,m,ts,del,by, ...entry fields} ], depots:[...] }. The old format { m, rows } is converted once. */
+  const raw=()=>{try{const o=JSON.parse(localStorage.getItem(RCR_KEY.rows))||{};
+    if(Array.isArray(o.books))return{books:o.books,depots:Array.isArray(o.depots)?o.depots:[]};
+    if(Array.isArray(o.rows)){const m=String(o.m||monthKey()).split('-'),mk=m[0]+'-'+String(m[1]||1).padStart(2,'0'),t=Date.now();
+      const conv={books:o.rows.map(r=>Object.assign({},r,{id:nid(),dp:'',m:mk,ts:t})),depots:[]};try{localStorage.setItem(RCR_KEY.rows,JSON.stringify(conv))}catch(e){}return conv}
+  }catch(e){}return{books:[],depots:[]}};
+  const wr=(books,depots)=>{try{localStorage.setItem(RCR_KEY.rows,JSON.stringify({books,depots:depots||raw().depots}));return true}catch(e){alert('Could not save — storage is full.');return false}};
+  const loadRows=()=>raw().books.filter(b=>!b.del&&b.m===selM).sort((a,b)=>(+a.ts||0)-(+b.ts||0));
+  const saveRows=(arr,del)=>{const m={};raw().books.forEach(b=>m[b.id]=b);const t=Date.now();arr.forEach(b=>{b.ts=t;m[b.id]=b});(del||[]).forEach(b=>{b.del=1;b.ts=t;m[b.id]=b});const ok=wr(Object.keys(m).map(k=>m[k]));if(ok)sync();return ok};
+  const note=()=>{const e=document.getElementById('rcr-sync');if(e)e.textContent=syncMsg};
+  /* the register lives on the server: users push their own entries, everybody gets the merged list back (newest change of every entry wins) */
+  function sync(){
+    if(!window.RDLGATE||!RDLGATE.api){syncMsg='';note();return Promise.resolve()}
+    if(syncing){again=true;return Promise.resolve()}
+    syncing=true;syncMsg='Syncing…';note();
+    let st=raw();
+    if(canEdit()&&st.depots.length){let ch=false;const t=Date.now();st.books.forEach(b=>{if(!b.dp){b.dp=st.depots[0];b.ts=t;ch=true}});if(ch)wr(st.books)}
+    const mine=canEdit()?raw().books:[];
+    return Promise.resolve(RDLGATE.api('rcrSync',{books:mine},true)).then(j=>{
+      if(!j||j.ok===false)throw new Error('x');
+      const m={};mine.forEach(b=>m[b.id]=b);(j.books||[]).forEach(b=>{const o=m[b.id];if(!o||(+b.ts||0)>=(+o.ts||0))m[b.id]=b});
+      wr(Object.keys(m).map(k=>m[k]),j.depots||[]);syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+    }).catch(e=>{syncMsg='Not synced ('+((e&&e.message)||'offline')+') — saved on this device, will retry when you open this page'}).then(()=>{syncing=false;if(again){again=false;return sync()}if(page&&listEl){rows=loadRows();drawList();note()}});
+  }
   let rows=loadRows();
   function custName(code){
     const k=String(code||'').trim();if(!k)return'';
@@ -10093,33 +10121,37 @@ window.RCR=(()=>{
   }
   function buildRow(e,i){
     const tr=document.createElement('div');tr.className='rcr-row';
-    tr.textContent=(i+1)+'. '+e.cu+'  '+e.nm+'  •  Chq '+e.chq+'  •  ৳ '+Number(e.amt).toLocaleString('en-US');
+    tr.textContent=(i+1)+'. '+(e.dp&&!canEdit()?e.dp+' — ':'')+e.cu+'  '+e.nm+'  •  Chq '+e.chq+'  •  ৳ '+Number(e.amt).toLocaleString('en-US');
     const b=document.createElement('button');b.type='button';b.className='st-btn danger';b.textContent='×';b.setAttribute('aria-label','Remove');
-    b.onclick=()=>{rows.splice(i,1);saveRows(rows);drawList();msg('Entry removed',true)};tr.appendChild(b);return tr;
+    b.onclick=()=>{if(!confirm('Remove this entry?'))return;saveRows([],[e]);rows=loadRows();drawList();msg('Entry removed',true)};if(canEdit())tr.appendChild(b);return tr;
   }
+  let msEl=null;
+  function fillMonths(){if(!msEl)return;const mons=new Set([monthKey(),selM]);raw().books.forEach(b=>{if(!b.del&&b.m)mons.add(b.m)});msEl.textContent='';[...mons].sort().reverse().forEach(m=>msEl.appendChild(new Option(mlab(m),m)));msEl.value=selM}
   function drawList(){
-    if(!listEl)return;listEl.textContent='';
-    const head=document.getElementById('rcr-count');if(head)head.textContent=rows.length?rows.length+' entr'+(rows.length===1?'y':'ies')+' for this month':'No entry added for this month yet';
+    if(!listEl)return;fillMonths();listEl.textContent='';
+    const head=document.getElementById('rcr-count');if(head)head.textContent=rows.length?rows.length+' entr'+(rows.length===1?'y':'ies')+' — '+mlab(selM):'No entry for '+mlab(selM)+' yet';
     rows.forEach((e,i)=>listEl.appendChild(buildRow(e,i)));
   }
-  function clearForm(){Object.keys(fields).forEach(k=>{if(k==='depBank')return;const f=fields[k];if(f.tagName==='SELECT')f.value='';else f.value=''});if(nameIn)nameIn.value='';fields.depBank.value=fields.depBank.value||'TBL'}
+  function clearForm(){Object.keys(fields).forEach(k=>{if(k==='depBank'||k==='depot')return;const f=fields[k];if(f.tagName==='SELECT')f.value='';else f.value=''});if(nameIn)nameIn.value='';fields.depBank.value=fields.depBank.value||'TBL'}
   function formRow(){
     const r={};Object.keys(fields).forEach(k=>{r[k]=(fields[k].value||'').trim()});
-    r.nm=nameIn.value.trim();r.amt=r.amt===''?'':+r.amt;return r;
+    delete r.depot;r.nm=nameIn.value.trim();r.amt=r.amt===''?'':+r.amt;return r;
   }
   function add(){
     const r=formRow();
     const missing=RCR_REQUIRED.filter(k=>r[k]===''||r[k]==null);
     if(missing.length){msg('Please fill: '+missing.map(k=>RCR_LABELS.find(x=>x[0]===k)[1]).join(', '),false);return}
     if(!r.nm){msg('This Customer SAP ID is not in the Customer Master',false);return}
-    rows.push(r);saveRows(rows);drawList();clearForm();msg('Entry added',true);
+    const dl=raw().depots;if(!dl.length){msg(syncing?'Wait a moment — loading your depot…':'Your depot is not loaded yet. Open this page with internet once, then try again.',false);sync();return}
+    r.id=nid();r.dp=(fields.depot&&fields.depot.value)||dl[0];r.m=monthKey();selM=r.m;
+    saveRows([r]);rows=loadRows();drawList();clearForm();msg('Entry added',true);
   }
   async function download(){
     if(!rows.length){msg('Add at least one entry first',false);return}
     try{
-      const blob=await rcrBuild(baseBytes(),rows,now());
+      const md=new Date(+selM.split('-')[0],+selM.split('-')[1]-1,15);const blob=await rcrBuild(baseBytes(),rows,md);
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RDL_Return_Cheque_Register_2026.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-      msg('Excel downloaded: sheet '+rcrMonthSheet(now())+' with '+rows.length+' entr'+(rows.length===1?'y':'ies'),true);
+      msg('Excel downloaded: sheet '+rcrMonthSheet(md)+' with '+rows.length+' entr'+(rows.length===1?'y':'ies'),true);
     }catch(e){msg('Download failed: '+e.message,false)}
   }
   async function replaceBase(file){
@@ -10134,8 +10166,12 @@ window.RCR=(()=>{
     body.textContent='';
     const wrap=document.createElement('div');wrap.className='rcr-wrap';
     const cnt=document.createElement('div');cnt.id='rcr-count';cnt.className='rcr-cnt';wrap.appendChild(cnt);
+    const ms=document.createElement('select');ms.className='list-search';ms.style.cssText='max-width:170px;margin:4px 0';
+    msEl=ms;fillMonths();
+    ms.onchange=()=>{selM=ms.value;rows=loadRows();drawList()};wrap.appendChild(ms);
+    const sy=document.createElement('div');sy.id='rcr-sync';sy.style.cssText='font-size:12px;color:#667;margin:2px 0 6px';sy.textContent=syncMsg;wrap.appendChild(sy);
     const grid=document.createElement('div');grid.className='rcr-grid';fields={};
-    RCR_LABELS.forEach(([k,lab])=>{
+    (canEdit()?RCR_LABELS:[]).forEach(([k,lab])=>{
       const f=document.createElement('div');f.className='rcr-f';
       const s=document.createElement('small');s.textContent=lab;f.appendChild(s);
       let inp;
@@ -10149,7 +10185,8 @@ window.RCR=(()=>{
       if(k==='nm'){inp.readOnly=true;inp.placeholder='Auto from Customer SAP ID';nameIn=inp}
       fields[k]=inp;f.appendChild(inp);grid.appendChild(f);
     });
-    fields.cu.addEventListener('input',()=>{nameIn.value=custName(fields.cu.value)});
+    if(canEdit()){fields.cu.addEventListener('input',()=>{nameIn.value=custName(fields.cu.value)});
+      const dl=raw().depots;if(dl.length>1){const f=document.createElement('div');f.className='rcr-f';const sm=document.createElement('small');sm.textContent='Depot';f.appendChild(sm);const ds=document.createElement('select');ds.className='list-search';dl.forEach(d=>ds.appendChild(new Option(d,d)));fields.depot=ds;f.appendChild(ds);grid.appendChild(f)}}
     wrap.appendChild(grid);
     msgEl=document.createElement('div');msgEl.className='rcr-msg';wrap.appendChild(msgEl);
     const bar=document.createElement('div');bar.className='rcr-bar';
@@ -10158,19 +10195,119 @@ window.RCR=(()=>{
     const bClr=document.createElement('button');bClr.type='button';bClr.className='st-btn od-clear';bClr.textContent='Clear form';bClr.onclick=()=>{clearForm();msg('',true)};
     const up=document.createElement('input');up.type='file';up.accept='.xlsx';up.style.display='none';up.onchange=()=>replaceBase(up.files[0]);
     const bUp=document.createElement('button');bUp.type='button';bUp.className='st-btn od-clear';bUp.textContent='Replace register file';bUp.onclick=()=>up.click();
-    bar.appendChild(bAdd);bar.appendChild(bDl);bar.appendChild(bClr);bar.appendChild(bUp);bar.appendChild(up);wrap.appendChild(bar);
+    if(canEdit()){bar.appendChild(bAdd);bar.appendChild(bDl);bar.appendChild(bClr);bar.appendChild(bUp);bar.appendChild(up)}else bar.appendChild(bDl);wrap.appendChild(bar);
     listEl=document.createElement('div');listEl.className='rcr-list';wrap.appendChild(listEl);
     body.appendChild(wrap);
     refreshSelects();drawList();readLists();
   }
   return{
-    open(){if(!page)return;rows=loadRows();build(page.querySelector('.rcr-body'));show('rcr')},
+    open(){if(!page)return;selM=monthKey();rows=loadRows();build(page.querySelector('.rcr-body'));show('rcr');sync()},
     _init(p){page=p;const b=document.createElement('div');b.className='rcr-body';p.appendChild(b)}
   };
 })();
 
 const RCRP=mkPage('rcr','RDL Return Cheque Register',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()});RCR._init((RCRP&&RCRP.body)||RCRP);
-const mp=$('#more');let tS,tD,tT,tN,tR;
+/* =====================================================  MONEY RECEIPT BOOK REGISTER (Daily Work Tools). Key rdl.mrb.v1 is inside Backup / Restore. Status per BOOK: Unused -> In Use -> Used. Users add / change; the Admin only views. =================================== */
+window.MRB=(()=>{
+  const KEY='rdl.mrb.v1',COS=['RPL(1000)','RNL(2000)','PCL(3000)','RBCL(5000)','Jenphar(6000)','NLS(7000)','REXIME(9000)'];
+  let body=null,flt={co:'',st:''};
+  const raw=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));return{books:Array.isArray(o&&o.books)?o.books:[],depots:Array.isArray(o&&o.depots)?o.depots:[]}}catch(e){return{books:[],depots:[]}}};
+  const load=()=>raw().books.filter(b=>!b.del);                 /* what is shown (deleted books stay only as hidden notes for the server) */
+  const loadAll=()=>raw().books;
+  const wr=(books,depots)=>{try{localStorage.setItem(KEY,JSON.stringify({books,depots:depots||raw().depots}));return true}catch(e){alert('Could not save — storage is full.');return false}};
+  let syncMsg='',syncing=false,again=false;
+  const note=()=>{const e=body&&body.querySelector('.mrb-sync');if(e)e.textContent=syncMsg};
+  /* the register lives on the server: users push their own changes, everybody gets the merged list back (newest change of every book wins) */
+  function sync(){
+    if(!window.RDLGATE||!RDLGATE.api){syncMsg='';note();return Promise.resolve()}
+    if(syncing){again=true;return Promise.resolve()}
+    syncing=true;syncMsg='Syncing…';note();
+    const mine=loadAll();
+    return Promise.resolve(RDLGATE.api('mrbSync',{books:isAdmin()?mine:[]},true)).then(j=>{
+      if(!j||j.ok===false)throw new Error('x');
+      const m={};(isAdmin()?mine:[]).forEach(b=>m[b.id]=b);(j.books||[]).forEach(b=>{const o=m[b.id];if(!o||(+b.ts||0)>=(+o.ts||0))m[b.id]=b});
+      wr(Object.keys(m).map(k=>m[k]),j.depots||[]);syncMsg='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+    }).catch(e=>{syncMsg='Not synced ('+((e&&e.message)||'offline')+') — saved on this device, will retry when you open this page'}).then(()=>{syncing=false;if(again){again=false;return sync()}draw()});
+  }
+  const save=(arr,del)=>{const all=loadAll(),m={};all.forEach(b=>m[b.id]=b);const t=Date.now();arr.forEach(b=>{b.ts=t;m[b.id]=b});(del||[]).forEach(b=>{b.del=1;b.ts=t;m[b.id]=b});const ok=wr(Object.keys(m).map(k=>m[k]));if(ok)sync();return ok};
+  const isAdmin=()=>window.RDL_ROLE!=='admin';   /* = can edit: users add / change; the Admin only views */
+  const iso=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:'—'};
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const stCol={'Unused':'#059669','In Use':'#d97706','Used':'#6b7280'};
+  const ie=(tag,css,txt)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+  const inp=(type,val,w)=>{const i=ie('input','height:38px;border:1px solid #c7d2e6;border-radius:8px;padding:0 10px;font-size:14px;box-sizing:border-box;'+(w?'width:'+w+';':'')) ;i.type=type;if(val!=null)i.value=val;return i};
+  const lab=(t,c)=>{const d=ie('label','display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#51648a;min-width:120px;flex:1');d.appendChild(ie('span',null,t));d.appendChild(c);return d};
+  const btn=(t,fn,css)=>{const b=ie('button','height:36px;padding:0 14px;border:0;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;'+(css||'background:#1a56db;color:#fff'),t);b.type='button';b.onclick=fn;return b};
+  function addForm(){
+    const f=ie('div','background:#fff;border:1px solid #d5def0;border-radius:12px;padding:12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end');
+    const co=ie('select','height:38px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:14px');COS.forEach(c=>{const o=ie('option',null,c);o.value=c;co.appendChild(o)});
+    const dl=raw().depots;let dsel=null;if(dl.length>1){dsel=ie('select','height:38px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:14px');dl.forEach(d=>{const o=ie('option',null,d);o.value=d;dsel.appendChild(o)})}
+    const first=inp('number','',null),per=inp('number','50',null),cnt=inp('number','1',null),dt=inp('date',iso(),null);
+    first.min=0;per.min=1;cnt.min=1;first.placeholder='e.g. 100';
+    const msg=ie('div','width:100%;font-size:13px;min-height:16px;color:#b42318');
+    if(dsel)f.appendChild(lab('Depot',dsel));
+    f.append(lab('Company',co),lab('First receipt no.',first),lab('Pieces per book',per),lab('How many books',cnt),lab('Receive date',dt));
+    f.appendChild(btn('Add books',()=>{
+      const a=Math.floor(+first.value),p=Math.floor(+per.value),n=Math.floor(+cnt.value);
+      if(!(first.value!==''&&a>=0)){msg.textContent='Enter the first receipt number.';return}
+      if(!(p>=1&&p<=1000)){msg.textContent='Pieces per book must be 1 or more.';return}
+      if(!(n>=1&&n<=200)){msg.textContent='Books must be between 1 and 200.';return}
+      if(!dt.value){msg.textContent='Choose the receive date.';return}
+      const all=load(),lo=a,hi=a+p*n-1,dps=raw().depots;
+      if(!dps.length){msg.textContent=syncing?'Wait a moment — loading your depot…':'Your depot is not loaded yet. Open this page with internet once, then try again.';sync();return}
+      const dp=dsel?dsel.value:dps[0];
+      const clash=all.find(b=>b.co===co.value&&!(b.to<lo||b.from>hi));
+      if(clash){msg.textContent='Receipt numbers '+clash.from+'–'+clash.to+' ('+clash.co+') are already in the register — check the first number.';return}
+      let bn=loadAll().filter(b=>b.dp===dp&&b.co===co.value).reduce((m,b)=>Math.max(m,b.bk),0);const nb=[];
+      for(let i=0;i<n;i++){bn++;nb.push({id:nid(),dp,co:co.value,bk:bn,from:a+i*p,to:a+i*p+p-1,st:'Unused',rcv:dt.value,use:'',done:''})}
+      if(save(nb)){first.value='';msg.style.color='#0a7a3d';draw();const m2=body.querySelector('.mrb-msg');if(m2)m2.textContent=n+' book'+(n===1?'':'s')+' added: '+a+' – '+hi}
+    }));
+    f.appendChild(msg);return f}
+  function setSt(id,st){
+    const all=load(),b=all.find(x=>x.id===id);if(!b)return;
+    if(st==='Used'&&!confirm('Mark Book '+b.bk+' ('+b.co+', '+b.from+'–'+b.to+') as fully Used?'))return;
+    b.st=st;if(st==='In Use'){b.use=iso();b.done=''}if(st==='Used'){if(!b.use)b.use=iso();b.done=iso()}if(st==='Unused'){b.use='';b.done=''}
+    if(save([b]))draw()}
+  function delBook(id){
+    const all=load(),b=all.find(x=>x.id===id);if(!b)return;
+    if(b.st!=='Unused'){alert('Only an Unused book can be deleted.');return}
+    if(!confirm('Delete Book '+b.bk+' ('+b.co+', '+b.from+'–'+b.to+')?'))return;
+    save([],[b]);draw()}
+  function draw(){
+    if(!body)return;body.textContent='';
+    const all=load(),ad=isAdmin();
+    const cnt=s=>all.filter(b=>b.st===s).length;
+    const top=ie('div','color:#51648a;font-size:13px;margin:2px 0 10px;font-weight:700','Books: '+all.length+'  ·  Unused '+cnt('Unused')+'  ·  In Use '+cnt('In Use')+'  ·  Used '+cnt('Used'));
+    body.appendChild(top);
+    const m=ie('div','font-size:13px;color:#0a7a3d;min-height:4px;margin-bottom:6px');m.className='mrb-msg';body.appendChild(m);
+    const sy=ie('div','font-size:12px;color:#667;margin:-6px 0 8px',syncMsg);sy.className='mrb-sync';body.appendChild(sy);
+    if(ad)body.appendChild(addForm());
+    const bar=ie('div','display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px');
+    const cs=ie('select','height:36px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:13px');[['','All companies']].concat(COS.map(c=>[c,c])).forEach(([v,t])=>{const o=ie('option',null,t);o.value=v;cs.appendChild(o)});cs.value=flt.co;cs.onchange=()=>{flt.co=cs.value;draw()};
+    const ss=ie('select','height:36px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:13px');[['','All status'],['Unused','Unused'],['In Use','In Use'],['Used','Used']].forEach(([v,t])=>{const o=ie('option',null,t);o.value=v;ss.appendChild(o)});ss.value=flt.st;ss.onchange=()=>{flt.st=ss.value;draw()};
+    bar.append(cs,ss);body.appendChild(bar);
+    const rows=all.filter(b=>(!flt.co||b.co===flt.co)&&(!flt.st||b.st===flt.st)).sort((a,b)=>String(a.dp).localeCompare(String(b.dp))||COS.indexOf(a.co)-COS.indexOf(b.co)||a.bk-b.bk);
+    if(!rows.length){body.appendChild(ie('div','padding:24px;text-align:center;color:#667',all.length?'No book matches the filter.':'No money receipt book added yet.'+(ad?'':' The depot users add the books.')));return}
+    const wrap=ie('div','overflow:auto;background:#fff;border:1px solid #d5def0;border-radius:12px');
+    const t=ie('table','border-collapse:collapse;width:100%;font-size:14px;min-width:640px');
+    const hd=ie('tr','background:#1e3a8a;color:#fff;text-align:left');['Depot','Company','Book No','Receipt No','Status','Receive Date','Use started','Used on'].concat(ad?['Action']:[]).forEach(h=>hd.appendChild(ie('th','padding:9px 8px;white-space:nowrap',h)));t.appendChild(hd);
+    rows.forEach(b=>{const tr=ie('tr','border-top:1px solid #e5e7eb');
+      [b.dp||'—',b.co,'Book '+b.bk,b.from+' – '+b.to].forEach(x=>tr.appendChild(ie('td','padding:8px;white-space:nowrap',x)));
+      const s=ie('td','padding:8px;white-space:nowrap');s.appendChild(ie('b','color:'+stCol[b.st],b.st));tr.appendChild(s);
+      [fd(b.rcv),b.use?fd(b.use):'—',b.done?fd(b.done):'—'].forEach(x=>tr.appendChild(ie('td','padding:8px;white-space:nowrap',x)));
+      if(ad){const a=ie('td','padding:6px 8px;white-space:nowrap;display:flex;gap:6px');
+        if(b.st==='Unused'){a.appendChild(btn('Start Use',()=>setSt(b.id,'In Use'),'background:#d97706;color:#fff'));a.appendChild(btn('Delete',()=>delBook(b.id),'background:#fee2e2;color:#b42318'))}
+        else if(b.st==='In Use'){a.appendChild(btn('Mark as Used',()=>setSt(b.id,'Used'),'background:#059669;color:#fff'));a.appendChild(btn('Undo',()=>setSt(b.id,'Unused'),'background:#e5e7eb;color:#333'))}
+        else a.appendChild(btn('Undo',()=>setSt(b.id,'In Use'),'background:#e5e7eb;color:#333'));
+        tr.appendChild(a)}
+      t.appendChild(tr)});
+    wrap.appendChild(t);body.appendChild(wrap)}
+  return{open(){draw();show('mrb');sync()},_init(p){body=p;draw()},info(){const a=load();return{n:a.length,u:a.filter(b=>b.st==='Unused').length,i:a.filter(b=>b.st==='In Use').length}}}
+})();
+const MRBP=mkPage('mrb','Money Receipt Book Register',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()});MRB._init((MRBP&&MRBP.body)||MRBP);
+const mp=$('#more');let tS,tD,tT,tN,tR,tM;
 function refreshMore(){if(!tS)return;if(tN){const nn=getN().items.filter(dpShow).length;tN.textContent=nn?nn+' note'+(nn===1?'':'s')+' • tap to open':'Keep important things — reminders, customer remarks, numbers'}const n=pend().length,s=stats(vOf(today()));
   if(tT){let i0=null;try{i0=R.tds&&R.tds.info&&R.tds.info()}catch(e){}tT.textContent=i0&&i0.n?'Challan pending \u2022 '+i0.n+' entr'+(i0.n===1?'y':'ies')+' \u2022 '+money(i0.amt):'No challan pending \u2022 Deducted TDS, challan received, written-off'}
   tS.textContent=n?n+' upcoming schedule'+(n===1?'':'s'):'Visits, collection, TDS, SAP receive and meetings';
@@ -10183,6 +10320,7 @@ if(mp){mp.textContent='';mp.className='pg st';const l=el('div','set-list');
   tN=mk('linear-gradient(135deg,#fbbf24,#d98200)','<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.5H8V12zm0 3.5h8V17H8v-1.5z"/>','Notes',openN);
   tD=mk('linear-gradient(135deg,#34d399,#0b9a62)','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/>','DCR Entry',openD);
   tR=mk('linear-gradient(135deg,#f472b6,#be185d)','<path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 14l-5-5 1.4-1.4L12 14.2l5.6-5.6L19 10l-7 7z"/>','RDL Return Cheque Register',()=>{if(window.RCR)window.RCR.open()});tR.textContent='Return cheque entry — customer code fills the name, download Excel';
+  tM=mk('linear-gradient(135deg,#a78bfa,#6d28d9)','<path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4zm2 2v12h11V6H6zm2 2h7v2H8V8zm0 4h7v2H8v-2z"/>','Money Receipt Book Register',()=>{if(window.MRB)window.MRB.open()});tM.textContent='Money receipt books from head office — Unused, In Use, Used';
   [['#fff','#dbeafe','#a9c9f5','#1a56db'],['#fff','#d6f5f0','#a5e3da','#0d8f86'],['#fff','#e6e1fb','#c8bdf2','#5a43d6'],['#fff','#fff0cf','#f3d794','#d98200'],['#fff','#d6f5e8','#a5e6cb','#0b9a62']].forEach((c,i)=>{const b=l.children[i];if(!b)return;b.style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';b.style.borderColor=c[2];b.style.boxShadow='0 3px 10px '+c[3]+'22';b.querySelector('.chev').style.color=c[3];b.querySelector('b').style.color='#12306b'});
   if(tD){const hb=tD.closest('.set-item');if(hb)hb.style.display='none'}
   if(window.RDL_ROLE==='admin'&&l.children[0])l.children[0].style.display='none';   /* Posting Center is for users only */
