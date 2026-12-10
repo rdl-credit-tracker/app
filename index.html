@@ -10247,30 +10247,49 @@ window.MRB=(()=>{
   const lab=(t,c)=>{const d=ie('label','display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#51648a;min-width:120px;flex:1');d.appendChild(ie('span',null,t));d.appendChild(c);return d};
   const btn=(t,fn,css)=>{const b=ie('button','height:36px;padding:0 14px;border:0;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;'+(css||'background:#1a56db;color:#fff'),t);b.type='button';b.onclick=fn;return b};
   function addForm(){
-    const f=ie('div','background:#fff;border:1px solid #d5def0;border-radius:12px;padding:12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end');
+    /* books do not come in sequence, so every book is typed by hand: Book No + first and last receipt number */
+    const f=ie('div','background:#fff;border:1px solid #d5def0;border-radius:12px;padding:12px;margin:0 0 12px');
+    const top=ie('div','display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px');
     const co=ie('select','height:38px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:14px');COS.forEach(c=>{const o=ie('option',null,c);o.value=c;co.appendChild(o)});
     const dl=raw().depots;let dsel=null;if(dl.length>1){dsel=ie('select','height:38px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:14px');dl.forEach(d=>{const o=ie('option',null,d);o.value=d;dsel.appendChild(o)})}
-    const first=inp('number','',null),per=inp('number','50',null),cnt=inp('number','1',null),dt=inp('date',iso(),null);
-    first.min=0;per.min=1;cnt.min=1;first.placeholder='e.g. 100';
-    const msg=ie('div','width:100%;font-size:13px;min-height:16px;color:#b42318');
-    if(dsel)f.appendChild(lab('Depot',dsel));
-    f.append(lab('Company',co),lab('First receipt no.',first),lab('Pieces per book',per),lab('How many books',cnt),lab('Receive date',dt));
-    f.appendChild(btn('Add books',()=>{
-      const a=Math.floor(+first.value),p=Math.floor(+per.value),n=Math.floor(+cnt.value);
-      if(!(first.value!==''&&a>=0)){msg.textContent='Enter the first receipt number.';return}
-      if(!(p>=1&&p<=1000)){msg.textContent='Pieces per book must be 1 or more.';return}
-      if(!(n>=1&&n<=200)){msg.textContent='Books must be between 1 and 200.';return}
+    const dt=inp('date',iso(),null),per=inp('number','50',null);per.min=1;per.title='Used only to fill the last receipt number for you';
+    if(dsel)top.appendChild(lab('Depot',dsel));
+    top.append(lab('Company',co),lab('Receive date',dt),lab('Pieces per book (helper)',per));f.appendChild(top);
+    const list=ie('div','display:flex;flex-direction:column;gap:8px');f.appendChild(list);
+    const rows=[];
+    const addRow=()=>{
+      const r=ie('div','display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end');
+      const bk=inp('number','',null),a=inp('number','',null),b=inp('number','',null);bk.min=0;a.min=0;b.min=0;bk.placeholder='e.g. 7';a.placeholder='e.g. 3500';b.placeholder='auto';
+      b.dataset.auto='1';b.oninput=()=>{b.dataset.auto=''};
+      a.oninput=()=>{if(b.dataset.auto==='1'||b.value===''){const p=Math.floor(+per.value);b.value=(a.value!==''&&p>=1)?String(Math.floor(+a.value)+p-1):'';b.dataset.auto='1'}};
+      const x=btn('✕',()=>{const i=rows.indexOf(rw);if(rows.length<=1){bk.value=a.value=b.value='';return}rows.splice(i,1);r.remove()},'background:#fee2e2;color:#b42318;height:38px;width:38px;padding:0');
+      r.append(lab('Book No',bk),lab('First receipt no.',a),lab('Last receipt no.',b),x);
+      const rw={bk,a,b,r};rows.push(rw);list.appendChild(r);return rw};
+    addRow();
+    const msg=ie('div','width:100%;font-size:13px;min-height:16px;color:#b42318;margin-top:8px');
+    const bar=ie('div','display:flex;gap:8px;flex-wrap:wrap;margin-top:10px');
+    bar.appendChild(btn('+ Add another book',()=>{const w=addRow();w.bk.focus()},'background:#e0e7ff;color:#1e3a8a'));
+    bar.appendChild(btn('Save books',()=>{
       if(!dt.value){msg.textContent='Choose the receive date.';return}
-      const all=load(),lo=a,hi=a+p*n-1,dps=raw().depots;
+      const all=load(),dps=raw().depots;
       if(!dps.length){msg.textContent=syncing?'Wait a moment — loading your depot…':'Your depot is not loaded yet. Open this page with internet once, then try again.';sync();return}
-      const dp=dsel?dsel.value:dps[0];
-      const clash=all.find(b=>b.co===co.value&&!(b.to<lo||b.from>hi));
-      if(clash){msg.textContent='Receipt numbers '+clash.from+'–'+clash.to+' ('+clash.co+') are already in the register — check the first number.';return}
-      let bn=loadAll().filter(b=>b.dp===dp&&b.co===co.value).reduce((m,b)=>Math.max(m,b.bk),0);const nb=[];
-      for(let i=0;i<n;i++){bn++;nb.push({id:nid(),dp,co:co.value,bk:bn,from:a+i*p,to:a+i*p+p-1,st:'Unused',rcv:dt.value,use:'',done:''})}
-      if(save(nb)){first.value='';msg.style.color='#0a7a3d';draw();const m2=body.querySelector('.mrb-msg');if(m2)m2.textContent=n+' book'+(n===1?'':'s')+' added: '+a+' – '+hi}
+      const dp=dsel?dsel.value:dps[0],nb=[];
+      for(let i=0;i<rows.length;i++){
+        const w=rows[i];if(w.bk.value===''&&w.a.value===''&&w.b.value==='')continue;
+        const bk=Math.floor(+w.bk.value),a=Math.floor(+w.a.value),b=Math.floor(+w.b.value),n=i+1;
+        if(w.bk.value===''||!(bk>=0)){msg.textContent='Row '+n+': enter the Book No.';return}
+        if(w.a.value===''||!(a>=0)||w.b.value===''||!(b>=0)){msg.textContent='Row '+n+': enter the first and last receipt number.';return}
+        if(b<a){msg.textContent='Row '+n+': the last receipt number is smaller than the first.';return}
+        if(b-a+1>5000){msg.textContent='Row '+n+': too many receipts in one book.';return}
+        const dup=all.concat(nb).find(x=>x.dp===dp&&x.co===co.value&&x.bk===bk);
+        if(dup){msg.textContent='Row '+n+': Book '+bk+' ('+co.value+') is already in the register.';return}
+        const clash=all.concat(nb).find(x=>x.co===co.value&&!(x.to<a||x.from>b));
+        if(clash){msg.textContent='Row '+n+': receipt numbers '+a+'–'+b+' overlap Book '+clash.bk+' ('+clash.from+'–'+clash.to+').';return}
+        nb.push({id:nid(),dp,co:co.value,bk,from:a,to:b,st:'Unused',rcv:dt.value,use:'',done:''})}
+      if(!nb.length){msg.textContent='Enter at least one book.';return}
+      if(save(nb)){draw();const m2=body.querySelector('.mrb-msg');if(m2)m2.textContent=nb.length+' book'+(nb.length===1?'':'s')+' saved'}
     }));
-    f.appendChild(msg);return f}
+    f.appendChild(bar);f.appendChild(msg);return f}
   function setSt(id,st){
     const all=load(),b=all.find(x=>x.id===id);if(!b)return;
     if(st==='Used'&&!confirm('Mark Book '+b.bk+' ('+b.co+', '+b.from+'–'+b.to+') as fully Used?'))return;
@@ -10294,7 +10313,7 @@ window.MRB=(()=>{
     const cs=ie('select','height:36px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:13px');[['','All companies']].concat(COS.map(c=>[c,c])).forEach(([v,t])=>{const o=ie('option',null,t);o.value=v;cs.appendChild(o)});cs.value=flt.co;cs.onchange=()=>{flt.co=cs.value;draw()};
     const ss=ie('select','height:36px;border:1px solid #c7d2e6;border-radius:8px;padding:0 8px;font-size:13px');[['','All status'],['Unused','Unused'],['In Use','In Use'],['Used','Used']].forEach(([v,t])=>{const o=ie('option',null,t);o.value=v;ss.appendChild(o)});ss.value=flt.st;ss.onchange=()=>{flt.st=ss.value;draw()};
     bar.append(cs,ss);body.appendChild(bar);
-    const rows=all.filter(b=>(!flt.co||b.co===flt.co)&&(!flt.st||b.st===flt.st)).sort((a,b)=>String(a.dp).localeCompare(String(b.dp))||COS.indexOf(a.co)-COS.indexOf(b.co)||a.bk-b.bk);
+    const rows=all.filter(b=>(!flt.co||b.co===flt.co)&&(!flt.st||b.st===flt.st)).sort((a,b)=>String(a.dp).localeCompare(String(b.dp))||COS.indexOf(a.co)-COS.indexOf(b.co)||a.from-b.from);
     if(!rows.length){body.appendChild(ie('div','padding:24px;text-align:center;color:#667',all.length?'No book matches the filter.':'No money receipt book added yet.'+(ad?'':' The depot users add the books.')));return}
     const wrap=ie('div','overflow:auto;background:#fff;border:1px solid #d5def0;border-radius:12px');
     const t=ie('table','border-collapse:collapse;width:100%;font-size:14px;min-width:640px');
