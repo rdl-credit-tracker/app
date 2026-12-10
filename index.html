@@ -2137,14 +2137,14 @@ function firstLogin(){
   api('me').then(function(j){
     if(window.RDLCLOCK)RDLCLOCK(j.now);
     try{if(Array.isArray(j.deletedDepots))LS.setItem('rdl.deldp',JSON.stringify(j.deletedDepots))}catch(e){}
-    var u=j.user;S={email:u.email,name:u.name,role:u.role,depot:u.depot,seq:u.seq,root:!!u.root};
+    var u=j.user;S={email:u.email,name:u.name,role:u.role,depot:u.depot,seq:u.seq,root:!!u.root||u.role==='admin'};
     if(u.role==='user'){setLogin('Downloading your depot data…');
       return stashAdmin().then(function(){wipeUserData();return mergeOwn(true,false)}).then(function(){return pullData(true)}).then(function(){LS.setItem('rdlgate.owner','user');setDepotLabel();jset(SK,S);clearTimeout(guard);setLogin('Opening…');goReload()})}
     if(u.role==='admin'){setLogin('Loading your data…');
       return restoreAdmin().then(function(){
         if(u.root||LS.getItem('rdl.master.v1'))return;
         /* a new (non-main) admin: nothing saved yet, so take the database the Main Admin published, once */
-        setLogin('Downloading the database from the Main Admin…');
+        setLogin('Downloading the database from the server…');
         return pullData(false).catch(function(){}).then(function(){if(LS.getItem('rdl.master.v1'))LS.setItem('rdlgate.owner','admin')})
       }).then(function(){jset(SK,S);clearTimeout(guard);setLogin('Opening…');goReload()})}
     jset(SK,S);clearTimeout(guard);goReload()
@@ -2471,7 +2471,7 @@ function pushData(o){o=o||{};
     status('Published '+hhmm(),b.un?'warn':'ok');return t},function(e){if(done)status('Only '+done+' of '+pick.length+' depots were published. Press again to send the rest.','warn');throw e})}
 var pubBusy=0,pubT=null,lastPubMsg='';
 function pubFail(e){var m=msgOf(e);status('Not published: '+m,'warn');
-  if(/^CONFLICT/.test(m)&&m!==lastPubMsg)toast('অন্য এডমিন আগে আপডেট করেছেন। আপনার বদল পাঠানো হয়নি। Data Hub থেকে "সর্বশেষ তথ্য নিন" চাপুন।');
+  if(/^CONFLICT/.test(m)&&m!==lastPubMsg)toast('অন্য ডিভাইস থেকে আগে আপডেট হয়েছে। আপনার বদল পাঠানো হয়নি। Data Hub থেকে "সর্বশেষ তথ্য নিন" চাপুন।');
   lastPubMsg=m}
 /* automatic: called a few seconds after a database change, when the app opens and when it comes back to the front */
 function publishDirty(){
@@ -2744,7 +2744,7 @@ function syncOther(){
   return mergeOwn(false,true).then(function(ch){if(ch){deferReload('আপনার অন্য ফোনের তথ্য')}}).catch(function(){}).then(function(){sxBusy=0})}
 function adminPull(){
   if(!S||S.role!=='admin'||apBusy||!onHomePage()||panelOn||document.visibilityState!=='visible'||!LS.getItem('rdl.master.v1'))return Promise.resolve();
-  apBusy=1;return pullData(false,true).then(function(c){if(c){if(idleStart()){toast('New data from another admin — reloading…');setTimeout(function(){location.reload()},900)}else deferReload('অন্য এডমিনের নতুন তথ্য')}else return publishDirty()}).catch(function(){}).then(function(){apBusy=0})}
+  apBusy=1;return pullData(false,true).then(function(c){if(c){if(idleStart()){toast('New data from another admin — reloading…');setTimeout(function(){location.reload()},900)}else deferReload('অন্য ডিভাইসের নতুন তথ্য')}else return publishDirty()}).catch(function(){}).then(function(){apBusy=0})}
 var apBusy=0;
 setInterval(function(){pullBkStatus().then(autoMerge).then(adminPull).then(pullEditNotices)},300000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(function(){syncOther().then(autoMerge).then(adminPull).then(pullEditNotices)},2500)});
@@ -2891,13 +2891,13 @@ function afterLogin(){
   api('me').then(function(j){
     if(window.RDLCLOCK)RDLCLOCK(j.now);
     var u=j.user,ch=u.role!==S.role||u.depot!==S.depot||u.seq!==S.seq;try{if(Array.isArray(j.deletedDepots))LS.setItem('rdl.deldp',JSON.stringify(j.deletedDepots))}catch(e){}
-    S={email:u.email,name:u.name,role:u.role,depot:u.depot,seq:u.seq,root:!!u.root};jset(SK,S);
+    S={email:u.email,name:u.name,role:u.role,depot:u.depot,seq:u.seq,root:!!u.root||u.role==='admin'};jset(SK,S);
     setDepotLabel();if(ch){goReload();return}
     if(S.role==='admin'){if(!LS.getItem('rdl.master.v1'))return restoreAdmin().then(function(ok){if(ok){goReload();throw new Error('__reload')}
       if(!S.root)return pullData(false).then(function(c){if(c){LS.setItem('rdlgate.owner','admin');goReload();throw new Error('__reload')}})});LS.setItem('rdlgate.owner','admin')}
     if(S.role==='user')LS.setItem('rdlgate.owner','user');
     if(S.role==='user')return mergeOwn(false,true).then(function(){return pullData(false)}).then(function(changed){if(changed){if(idleStart()){toast('New data received — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}deferReload('নতুন তথ্য এসেছে')}});
-    if(S.role==='admin')return mergeOwn(false,true).then(function(){return pullData(false,true)}).then(function(changed){if(changed){if(idleStart()){toast('New data from another admin — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}deferReload('অন্য এডমিনের নতুন তথ্য')}}).then(function(){return publishDirty()})
+    if(S.role==='admin')return mergeOwn(false,true).then(function(){return pullData(false,true)}).then(function(changed){if(changed){if(idleStart()){toast('New data from another admin — reloading…');setTimeout(function(){goReload()},900);throw new Error('__reload')}deferReload('অন্য ডিভাইসের নতুন তথ্য')}}).then(function(){return publishDirty()})
   }).then(loadPerms).then(pullAdminEdits).then(function(){return backupIfDue()}).then(function(){return pullAlerts()}).then(function(){return pullBkStatus()}).then(function(){return autoMerge()}).catch(function(e){
     if(e.message==='__reload')return;
     if(/ACCESS_DENIED/.test(e.message)&&/is not allowed/.test(e.message))return forcedOut(msgOf(e));   /* ONLY when the admin really removed this person; a Google check that merely failed or expired never signs anyone out or wipes data */
@@ -3151,22 +3151,28 @@ function buildHub(){
     fn().then(function(t){if(t){rep.textContent=t;rep.style.display='block'}}).catch(function(e){status(msgOf(e),'bad');rep.textContent=msgOf(e);rep.style.display='block'}).then(function(){b.disabled=false;tt.textContent=o})}
   function go(pg2){try{window.RDL.admin.open(pg2)}catch(e){status('Could not open the page','bad')}}
   if(window.__updWait&&window.__updWait.length){card('নতুন তথ্য আছে — এখন নিন','am','ref',function(b){b.disabled=true;(b.__t||b).textContent='নেওয়া হচ্ছে…';setTimeout(function(){location.reload()},300)},window.__updWait.join(' • ')+'। চাপলে পেজ একবার রিলোড হবে। না চাপলেও পরের বার অ্যাপ খুললে নিজে বসে যাবে।')}
-  var dpSec=sec('ডিপো ডেটা','wh','linear-gradient(#3b8cf0,#0a56c8)');
   if(S.role==='admin'){
-    card('সর্বশেষ তথ্য নিন','hero','ref',function(b){run(b,'দেখা হচ্ছে…',function(){
-      if(hasUnpublished()&&!confirm('আপনার কিছু বদল এখনো সার্ভারে যায়নি। সর্বশেষ তথ্য নিলে সেগুলো বাদ যাবে। চালিয়ে যাবেন?'))return Promise.resolve('বাতিল করা হয়েছে। আপনার বদল এই ফোনেই আছে।');
-      return pullData(false).then(function(c){if(c){setTimeout(function(){location.reload()},800);return 'নতুন তথ্য এসেছে। রিলোড হচ্ছে…'}return 'আপনার কাছে সর্বশেষ তথ্যই আছে।'})})},'অন্য এডমিন Upload, Update বা Correction করলে সাধারণত নিজে থেকেই আসে। "অন্য এডমিন আগে আপডেট করেছেন" লেখা এলে এটা চাপুন।');
-    if(S.root)card('আবার পাঠান (সব ডিপো)','am','up',function(b){run(b,'পাঠানো হচ্ছে…',function(){
-      if(!confirm('সব ডিপোর ডাটা সার্ভারে জোর করে বদলে দেওয়া হবে। অন্য এডমিনের নতুন কাজও বাদ যেতে পারে। শুধু কিছু আটকে গেলে করুন। চালিয়ে যাবেন?'))return Promise.resolve('বাতিল করা হয়েছে।');
-      return pushData({all:true,force:true})})},'সাধারণত লাগে না। Upload, Update বা Correction শেষ হলে ডাটা নিজে থেকেই যায়। শুধু কিছু আটকে গেলে চাপুন।');
-    card('ইউজারদের কাজ আমার অ্যাপে আনুন','blue','dl',function(b){run(b,'আনা হচ্ছে…',function(){return mergeBackups().then(function(r){
+    var usSec=sec('ইউজারদের কাজ','grp','linear-gradient(#8466e8,#4a2cc4)');
+    var bkE=document.getElementById('bkStat');if(bkE)p.appendChild(bkE);   /* the users' backup list sits under this heading */
+    card('ইউজারদের কাজ আমার অ্যাপে আনুন','hero','dl',function(b){run(b,'আনা হচ্ছে…',function(){return mergeBackups().then(function(r){
       buildHub();showMergeReport(r);
       if(!r.done.length)return 'কিছু মার্জ হয়নি';
       if(!S.root)return '✓ মার্জ হয়েছে';
-      return pushData({}).then(function(){return '✓ মার্জ হয়েছে এবং সব এডমিন ও ডিপোতে পাঠানো হয়েছে'},function(e){return '✓ মার্জ হয়েছে, কিন্তু পাঠানো যায়নি: '+msgOf(e)})})})},'ইউজাররা যা পোস্ট করেছে তা আপনার অ্যাপে যোগ হয়। এটা নিজে থেকে হয় না, আপনি চাপলে তবেই হয়। উপরের কার্ডে "এখনো আপনার অ্যাপে আনা হয়নি" দেখালে এটা চাপুন।');
-    card('মুছে ফেলা ইউজারের ডেটা সরান','am','dl',function(b){run(b,'দেখা হচ্ছে…',purgeGone)},'যে ইউজার ডিলিট করা হয়েছে তাদের DCR, কালেকশন ও সেলস এই অ্যাপ থেকে সরায়। আগে কত সারি আছে দেখিয়ে জিজ্ঞেস করে।');
+      return pushData({}).then(function(){return '✓ মার্জ হয়েছে এবং সব ডিপোতে পাঠানো হয়েছে'},function(e){return '✓ মার্জ হয়েছে, কিন্তু পাঠানো যায়নি: '+msgOf(e)})})})},'ইউজাররা যা পোস্ট করেছে তা আপনার অ্যাপে যোগ হয়। এটা নিজে থেকে হয় না, আপনি চাপলে তবেই হয়। উপরের কার্ডে "এখনো আপনার অ্যাপে আনা হয়নি" দেখালে এটা চাপুন।');
+    card('মুছে ফেলা ইউজারের ডেটা সরান','am','dl',function(b){run(b,'দেখা হচ্ছে…',purgeGone)},'ডিলিট করা ইউজারের পুরনো ডেটা');
+    fold(usSec,'us');
+    var dpSec=sec('আমার ডেটা (সব ডিভাইসে একই রাখুন)','wh','linear-gradient(#3b8cf0,#0a56c8)');
+    var G2=h('div','hc-g2');
+    card('সর্বশেষ তথ্য নিন','blue','ref',function(b){run(b,'দেখা হচ্ছে…',function(){
+      if(hasUnpublished()&&!confirm('আপনার কিছু বদল এখনো সার্ভারে যায়নি। সর্বশেষ তথ্য নিলে সেগুলো বাদ যাবে। চালিয়ে যাবেন?'))return Promise.resolve('বাতিল করা হয়েছে। আপনার বদল এই ফোনেই আছে।');
+      return pullData(false).then(function(c){if(c){setTimeout(function(){location.reload()},800);return 'নতুন তথ্য এসেছে। রিলোড হচ্ছে…'}return 'আপনার কাছে সর্বশেষ তথ্যই আছে।'})})},'অন্য ফোন/কম্পিউটারে করা কাজ আনুন',G2);
+    card('আবার পাঠান (সব ডিপো)','am','up',function(b){run(b,'পাঠানো হচ্ছে…',function(){
+      if(!confirm('সব ডিপোর ডাটা সার্ভারে জোর করে বদলে দেওয়া হবে। অন্য ডিভাইসের নতুন কাজও বাদ যেতে পারে। শুধু কিছু আটকে গেলে করুন। চালিয়ে যাবেন?'))return Promise.resolve('বাতিল করা হয়েছে।');
+      return pushData({all:true,force:true})})},'শুধু কিছু আটকে গেলে চাপুন',G2);
+    p.appendChild(G2);
     fold(dpSec,'dp');
   }else{
+    var dpSec=sec('ডিপো ডেটা','wh','linear-gradient(#3b8cf0,#0a56c8)');
     card('সর্বশেষ তথ্য নিন','hero','ref',function(b){run(b,'দেখা হচ্ছে…',function(){return pullData(false).then(function(c){if(c){setTimeout(function(){location.reload()},800);return 'নতুন তথ্য এসেছে। রিলোড হচ্ছে…'}return 'আপনার কাছে সর্বশেষ তথ্যই আছে।'})})},'অ্যাডমিন নতুন ডাটাবেস পাঠালে এটা চেপে নিন।');
     fold(dpSec,'dp');
   }
@@ -6782,7 +6788,7 @@ page('setusers','User Manage & Access Control','setsec',b=>{
       const r=el('div','ua-u ux-u'+(u.active?'':' off')+(u.root?' ux-root':''));
       {const top=el('div','ux-ut'),av=el('div','ux-av',String((u.name||u.email||'?').trim().charAt(0)||'?').toUpperCase()),inf=el('div','ux-ui'),nm=el('div','ux-un',u.name||u.email),bd=el('div','ux-bds');
        if(self)nm.appendChild(el('span','ux-you',' — you'));inf.appendChild(nm);inf.appendChild(el('div','ux-ue',u.email));top.appendChild(av);top.appendChild(inf);
-       if(u.root)bd.appendChild(el('span','ux-bd gold','♛ Main Admin'));else{if(isAdm)bd.appendChild(el('span','ux-bd adm','Admin'));bd.appendChild(el('span','ux-bd '+(u.active?'ok':'off'),'● '+(u.active?'Active':'Turned off')))}
+       if(u.root)bd.appendChild(el('span','ux-bd gold','♛ Admin'));else{if(isAdm)bd.appendChild(el('span','ux-bd adm','Admin'));bd.appendChild(el('span','ux-bd '+(u.active?'ok':'off'),'● '+(u.active?'Active':'Turned off')))}
        top.appendChild(bd);r.appendChild(top)}
       const chips=el('div','ux-chips');r.appendChild(chips);
       {const t=u.lastBackup?new Date(u.lastBackup):null,mins=t?Math.max(0,Math.round((Date.now()-t)/60000)):null,
@@ -6791,7 +6797,7 @@ page('setusers','User Manage & Access Control','setsec',b=>{
       chips.appendChild(el('span','ux-chip','⌂ '+(isAdm?'All depots & customers':String(RDLAssign.describe(u.assign)||u.depot||'all depots').replace(/ \((\d+ customers?)\)/g,' · $1'))));
       if(u.root)chips.appendChild(el('span','ux-chip ok','● Active'));
       const cur=(pm&&pm[em])||{};
-      if(u.root)r.appendChild(el('div','ux-note gold','🔒 Main Admin: cannot be limited, turned off or deleted.'));
+      if(u.root)r.appendChild(el('div','ux-note gold','🔒 Admin: cannot be limited, turned off or deleted.'));
       else{if(pm!==null){const sm=summary(cur,u.role);r.appendChild(el('div','ux-note '+(/^Changed/.test(sm)?'amb':'mut'),/^Changed/.test(sm)?'✎ '+sm:sm))}
         if(!isAdm&&u.depot&&!u.depotKnown)r.appendChild(el('div','ux-note warn','⚠ No data published under this depot name. Check the spelling.'));
         if(self)r.appendChild(el('div','ux-note mut','You cannot limit, turn off or delete your own account.'))}
@@ -12341,7 +12347,7 @@ function relockItem(kind,u,key,d,e){var g=J('rdlgate.unlk',{})[ukey(kind,u,key)]
   else if(kind==='dcr'){en=Object.assign({},strip_(e||{}),{posted:1,postedAt:Date.now(),rel:1})}
   else{if(!g||!g.orig)return null;en=Object.assign({},g.orig,{rel:1})}
   return{userEmail:String(u).toLowerCase(),kind:kind,op:'edit',date:d,newDate:d,key:key,entry:en,relock:1}}
-function relockAsk(kind,u,key,d,e,nm,draw0){var it=relockItem(kind,u,key,d,e);if(!it){RDLUI.alert('লক করা যাচ্ছে না','এই আনলকের মূল তথ্য এই ফোনে নেই (অন্য এডমিন আনলক করেছেন বা অনেক দিন আগের)। ইউজার নিজে ঠিক করে পোস্ট করলে লক হয়ে যাবে।');return}
+function relockAsk(kind,u,key,d,e,nm,draw0){var it=relockItem(kind,u,key,d,e);if(!it){RDLUI.alert('লক করা যাচ্ছে না','এই আনলকের মূল তথ্য এই ফোনে নেই (অন্য ডিভাইস থেকে আনলক হয়েছে বা অনেক দিন আগের)। ইউজার নিজে ঠিক করে পোস্ট করলে লক হয়ে যাবে।');return}
   RDLUI.ask({title:'আবার লক করবেন?',msg:(nm||'')+'\nইউজারের কিছু করতে হবে না — এন্ট্রি আগের মতো লক হয়ে যাবে। ইউজার ইতিমধ্যে কিছু বদলে থাকলে সেটা থাকবে।',ok:'আবার লক করুন'}).then(function(ok){if(ok)send([it],function(){draw0()})})}
 function coRemoveBizSet(hit,biz,k){var e2=strip_(hit.e);e2.o=Object.assign({},e2.o||{});e2.c=Object.assign({},e2.c||{});
   biz.forEach(function(b){delete e2.o[b];delete e2.c[b];if(e2.snt)delete e2.snt[b];if(e2.ul){delete e2.ul[b];if(!Object.keys(e2.ul).length)delete e2.ul}});
