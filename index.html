@@ -69,7 +69,7 @@ var st=document.createElement('style');st.textContent='html,body{touch-action:pa
 html,body{height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top,0) 0 0}
 .app{max-width:520px;margin:0 auto;padding:12px 12px 96px}
-.hdr{display:flex;align-items:center;gap:10px;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(100deg,#0a3a9a,#0a7fc4 60%,#12b5b0);box-shadow:0 6px 16px #0a5fb433}
+.hdr{display:flex;align-items:center;gap:10px;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(#0d3a94,#082a72);box-shadow:0 6px 16px #0a5fb433}
 .logo{width:46px;height:46px;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-right:12px;border-right:1px solid #fff6;flex:none;width:58px}
 .logo i{background:#fff;border-radius:5px;display:block;height:19px}
 .ttl{flex:1;min-width:0}
@@ -12094,7 +12094,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Header top edge = phone status-bar colour (theme-color #0b3d91); fades smoothly into the normal header gradient. Phone only. */
 @media(max-width:999px){
 html body .hdr{margin-top:calc(-12px - env(safe-area-inset-top,0px));padding-top:calc(24px + env(safe-area-inset-top,0px));
-background:linear-gradient(180deg,#0b3d91 0,#0b3d91 calc(env(safe-area-inset-top,0px) + 8px),#0b3d9100 calc(env(safe-area-inset-top,0px) + 50px)),linear-gradient(100deg,#0a3a9a,#0a7fc4 60%,#12b5b0);
+background:linear-gradient(180deg,#0b3d91 0,#0b3d91 calc(env(safe-area-inset-top,0px) + 8px),#0b3d9100 calc(env(safe-area-inset-top,0px) + 50px)),linear-gradient(#0d3a94,#082a72);
 box-shadow:0 12px 20px -8px #0a49b599,0 3px 5px #0a2f8a2e,inset 0 -4px 8px #00000026}
 html body .hdr::before{background:none}
 }
@@ -15360,11 +15360,18 @@ margin-top:calc(-1 * var(--bz,1) * (12px + env(safe-area-inset-top,0px)))!import
 html body .hdr{
 background:
 linear-gradient(180deg,#0b3d91 0,#0b3d91 calc(env(safe-area-inset-top,0px) + 6px),#0b3d91e6 calc(env(safe-area-inset-top,0px) + 14px),#0b3d9199 calc(env(safe-area-inset-top,0px) + 28px),#0b3d9144 calc(env(safe-area-inset-top,0px) + 44px),#0b3d9100 calc(env(safe-area-inset-top,0px) + 62px)),
-linear-gradient(100deg,#0a3a9a,#0a7fc4 60%,#12b5b0)!important;
+linear-gradient(#0d3a94,#082a72)!important;
 box-shadow:0 12px 20px -8px #0a49b599,0 3px 5px #0a2f8a2e!important}
 html body .hdr::before{display:none!important}
 html body .nav>div:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e)::before{background:linear-gradient(#0d3a94 0,#082a72 58%,#0b3d91 100%)}
 }
+</style>
+<style id="rdl-hdr-final">
+/* header logo ring: thinner */
+html body .hdr .logo{padding:1px!important;background:conic-gradient(from 210deg,#bfe4ff,#3a9bff,#0a3fb0,#7cc4ff,#1670e8,#06308a,#bfe4ff)!important;box-shadow:0 2px 0 #0a3a9a,0 4px 8px -2px #021a52aa!important}
+/* header bell and settings buttons: same shape, navy colour that matches the header */
+html body .hdr>.ib{background:linear-gradient(150deg,#16418f,#082a72)!important;border:1px solid #ffffff40!important;box-shadow:0 3px 0 #061f5c,0 5px 8px -3px #021a52aa!important}
+html body .hdr>.ib svg{fill:#fff!important}
 </style>
 </body>
 </html>
