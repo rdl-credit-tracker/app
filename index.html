@@ -11910,7 +11910,7 @@ html body .grid .card .amt:not(#_a):not(#_b):not(#_c),html body .grid .card .cnt
 (function(){
   var root=document.documentElement;
   function bodyZoom(){return parseFloat(document.body.style.zoom)||1}
-  function hdrZoom(){var z=bodyZoom();root.style.setProperty('--hdrz',z>1?String(+(1/z).toFixed(4)):'1')}
+  function hdrZoom(){var z=bodyZoom();root.style.setProperty('--hdrz',z>1?String(+(1/z).toFixed(4)):'1');root.style.setProperty('--bz',z>1?String(+z.toFixed(4)):'1')}
   function titleFit(){
     var h1=document.querySelector('.hdr .ttl h1');if(!h1)return;
     var a=h1.querySelector('.t1'),b=h1.querySelector('.t2');if(!a)return;
@@ -15335,6 +15335,17 @@ html body .hdr:not(#_a):not(#_b):not(#_c){position:sticky!important;top:0;z-inde
 /* no thin white highlight line at the very top of the header: it joins the phone's top edge like the bottom bar does */
 html body .hdr:not(#_a):not(#_b):not(#_c){box-shadow:0 12px 20px -8px #0a49b599,0 3px 5px #0a2f8a2e,inset 0 -4px 8px #00000026!important;border-top:0!important}
 html body .hdr:not(#_a):not(#_b):not(#_c)::before{top:0!important}
+}
+</style>
+<style id="rdl-hdr-fullbleed">
+/* Header edge-to-edge fix (phone only). The page is zoomed (--bz) and the header is counter-zoomed (--hdrz),
+   so its -12px margins fell short: thin gaps at both sides + a thin light line on top. Margins now scale with --bz.
+   Delete this block to undo. */
+@media(max-width:999px){
+html body .hdr{
+margin-left:calc(-12px * var(--bz,1))!important;
+margin-right:calc(-12px * var(--bz,1))!important;
+margin-top:calc(-1 * var(--bz,1) * (12px + env(safe-area-inset-top,0px)))!important}
 }
 </style>
 </body>
