@@ -5821,7 +5821,7 @@ function chooser(title,opts){
 /* Posting Center shortcut on the user's Home (same page as Settings > Daily Work Tools > Posting Center; Back returns to Home) */
 (function(){var st=document.createElement('style');st.textContent='.pch{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:14px;border:0;border-radius:20px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,#0b7a5b,#10a37f 55%,#25c9a0);box-shadow:0 10px 18px -10px #0b7a5b99,inset 0 2px 0 #ffffff55;font-family:inherit}.pch-i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#ffffff55,#ffffff1a);box-shadow:inset 0 2px 0 #ffffff77,0 4px 8px #0006}.pch-t{flex:1;min-width:0;border-left:1px solid #fff6;padding-left:12px}.pch-t b{display:block;font-size:19px}.pch-t small{display:block;opacity:.92;font-size:12.5px;margin-top:2px}.pch-t em{display:inline-block;margin-top:7px;background:#fff;color:#0b7a5b;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;font-style:normal}.pch-g{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:#ffffff33;box-shadow:inset 0 2px 0 #ffffff66}';document.head.appendChild(st)})();
 window.RDL.pcHome=0;document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('.nav button'))window.RDL.pcHome=0},true);
-function pcUpd(){const b=document.getElementById('pcHome');if(!b)return;const u=window.RDL_ROLE==='user';b.style.display=u?'':'none';if(!u)return;const L=ld(),n=(L.dr||[]).length+(L.sd||[]).length,t=document.getElementById('pcTag');if(t){t.textContent=n?n+' pending':'';t.style.display=n?'':'none'}}
+function pcUpd(){const b=document.getElementById('pcHome');if(!b)return;const u=window.RDL_ROLE==='user';b.style.display=u?'':'none';if(!u)return;let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}if(raw===pcUpd._raw&&pcUpd._n!=null)var n=pcUpd._n;else{const L=ld();var n=(L.dr||[]).length+(L.sd||[]).length;pcUpd._raw=raw;pcUpd._n=n}const t=document.getElementById('pcTag');if(t){t.textContent=n?n+' pending':'';t.style.display=n?'':'none'}}
 {const b=document.getElementById('pcHome');if(b){b.onclick=()=>{window.RDL.pcHome=1;window.RDL.openUpload()};pcUpd();setInterval(pcUpd,1500)}}
 window.RDL.openUpload=()=>{if(window.RDL_ROLE==='admin'){const hb=document.querySelector('.nav button[data-p="home"]');if(hb)hb.click();return}buildUpload();document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));$('#upl').classList.add('on');const nb=$('.nav button[data-p="more"]');if(nb)nb.classList.add('on');window.scrollTo(0,0)};
 /* after midnight the previous day's data leaves the posting pages (also while the app stays open) */
@@ -5842,9 +5842,13 @@ const dd=s=>{if(!s)return '—';const d=new Date(s+'T00:00:00');return pad(d.get
 const ld=()=>{try{return JSON.parse(localStorage.getItem(LK))||{rv:[],dz:[]}}catch(e){return{rv:[],dz:[]}}};
 const uid=b=>[b.bill,b.co,b.cu].join('|');
 const coName=c=>R.coName(c);
-function records(w){
+/* send122 speed: the report used to re-read and re-parse the whole ledger (and rebuild every row) each time it was opened or filtered. Now read-only copies are cached until the ledger / SAP data / depot filter changes. Editing code still uses ld() (fresh copy). */
+let _lr=null,_lrRaw=null;const ldR=()=>{let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}if(_lr&&raw===_lrRaw)return _lr;_lr=ld();_lrRaw=raw;return _lr};
+let _rc={};const records=w=>{let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}const m=R.master,k=w+'|'+t0k()+'|'+(m?(m.at||0)+':'+(m.out?m.out.length:0):'-')+'|'+(RDLDEPOT.selArr?String(RDLDEPOT.selArr()):'');const c=_rc[w];if(c&&c.k===k&&c.raw===raw&&c.m===m)return c.v.slice();const v=records0(w);_rc[w]={k:k,raw:raw,m:m,v:v};return v.slice()};
+const t0k=()=>ymd(new Date());
+function records0(w){
   if(w==='a')return records('s').map(r=>({...r,kd:'RV'})).concat(records('c').map(r=>({...r,kd:'DZ'})));
-  const L=RDLDEPOT.fl(ld()),m=R.master,map=new Map(),t=ymd(new Date());(m?m.out:[]).forEach(b=>map.set(uid(b),b));
+  const L=RDLDEPOT.fl(ldR()),m=R.master,map=new Map(),t=ymd(new Date());(m?m.out:[]).forEach(b=>map.set(uid(b),b));
   /* rows that came from the SAP database file (not posted inside this app): RV = sales bills, DZ = receipts */
   const mine=new Set((L.rv||[]).map(uid)),dbRows=k=>(m?m.out:[]).filter(b=>!mine.has(uid(b))&&String(b.doc||'').trim().toUpperCase()===k);
   if(w==='s')return(L.rv||[]).map(r=>{const b=map.get(uid(r))||r,col=+b.collected||0,tds=+b.tds||0,bal=Math.max(0,(+r.amt||0)-col-tds);
