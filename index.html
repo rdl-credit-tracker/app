@@ -15347,6 +15347,17 @@ margin-left:calc(-12px * var(--bz,1))!important;
 margin-right:calc(-12px * var(--bz,1))!important;
 margin-top:calc(-1 * var(--bz,1) * (12px + env(safe-area-inset-top,0px)))!important}
 }
+/* Blend with the phone's system bars (both are #0b3d91 = theme-color). Header starts exactly in that colour and eases into its
+   normal gradient; the nav ends exactly in that colour at the bottom. Change the two #0b3d91 values together with the theme-color meta. */
+@media(max-width:999px){
+html body .hdr{
+background:
+linear-gradient(180deg,#0b3d91 0,#0b3d91 calc(env(safe-area-inset-top,0px) + 6px),#0b3d91e6 calc(env(safe-area-inset-top,0px) + 14px),#0b3d9199 calc(env(safe-area-inset-top,0px) + 28px),#0b3d9144 calc(env(safe-area-inset-top,0px) + 44px),#0b3d9100 calc(env(safe-area-inset-top,0px) + 62px)),
+linear-gradient(100deg,#0a3a9a,#0a7fc4 60%,#12b5b0)!important;
+box-shadow:0 12px 20px -8px #0a49b599,0 3px 5px #0a2f8a2e!important}
+html body .hdr::before{display:none!important}
+html body .nav>div:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e)::before{background:linear-gradient(#0d3a94 0,#082a72 58%,#0b3d91 100%)}
+}
 </style>
 </body>
 </html>
