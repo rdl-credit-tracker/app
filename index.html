@@ -11418,7 +11418,7 @@ later();setTimeout(later,800);
 <style id="rdl-panel-ui">
 /* ===== search / filter panels: compact + polished (every page) ===== */
 html body :is(.od-filters,.rg-panel){position:relative;overflow:hidden;padding:11px 11px 10px!important;border:1px solid #d3e2f8!important;border-radius:16px!important;background:linear-gradient(180deg,#ffffff 0%,#f2f7ff 100%)!important;box-shadow:0 6px 16px -8px #0a3a9a40,0 1px 3px #0a3a9a14!important;margin-bottom:10px!important}
-html body :is(.od-filters,.rg-panel)::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#0a49b5,#1a73e8 55%,#16b8c4);pointer-events:none}
+html body :is(.od-filters,.rg-panel)::before{content:none!important;display:none!important}
 html body :is(.od-filters,.rg-panel) label.od-label{display:flex!important;align-items:center;gap:6px;font-size:11px!important;font-weight:800!important;letter-spacing:.35px;text-transform:uppercase;color:#0a49b5!important;margin:9px 0 3px!important}
 html body :is(.od-filters,.rg-panel) label.od-label::before{content:"";width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#16b8c4);flex:none}
 html body :is(.od-filters,.rg-panel)>.od-label:first-child{margin-top:2px!important}
@@ -15377,5 +15377,6 @@ html body .hdr .logo{padding:1px!important;background:conic-gradient(from 210deg
 html body .hdr>.ib{background:linear-gradient(150deg,#16418f,#082a72)!important;border:1px solid #ffffff40!important;box-shadow:0 3px 0 #061f5c,0 5px 8px -3px #021a52aa!important}
 html body .hdr>.ib svg{fill:#fff!important}
 </style>
+<style id="nav-icon-hdr-color">@media(max-width:999px){html body .nav button:not([data-p="home"])>span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){background:linear-gradient(150deg,#16418f,#082a72)!important;border:1px solid #ffffff40!important;box-shadow:0 3px 0 #061f5c,0 5px 8px -3px #021a52aa!important}html body .nav button[data-p="home"]>span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){background:linear-gradient(150deg,#16418f,#082a72) padding-box,linear-gradient(135deg,#d9fbff,#4de3ff 50%,#d9fbff) border-box!important;box-shadow:0 3px 0 #061f5c,0 5px 8px -3px #021a52aa,0 0 7px #4de3ffcc,0 0 16px #27c4e899!important}html body .nav button>span svg:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){color:#fff!important}}</style>
 </body>
 </html>
