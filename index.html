@@ -1905,7 +1905,7 @@ html body .nav button.on:not(#_a):not(#_b):not(#_c){color:#0a3fa8!important}
 html body .nav button[data-p="home"]:not(#_a):not(#_b):not(#_c){transform:translateY(-22px)!important;height:auto!important;color:#0a3fa8!important;gap:8px!important;padding-bottom:0!important}
 html body .nav button[data-p="home"]>span:not(#_a):not(#_b):not(#_c){width:56px!important;height:56px!important;border-radius:50%!important;background:linear-gradient(135deg,#0a3fa8,#12a3c4)!important;color:#fff!important;display:flex!important;align-items:center;justify-content:center;box-shadow:0 0 0 6px #e0eafa,0 8px 16px #0a3fa855!important}
 html body .nav button[data-p="home"] svg:not(#_a):not(#_b):not(#_c){width:27px!important;height:27px!important}
-}</style></head>
+}</style><style id="cu-v2">html body #customer .cu-head:not(#_a):not(#_b):not(#_c){display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 6px!important;padding:0 0 6px!important}html body #customer .cu-head h2:not(#_a):not(#_b):not(#_c){font-size:18px!important;font-weight:900!important;color:#0a3fa8!important;flex:1!important;margin:0!important}html body #customer .cu-count:not(#_a):not(#_b):not(#_c){font-size:12px!important;padding:3px 10px!important}html body #customer .cu-search:not(#_a):not(#_b):not(#_c){height:30px!important;padding:0 84px 0 14px!important;border-radius:99px!important;font-size:11.5px!important}html body #customer .cu-mic:not(#_a):not(#_b):not(#_c){width:28px!important;height:28px!important}html body #customer .cu-mic svg:not(#_a):not(#_b):not(#_c){width:15px!important;height:15px!important}html body #customer .cu-x:not(#_a):not(#_b):not(#_c){right:42px!important}html body #customer .cu-az:not(#_a):not(#_b):not(#_c){gap:3px!important;padding:5px 2px 6px!important;margin:0 0 2px!important}html body #customer .cu-azb:not(#_a):not(#_b):not(#_c){width:20px!important;height:20px!important;border-radius:6px!important;font-size:9.5px!important;box-shadow:none!important}html body #customer .cu-azb.on:not(#_a):not(#_b):not(#_c){box-shadow:0 0 0 2px #fff,0 0 0 4px #0a5fd6!important;transform:none!important}html body #customer .cu-sum:not(#_a):not(#_b):not(#_c){display:grid!important;grid-template-columns:1.4fr 1.2fr .8fr;border-top:3px solid #0a3fa8;border-bottom:1px solid #cfd9ea;margin:4px 0 0}html body #customer .cu-sum>div:not(#_a):not(#_b):not(#_c){padding:5px 8px;border-left:1px solid #dfe8f6}html body #customer .cu-sum>div:first-child:not(#_a):not(#_b):not(#_c){border-left:0;padding-left:2px}html body #customer .cu-sum small:not(#_a):not(#_b):not(#_c){display:block;font-size:11px;font-weight:800;color:#51648a}html body #customer .cu-sum b:not(#_a):not(#_b):not(#_c){font-size:12.5px;font-weight:900;color:#0b1f4d;white-space:nowrap}html body #customer .cu-sum .bl b:not(#_a):not(#_b):not(#_c){color:#0a3fa8}html body #customer .cu-sum .r b:not(#_a):not(#_b):not(#_c){color:#c4203d}html body #customer .cu-card:not(#_a):not(#_b):not(#_c){background:none!important;border:0!important;border-bottom:1px solid #dfe8f6!important;border-radius:0!important;box-shadow:none!important;padding:8px 0 7px!important;margin:0!important}html body #customer .cu-dp:not(#_a):not(#_b):not(#_c){font-size:8.5px!important;font-weight:800!important;color:#0b7a6a!important;letter-spacing:.3px;text-transform:uppercase}html body #customer .cu-name:not(#_a):not(#_b):not(#_c){font-size:12.5px!important;font-weight:900!important;color:#0b1f4d!important}html body #customer .cu-sub:not(#_a):not(#_b):not(#_c){font-size:9.5px!important;font-weight:700!important;color:#6b7c9c!important}html body #customer .cu-amt b:not(#_a):not(#_b):not(#_c){font-size:12.5px!important;font-weight:900!important;color:#0a3fa8!important}html body #customer .cu-amt small:not(#_a):not(#_b):not(#_c){font-size:8.5px!important;color:#6b7c9c!important;font-weight:700!important}html body #customer .cu-chips:not(#_a):not(#_b):not(#_c){margin-top:3px!important;gap:5px!important}html body #customer .cu-chip:not(#_a):not(#_b):not(#_c){font-size:8.5px!important;padding:1px 9px!important;font-weight:800!important}</style></head>
 <body>
 <script>
 /* ===== ERROR NET: if some code breaks, the person sees a small message with a Reload button instead of a silent white / frozen screen.
@@ -4581,13 +4581,15 @@ function openDetail(c){
 function openOverdue(c){keep=true;window.RDL.openOverdueFor(c.code,backToList)}
 function render(){
   const P=$('#customer'),all=customers();P.textContent='';
-  const head=el('div','cu-head'),h=el('h2',null,'Customers');h.style.cssText='font-size:21px;font-weight:800';
+  const head=el('div','cu-head st-top'),h=el('h2',null,'Customers');
+  {const bb=el('button');bb.type='button';bb.setAttribute('aria-label','Back');bb.innerHTML='<svg class="bk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12h-15M10.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';bb.onclick=()=>{const hb=document.querySelector('.nav button[data-p="home"]');if(hb)hb.click()};head.appendChild(bb)}
   head.appendChild(h);const cnt=el('span','cu-count',all?all.length+' customers':'0');head.appendChild(cnt);P.appendChild(head);
+  const sumEl=el('div','cu-sum');
   if(!all){P.appendChild(el('div','cu-empty','Upload the database from Settings to see customers.'));return}
   const box=el('div','cu-sbox'),q=el('input','cu-search'),mic=el('button','cu-mic'),clr=el('button','cu-x','×'),hint=el('div','cu-hint');
   q.placeholder='Search or speak a customer name or depot';mic.type='button';clr.type='button';clr.style.display='none';mic.setAttribute('aria-label','Voice search');clr.setAttribute('aria-label','Clear');
   mic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
-  box.appendChild(q);box.appendChild(clr);box.appendChild(mic);P.appendChild(box);P.appendChild(hint);
+  box.appendChild(q);box.appendChild(clr);box.appendChild(mic);P.appendChild(box);P.appendChild(hint);P.appendChild(sumEl);
    const dpf=el('div','cu-dpf'),DPN=RDLDEPOT.pool();if(DPN.length>1)P.appendChild(dpf);
    function drawDp(){dpf.textContent='';const a=el('button',selDp.length?'':'on','All Depots');a.type='button';a.onclick=()=>{selDp=[];drawDp();draw()};dpf.appendChild(a);DPN.forEach(n=>{const on=selDp.includes(n),b=el('button',on?'on':'',n);b.type='button';b.onclick=()=>{selDp=on?selDp.filter(z=>z!==n):selDp.concat(n);drawDp();draw()};dpf.appendChild(b)})}
   let note='',spoken=false;
@@ -4604,12 +4606,13 @@ function render(){
     clr.style.display=q.value?'':'none';
     if(!listening&&!hint.classList.contains('err')){hint.className='cu-hint';hint.textContent=close?'Showing closest matches for “'+q.value.trim()+'”':(spoken&&k?'Heard: “'+q.value.trim()+'”':'')}
     cnt.textContent=((k||selLetter||selDp.length)?rows.length+' of ':'')+all.length+' customers';L.textContent='';
+    {const ts=rows.reduce((x,c)=>x+(+c.out||0),0),od=rows.reduce((x,c)=>x+(+c.od||0),0);sumEl.textContent='';[['Total outstanding',__m(ts).replace(/\.00\/=$/,''),'bl'],['Overdue',__m(od).replace(/\.00\/=$/,''),od>0?'r':''],['Customers',String(rows.length),'']].forEach(([k,v,c])=>{const d=el('div',c);d.appendChild(el('small',null,k));d.appendChild(el('b',null,v));sumEl.appendChild(d)})}
     if(!rows.length){L.appendChild(el('div','cu-empty','No customers match.'));return rows}
     let cur='';
     rows.forEach(c=>{
       const ch=letterOf(c.name);
       const card=el('div','cu-card'),row=el('div','cu-row');card.onclick=()=>openDetail(c);
-      const main=el('div','cu-main');if(c.dp)main.appendChild(el('div','cu-dp',c.dp));main.appendChild(el('div','cu-name',c.name));
+      const main=el('div','cu-main');if(c.dp&&(window.RDL_ROLE==='admin'||DPN.length>1))main.appendChild(el('div','cu-dp',c.dp));main.appendChild(el('div','cu-name',c.name));
       main.appendChild(el('div','cu-sub','Code: '+c.code+' • '+c.cos.size+(c.cos.size===1?' company':' companies')));
       const amt=el('div','cu-amt');amt.appendChild(el('small',null,'Outstanding'));amt.appendChild(el('b',null,__m(c.out)));
       row.appendChild(main);row.appendChild(amt);card.appendChild(row);
