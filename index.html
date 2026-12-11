@@ -15328,5 +15328,11 @@ html body .nav button[data-p="home"]>span:not(#_a):not(#_b):not(#_c):not(#_d):no
 html body .nav button[data-p="home"] svg:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){width:20px!important;height:20px!important}
 html body .nav button[data-p="home"]:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){transform:translateY(-18px)!important}
 }</style>
+<style id="rdl-sticky-hdr">
+/* PHONE ONLY: the header stays frozen at the top; the page content slides up underneath it while scrolling. */
+@media (max-width:999px){
+html body .hdr:not(#_a):not(#_b):not(#_c){position:sticky!important;top:0;z-index:40}
+}
+</style>
 </body>
 </html>
