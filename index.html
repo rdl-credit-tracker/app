@@ -10560,6 +10560,8 @@ window.MRR=(()=>{
   let body=null,flt={dp:'',co:'',st:'',fr:'',to:'',q:''},sel=new Set(),openForm='',syncMsg='',syncing=false,again=false,msgTxt='',msgBad=false,gridBk='',gridCo='',showUsed=false,openRows=new Set();
   const jg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
   const raw=()=>{const o=jg(KEY,null);return{rows:RDL_OWN(Array.isArray(o&&o.rows)?o.rows:[]),depots:Array.isArray(o&&o.depots)?o.depots:[]}};
+  /* হিসাব শুরু ১২ Dec 2026 থেকে: এর আগের তারিখের এন্ট্রি ধরা হয় না (MR বসানো থাকলে থাকবে) */
+  const START='2026-12-12';
   const loadAll=()=>raw().rows,load=()=>raw().rows.filter(r=>!r.del);
   const wr=(rows,depots)=>{try{localStorage.setItem(KEY,JSON.stringify({rows,depots:depots||depotsOf()}));return true}catch(e){alert('Could not save — storage is full.');return false}};
   const canEdit=()=>window.RDL_ROLE!=='admin';
@@ -10587,7 +10589,10 @@ window.MRR=(()=>{
       wr(Object.keys(m).map(k=>m[k]),j.depots||[]);syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
     }).catch(e=>{syncMsg='Not synced — saved on this device, will retry'}).then(()=>{syncing=false;if(again){again=false;return sync()}draw()});
   }
-  const save=(arr)=>{RDL_TAG(arr);const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();arr.forEach(b=>{b.ts=t;m[b.id]=b});const ok=wr(Object.keys(m).map(k=>m[k]));if(ok)sync();return ok};
+  const myName=()=>{try{return String(JSON.parse(localStorage.getItem('rdlgate.session')).name||'').trim()}catch(e){return''}};
+  const userName=e=>{try{const m=JSON.parse(localStorage.getItem('rdlgate.umap')||'{}');const x=m[e]||m[String(e||'').toLowerCase()];return(x&&x.name)||e||''}catch(x){return e||''}};
+  const cbOf=r=>r.cb||(canEdit()?myName():(r.by?userName(r.by):''));
+  const save=(arr)=>{RDL_TAG(arr);if(canEdit()){const n=myName();arr.forEach(b=>{if(!b.cb&&n&&b.src!=='x')b.cb=n;else if(!b.cb&&n)b.cb=n})}const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();arr.forEach(b=>{b.ts=t;m[b.id]=b});const ok=wr(Object.keys(m).map(k=>m[k]));if(ok)sync();return ok};
   /* ---------- data from the app ---------- */
   const custMap=()=>{const m={byName:{},byCode:{}};try{const M=(window.RDL&&RDL.master)||{};(M.out||[]).concat(M.cr||[]).forEach(x=>{if(!x)return;const c=String(x.cu||'');if(!c)return;const nm=x.nm||x.n||'';if(!m.byCode[c])m.byCode[c]={cu:c,nm:nm,dp:x.dp||''};if(nm&&!m.byName[nrm(nm)])m.byName[nrm(nm)]=m.byCode[c]})}catch(e){}return m};
   const qcAll=()=>{const L=jg('rdl.ledger.v1',{})||{};const out=[];[['dr',L.dr],['dz',L.dz]].forEach(([k,a])=>(a||[]).forEach(e=>{if(!e||!(+e.col>0))return;const co=CMAP[String(e.co)]||String(e.co||'');out.push({src:k,d:e.dcr||e.date||e.pdt||e.ds||'',cu:String(e.cu||''),nm:e.nm||'',co,amt:+e.col||0,ty:e.type||'Cash',ref:e.ref||'',bk:e.bk||'',rd:e.rd||''})}));return out};
@@ -10600,16 +10605,18 @@ window.MRR=(()=>{
   /* creates the automatic rows (same id on every phone, so nothing doubles) */
   function auto(){
     if(!canEdit())return;
-    const have={};loadAll().forEach(r=>have[r.id]=r);const add=[],cm=custMap();
+    /* একবার: আগের সব MR Register তথ্য মুছে নতুন করে শুরু (প্রতিটি ডিভাইসে নিজের এন্ট্রি) */
+    try{if(!localStorage.getItem('rdl.mrr.reset1')){const all=loadAll().filter(r=>!r.del);if(all.length){all.forEach(r=>{r.del=1});save(all)}localStorage.setItem('rdl.mrr.reset1','1')}}catch(e){}
+    const have={};loadAll().forEach(r=>{if(!r.del)have[r.id]=r});const add=[],cm=custMap();
     const qc=qcAll(),cash={};
-    qc.forEach(q=>{if(q.ty!=='Cash'||!q.d||!q.cu)return;const k=q.d+'|'+q.cu+'|'+q.co;(cash[k]||(cash[k]={d:q.d,cu:q.cu,nm:q.nm,co:q.co,amt:0})).amt+=q.amt});
+    qc.forEach(q=>{if(q.ty!=='Cash'||!q.d||!q.cu||q.d<START)return;const k=q.d+'|'+q.cu+'|'+q.co;(cash[k]||(cash[k]={d:q.d,cu:q.cu,nm:q.nm,co:q.co,amt:0})).amt+=q.amt});
     Object.keys(cash).forEach(k=>{const c=cash[k],id='q|'+k,r=have[id],amt=Math.round(c.amt*100)/100;
       if(!r){const cu=cm.byCode[c.cu];add.push({id,dp:defDp(cu&&cu.dp),d:c.d,src:'qc',co:c.co,cu:c.cu,nm:c.nm,amt,ty:'Cash',ref:'',bank:'',bk:'',mr:'',cb:'',rb:'',st:'Issued',rs:'',q:1})}
       else if(!r.del&&r.src==='qc'&&Math.abs((+r.amt||0)-amt)>0.004){r.amt=amt;add.push(r)}});
-    coAll().forEach(c=>{if(!c.cu)return;const k=c.d+'|'+c.cu+'|'+c.co,id='c|'+k;if(have[id])return;
+    coAll().forEach(c=>{if(!c.cu||c.d<START)return;const k=c.d+'|'+c.cu+'|'+c.co,id='c|'+k;if(have[id])return;
       const gap=Math.round((c.amt-(cash[k]?cash[k].amt:0))*100)/100;if(!(gap>0.5))return;
       const cu=cm.byCode[c.cu];add.push({id,dp:defDp((cu&&cu.dp)||c.dp),d:c.d,src:'co',co:c.co,cu:c.cu,nm:c.nm||(cu&&cu.nm)||'',amt:gap,ty:'',ref:'',bank:'',bk:'',mr:'',cb:'',rb:'',st:'Issued',rs:'',q:0})});
-    if(add.length){RDL_TAG(add);const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();add.forEach(b=>{b.ts=t;m[b.id]=b});if(wr(Object.keys(m).map(k=>m[k])))sync()}
+    if(add.length){RDL_TAG(add);{const n=myName();if(n)add.forEach(b=>{if(!b.cb)b.cb=n})}const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();add.forEach(b=>{b.ts=t;m[b.id]=b});if(wr(Object.keys(m).map(k=>m[k])))sync()}
     /* Quick Collection-এ cheque/BEFTN এন্ট্রি হলে নিজে থেকে type, number, bank বসে */
     const fill=[];load().forEach(r=>{if(r.st==='Issued'&&r.src==='co'&&!r.del&&!r.q){const c=cand(r);if(c.length){r.ty=c[0].ty;r.ref=[...new Set(c.map(x=>x.ref).filter(Boolean))].join(', ');r.bank=(c.find(x=>x.bk)||{}).bk||r.bank||'';r.q=1;fill.push(r)}}});
     if(fill.length)save(fill);
@@ -10699,7 +10706,7 @@ window.MRR=(()=>{
     return w}
   function download(rows){
     const head=['Serial No','Date','MR Book No','MR No','Customer Code','Customer Name','Amount','Payment Type','Cheque No','Bank Name','Collected By','Received By','Company','Status','Reason','Depot'];
-    const data=rows.slice().sort((a,b)=>a.d===b.d?0:(a.d<b.d?-1:1)).map((r,i)=>[i+1,r.d,r.bk===''?'':+r.bk,r.mr===''?'':+r.mr,r.cu||'',r.nm||'',+r.amt||0,r.ty||'',r.ref||'',r.bank||'',r.cb||'',r.rb||'',r.co||'',r.st||'Issued',r.rs||'',r.dp||'']);
+    const data=rows.slice().sort((a,b)=>a.d===b.d?0:(a.d<b.d?-1:1)).map((r,i)=>[i+1,r.d,r.bk===''?'':+r.bk,r.mr===''?'':+r.mr,r.cu||'',r.nm||'',+r.amt||0,r.ty||'',r.ref||'',r.bank||'',cbOf(r),r.rb||'',r.co||'',r.st||'Issued',r.rs||'',r.dp||'']);
     xlsxTable('Money Receipt Register',head,data).then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Money_Receipt_Register_'+iso()+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}).catch(()=>say('Excel বানানো যায়নি।',true))}
   function draw(){
     if(!body)return;body.textContent='';names();banks();
@@ -10754,7 +10761,7 @@ window.MRR=(()=>{
             cell('',rf);cell('',bk)}
           const cb=inp('text',r.cb,'Collected by'),rb=inp('text',r.rb,'Received by');cb.setAttribute('list','mrr-names');rb.setAttribute('list','mrr-names');cb.classList.add('mrr-s');rb.classList.add('mrr-s');
           if(ce){cb.onchange=()=>setField(r.id,'cb',cb.value.trim());rb.onchange=()=>setField(r.id,'rb',rb.value.trim())}else{cb.readOnly=rb.readOnly=true}
-          cell('',cb);cell('',rb);
+          if(!canEdit()){cb.value=cbOf(r);cb.readOnly=true;cell('',cb)}cell('',rb);
           if(ce&&stt==='info')cell('',btn('তথ্য বসান',()=>applyQC(r.id),'p'));
           ln.appendChild(amt);card.appendChild(ln)});
         if(ce){const n1=g.rows.filter(r=>r.mr===''&&sg[r.id]).length;if(n1)card.appendChild(btn('এই কাস্টমারের MR নিশ্চিত করুন ('+n1+')',()=>confirmMR(g.rows,suggest()),'p'))}
