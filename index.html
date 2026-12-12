@@ -1966,6 +1966,17 @@ html body .pg.qk-on .qkf-s>.st-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){
 #mrr .mrr-lm .mrr-b{height:28px;padding:0 12px;font-size:12px}#mrr .mrr-lm .mrr-tg{margin-left:auto;background:none;color:#9aaccb;padding:0 8px}
 #mrr .mrr-dt{margin-top:6px;font-size:12px;font-weight:700;color:#51648a}
 #mrr .mrr-cu>.mrr-b{margin:8px 0 2px;width:100%}
+#mrr .mrr-tot{color:#c4203d!important}
+#mrr .mrr-ln{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;padding:6px 0;border-bottom:1px solid #d3dff3;margin-bottom:8px}
+#mrr .mrr-ln .mrr-c{flex:0 0 auto}#mrr .mrr-ln .co{min-width:54px;color:#0a3fa8;font-size:14px}
+#mrr .mrr-ln .mrr-pill{padding:2px 8px;font-size:11px}
+#mrr .mrr-ln .mrr-mr{padding:3px 8px;font-size:11.5px}
+#mrr .mrr-ln .mrr-tx{font-size:12px;font-weight:800;color:#51648a;min-width:44px}
+#mrr .mrr-ln .mrr-in.mrr-s{height:24px;font-size:11.5px;padding:0 7px;border-radius:6px;width:118px}
+#mrr .mrr-ln select.mrr-s{width:78px}
+#mrr .mrr-ln .mrr-lamt{display:none}
+#mrr .mrr-ln .mrr-b{height:24px;padding:0 10px;font-size:11.5px}
+@media(min-width:1000px){#mrr .mrr-ln{flex-wrap:nowrap;overflow-x:auto}#mrr .mrr-ln .mrr-in.mrr-s{flex:1 1 90px;min-width:90px;width:auto}#mrr .mrr-ln select.mrr-s{flex:0 0 78px;min-width:78px}}
 #mrr .mrr-grid{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 4px}
 #mrr .mrr-grid span{min-width:36px;text-align:center;font-size:11px;font-weight:800;padding:3px 2px;border-radius:5px;border:1px dashed #b9c6de;color:#8394b3}
 #mrr .mrr-grid .c-g{background:#dcf5ea;border:1px solid #0e8f63;color:#0e8f63}#mrr .mrr-grid .c-o{background:#fff0cf;border:1px solid #d98a00;color:#a86a00}#mrr .mrr-grid .c-x{background:#e5e7eb;border:1px solid #9ca3af;color:#6b7280}#mrr .mrr-grid .c-r{background:#fde8ec;border:1px solid #c4203d;color:#c4203d}
@@ -10599,8 +10610,13 @@ window.MRR=(()=>{
       const gap=Math.round((c.amt-(cash[k]?cash[k].amt:0))*100)/100;if(!(gap>0.5))return;
       const cu=cm.byCode[c.cu];add.push({id,dp:defDp((cu&&cu.dp)||c.dp),d:c.d,src:'co',co:c.co,cu:c.cu,nm:c.nm||(cu&&cu.nm)||'',amt:gap,ty:'',ref:'',bank:'',bk:'',mr:'',cb:'',rb:'',st:'Issued',rs:'',q:0})});
     if(add.length){RDL_TAG(add);const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();add.forEach(b=>{b.ts=t;m[b.id]=b});if(wr(Object.keys(m).map(k=>m[k])))sync()}
+    /* Quick Collection-এ cheque/BEFTN এন্ট্রি হলে নিজে থেকে type, number, bank বসে */
+    const fill=[];load().forEach(r=>{if(r.st==='Issued'&&r.src==='co'&&!r.del&&!r.q){const c=cand(r);if(c.length){r.ty=c[0].ty;r.ref=[...new Set(c.map(x=>x.ref).filter(Boolean))].join(', ');r.bank=(c.find(x=>x.bk)||{}).bk||r.bank||'';r.q=1;fill.push(r)}}});
+    if(fill.length)save(fill);
   }
-  const cand=r=>qcAll().filter(q=>q.ty!=='Cash'&&q.d===r.d&&q.cu===r.cu&&q.co===r.co);
+  const cand=r=>{if(r.src!=='co')return[];const all=qcAll().filter(q=>q.ty!=='Cash'&&q.co===r.co&&(q.cu===r.cu||(r.nm&&nrm(q.nm)===nrm(r.nm))));
+    const ex=all.filter(q=>q.d===r.d);if(ex.length)return ex;
+    const am=all.filter(q=>Math.abs(q.amt-(+r.amt||0))<0.51);return am};
   const state=r=>{if(r.st&&r.st!=='Issued')return 'sp';if(r.src==='qc'||r.q)return r.mr?'ok':'mrw';if(cand(r).length)return 'info';return r.mr?'red':'wait'};
   function applyQC(id){const r=loadAll().find(x=>x.id===id);if(!r)return;const c=cand(r);if(!c.length){say('Quick Collection-এ এখনো এন্ট্রি নেই।',true);return}
     r.ty=c[0].ty;r.ref=[...new Set(c.map(x=>x.ref).filter(Boolean))].join(', ');r.bank=(c.find(x=>x.bk)||{}).bk||r.bank||'';r.q=1;if(save([r])){say('তথ্য বসানো হয়েছে।');draw()}}
@@ -10716,29 +10732,31 @@ window.MRR=(()=>{
       G.forEach(g=>{
         g.rows.sort((a,b)=>COS.findIndex(c=>c.indexOf(a.co+'(')===0)-COS.findIndex(c=>c.indexOf(b.co+'(')===0));
         const card=ie('div');card.className='mrr-cu';
-        const h=ie('div');h.className='mrr-ch';h.appendChild(ie('b',null,g.nm||g.cu));h.appendChild(ie('span',null,g.cu+' • '+fd(g.d)));const tot=ie('b',null,money(g.rows.reduce((a,r)=>a+r.amt,0)));tot.className='mrr-amt';h.appendChild(tot);card.appendChild(h);
+        const h=ie('div');h.className='mrr-ch';h.appendChild(ie('b',null,g.nm||g.cu));h.appendChild(ie('span',null,g.cu+' • '+fd(g.d)));const tot=ie('b',null,money(g.rows.reduce((a,r)=>a+r.amt,0)));tot.className='mrr-amt mrr-tot';h.appendChild(tot);card.appendChild(h);
         g.rows.forEach(r=>{const stt=state(r),ln=ie('div');ln.className='mrr-ln s-'+stt;
-          const top=ie('div');top.className='mrr-lt';top.appendChild(ie('b',null,r.co));
-          const p=ie('em',null,stt==='info'?'তথ্য পাওয়া গেছে':(r.src==='qc'||r.q)?'QC হয়েছে ✓':'QC হয়নি');p.className='mrr-pill '+(stt==='info'?'b':(r.src==='qc'||r.q)?'g':'r');top.appendChild(p);{const m=ie('em',null,r.mr!==''?'MR হয়েছে':'MR বাকি');m.className='mrr-pill '+(r.mr!==''?'g':'o');top.appendChild(m)}
-          if(r.ty)top.appendChild(ie('span',null,r.ty));
-          const am=ie('b',null,money(r.amt));am.className='mrr-amt';top.appendChild(am);ln.appendChild(top);
-          const mid=ie('div');mid.className='mrr-lm';
+          const cell=(c,el_)=>{el_.classList.add('mrr-c');if(c)el_.classList.add(c);ln.appendChild(el_);return el_};
+          const amt=ie('b',null,money(r.amt));amt.className='mrr-lamt';
+          cell('co',ie('b',null,r.co));
+          const qd=(r.src==='qc'||r.q),p=ie('em',null,stt==='info'?'তথ্য পাওয়া গেছে':(qd?'QC হয়েছে ✓':'QC হয়নি'));p.className='mrr-pill '+(stt==='info'?'b':qd?'g':'r');cell('',p);
+          const m=ie('em',null,r.mr!==''?'MR হয়েছে':'MR হয়নি');m.className='mrr-pill '+(r.mr!==''?'g':'o');cell('',m);
           const sgi=sg[r.id];let chip;
           if(r.mr!==''){chip=ie('span',null,'Book '+r.bk+' • MR '+r.mr);chip.className='mrr-mr ok'}
-          else if(sgi){chip=ie('span',null,'Book '+sgi.bk+' • MR '+sgi.mr+'  (নতুন)');chip.className='mrr-mr new'}
+          else if(sgi){chip=ie('span',null,'Book '+sgi.bk+' • MR '+sgi.mr+' (নতুন)');chip.className='mrr-mr new'}
           else{chip=ie('span',null,'In Use বই নেই');chip.className='mrr-mr no'}
           if(ce){chip.style.cursor='pointer';chip.title='নম্বর নিজে বদলাতে চাপুন';chip.onclick=()=>{sel.clear();sel.add(r.id);openForm='a';draw();window.scrollTo(0,0)}}
-          mid.appendChild(chip);
-          if(ce&&stt==='info'){mid.appendChild(btn('তথ্য বসান',()=>applyQC(r.id),'p'))}
-          const tg=btn(openRows.has(r.id)?'▲':'▼',()=>{openRows.has(r.id)?openRows.delete(r.id):openRows.add(r.id);draw()});tg.className+=' mrr-tg';mid.appendChild(tg);ln.appendChild(mid);
-          if(openRows.has(r.id)){const dt=ie('div');dt.className='mrr-dt';
-            if(ce&&r.src==='co'&&!r.q){const ty=sel1([['','Type'],'Cash','Cheque','BEFTN'],r.ty),rf=inp('text',r.ref,'Cheque / BEFTN no'),bk=inp('text',r.bank,'Bank name');bk.setAttribute('list','mrr-banks');ty.classList.add('mrr-ty');if(r.ty)ty.classList.add('has');
-              ty.onchange=()=>setField(r.id,'ty',ty.value);rf.onchange=()=>setField(r.id,'ref',rf.value.trim());bk.onchange=()=>setField(r.id,'bank',bk.value.trim());const g2=ie('div');g2.className='mrr-g';g2.append(ty,rf,bk);dt.appendChild(g2)}
-            else if(r.ref||r.bank){dt.appendChild(ie('div',null,[r.ref?'No: '+r.ref:'',r.bank?'Bank: '+r.bank:''].filter(Boolean).join(' • ')))}
-            const g3=ie('div');g3.className='mrr-g';const cb=inp('text',r.cb,'Collected by');cb.setAttribute('list','mrr-names');const rb=inp('text',r.rb,'Received by');rb.setAttribute('list','mrr-names');
-            if(ce){cb.onchange=()=>setField(r.id,'cb',cb.value.trim());rb.onchange=()=>setField(r.id,'rb',rb.value.trim())}else{cb.readOnly=rb.readOnly=true}
-            g3.append(cb,rb);dt.appendChild(g3);ln.appendChild(dt)}
-          card.appendChild(ln)});
+          cell('',chip);
+          const editT=ce&&r.src==='co'&&!r.q;
+          if(editT){const ty=sel1([['','Type'],'Cash','Cheque','BEFTN'],r.ty);ty.classList.add('mrr-ty','mrr-s');if(r.ty)ty.classList.add('has');ty.onchange=()=>{setField(r.id,'ty',ty.value);draw()};cell('',ty)}
+          else cell('',ie('span',null,r.ty||'—')).classList.add('mrr-tx');
+          if(r.ty&&r.ty!=='Cash'){
+            const rf=inp('text',r.ref,'Cheque / BEFTN no'),bk=inp('text',r.bank,'Bank name');bk.setAttribute('list','mrr-banks');rf.classList.add('mrr-s');bk.classList.add('mrr-s');
+            if(ce){rf.onchange=()=>setField(r.id,'ref',rf.value.trim());bk.onchange=()=>setField(r.id,'bank',bk.value.trim())}else{rf.readOnly=bk.readOnly=true}
+            cell('',rf);cell('',bk)}
+          const cb=inp('text',r.cb,'Collected by'),rb=inp('text',r.rb,'Received by');cb.setAttribute('list','mrr-names');rb.setAttribute('list','mrr-names');cb.classList.add('mrr-s');rb.classList.add('mrr-s');
+          if(ce){cb.onchange=()=>setField(r.id,'cb',cb.value.trim());rb.onchange=()=>setField(r.id,'rb',rb.value.trim())}else{cb.readOnly=rb.readOnly=true}
+          cell('',cb);cell('',rb);
+          if(ce&&stt==='info')cell('',btn('তথ্য বসান',()=>applyQC(r.id),'p'));
+          ln.appendChild(amt);card.appendChild(ln)});
         if(ce){const n1=g.rows.filter(r=>r.mr===''&&sg[r.id]).length;if(n1)card.appendChild(btn('এই কাস্টমারের MR নিশ্চিত করুন ('+n1+')',()=>confirmMR(g.rows,suggest()),'p'))}
         list.appendChild(card)});
       if(SP.length){const h=ie('div',null,'Cancelled / Torn / Lost');h.className='mrb-sec';h.style.fontSize='15px';list.appendChild(h);
