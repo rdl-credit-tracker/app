@@ -1886,7 +1886,51 @@ new MutationObserver(go).observe(document.documentElement,{childList:true,subtre
 #mrb .mrb-pill{display:inline-block;padding:1px 10px;border-radius:99px;background:#eef3fb;font-size:12px}
 #mrb .mrb-sec{flex-wrap:wrap}#mrb .mrb-sec>span{white-space:nowrap}#mrb .mrb-sync{flex:1 1 auto;min-width:0;font-size:10px}
 @media(max-width:999px){#mrb .mrb-form{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}#mrb .mrb-top,#mrb .mrb-list,#mrb .mrb-row{display:contents}#mrb .mrb-act,#mrb .mrb-form>div:last-child{grid-column:1/-1}#mrb .mrb-row>button{grid-column:1/-1;justify-self:end;width:auto!important;height:24px!important;padding:0 12px!important;margin-top:-2px}}
-</style><style id="rcr-css2">
+</style><style id="mrr-css">
+#mrr .mrr-sum{display:grid;grid-template-columns:repeat(4,1fr)}
+#mrr .mrr-al{font-size:12.5px;font-weight:800;padding:6px 8px;margin:4px 0;border-radius:8px}
+#mrr .mrr-al.r{background:#fde8ec;color:#c4203d;border-left:4px solid #c4203d}
+#mrr .mrr-al.y{background:#fff4d6;color:#a86a00;border-left:4px solid #d98a00}
+#mrr .mrr-msg{font-size:13px;font-weight:700;min-height:4px}
+#mrr .mrr-flt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#mrr .mrr-flt .mrr-in{width:auto;flex:1 1 120px;height:28px;border-radius:99px;font-size:12px;padding:0 10px}
+#mrr .mrr-in{height:30px;box-sizing:border-box;width:100%;border:1.5px solid #c3d3ec;border-radius:8px;background:#fff;padding:0 9px;font-size:13px;font-weight:700;color:#0b1f4d;min-width:0}
+#mrr .mrr-in::placeholder{font-weight:400;color:#9aaccb}
+#mrr .mrr-b{height:32px;padding:0 14px;border:0;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;background:#e8effb;color:#0a3fa8}
+#mrr .mrr-b.p{background:#0a3fa8;color:#fff}#mrr .mrr-b.o{background:#d98a00;color:#fff}#mrr .mrr-b.d{background:#fde4e4;color:#c4203d;height:26px;font-size:12px;margin-top:4px}
+#mrr .mrr-act2{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}#mrr .mrr-act2 .mrr-b{flex:1 1 140px}
+#mrr .mrr-form{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin:0 0 10px;border-top:3px solid #0a3fa8;padding-top:8px}
+#mrr .mrr-f{display:flex;flex-direction:column;gap:1px;font-size:10.5px;font-weight:800;color:#51648a;min-width:0}
+#mrr .mrr-wide{grid-column:1/-1}#mrr .mrr-act{display:flex;gap:8px}#mrr .mrr-act .mrr-b{flex:1}
+#mrr .mrr-sub{font-size:11.5px;font-weight:700;color:#51648a;margin-top:2px}
+#mrr .mrr-list{border-top:3px solid #0a3fa8}
+#mrr .mrr-row{padding:8px 0;border-bottom:1px solid #dfe8f6}
+#mrr .mrr-row.s-red{border-left:4px solid #c4203d;padding-left:6px}
+#mrr .mrr-row.s-sp{background:#fafafa}
+#mrr .mrr-h{display:flex;align-items:center;gap:8px;font-size:14px;color:#0b1f4d}
+#mrr .mrr-h input{width:18px;height:18px;margin:0}#mrr .mrr-h span{font-size:12px;color:#51648a;font-weight:700}
+#mrr .mrr-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mrr .mrr-amt{margin-left:auto}
+#mrr .mrr-d{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:700;color:#51648a;margin-top:2px;align-items:center}
+#mrr .mrr-pill{font-style:normal;font-size:11px;font-weight:900;padding:1px 9px;border-radius:99px;background:#eef3fb}
+#mrr .mrr-pill.g{background:#dcf5ea;color:#0e8f63}#mrr .mrr-pill.o{background:#fff0cf;color:#a86a00}#mrr .mrr-pill.r{background:#fde8ec;color:#c4203d}#mrr .mrr-pill.b{background:#dbe8ff;color:#0a3fa8}
+#mrr .mrr-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:5px}
+#mrr .mrr-row>.mrr-b{margin-top:6px;width:100%}
+#mrr .mrr-grid{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 4px}
+#mrr .mrr-grid span{min-width:36px;text-align:center;font-size:11px;font-weight:800;padding:3px 2px;border-radius:5px;border:1px dashed #b9c6de;color:#8394b3}
+#mrr .mrr-grid .c-g{background:#dcf5ea;border:1px solid #0e8f63;color:#0e8f63}#mrr .mrr-grid .c-o{background:#fff0cf;border:1px solid #d98a00;color:#a86a00}#mrr .mrr-grid .c-x{background:#e5e7eb;border:1px solid #9ca3af;color:#6b7280}#mrr .mrr-grid .c-r{background:#fde8ec;border:1px solid #c4203d;color:#c4203d}
+#mrr .mrb-sum small{font-size:10.5px}
+.mrr-qcalert{border-left:4px solid #c4203d;background:#fde8ec;color:#c4203d;font-size:12.5px;font-weight:800;padding:6px 10px;margin:0 0 8px;border-radius:8px}
+.mrr-qcalert div{font-weight:700;font-size:12px;color:#8a1a30}
+@media(min-width:1000px){#mrr .mrr-list{display:block}#mrr .mrr-g{max-width:640px}}
+#mrr .mrb-sum{display:grid;border-top:3px solid #0a3fa8;border-bottom:1px solid #cfd9ea;margin:2px 0 4px}
+#mrr .mrb-sum>div{padding:6px 10px;border-left:1px solid #dfe8f6}#mrr .mrb-sum>div:first-child{border-left:0;padding-left:2px}
+#mrr .mrb-sum small{display:block;font-size:11px;font-weight:800;color:#51648a}#mrr .mrb-sum b{font-size:20px;font-weight:900;color:#0b1f4d}
+#mrr .mrb-sum .u b{color:#0e8f63}#mrr .mrb-sum .n b{color:#d98a00}
+#mrr .mrb-sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 0 4px;padding-top:6px;border-top:3px solid #0a3fa8;font-size:17px;font-weight:900;color:#0a3fa8}
+#mrr .mrb-sync{font:700 10px Arial,sans-serif;color:#6b7c9c;font-style:normal;text-align:right;flex:1}
+#mrr .mrb-sec>span{white-space:nowrap}
+</style>
+<style id="rcr-css2">
 #rcr .rcr-top{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:3px solid #0a3fa8;border-bottom:1px solid #cfd9ea;flex-wrap:wrap;margin-bottom:2px}
 #rcr .rcr-top .list-search{order:-1;max-width:130px!important;margin:0!important;height:28px;border-radius:99px;padding:0 10px;font-size:12px;font-weight:700}
 #rcr .rcr-cnt{margin:0;font-size:12.5px}
@@ -4832,6 +4876,7 @@ function manualPage(P,ttl,bk){
     const ty=el('select','list-search');['Cash','Cheque','BEFTN'].forEach(x=>ty.appendChild(new Option(x)));G('Payment type',ty).classList.add('sq-3','pay-t1');
     const rf=el('input','list-search');rf.placeholder='Number (optional)';const rfW=G('Cheque / BEFTN no.',rf,true);
     const rd=el('input','list-search');rd.type='date';rd.max=t0;rd.classList.add('chq-date');rd.addEventListener('click',()=>{if(rd.showPicker){try{rd.showPicker()}catch(e){}}});if(!document.getElementById('chq-date-css')){const cs=document.createElement('style');cs.id='chq-date-css';cs.textContent='@media(min-width:1000px){html body input.chq-date:not(#_a){width:100%!important;min-width:0;box-sizing:border-box;cursor:pointer}}';document.head.appendChild(cs)}const rdW=G('Cheque / BEFTN date',rd,true);rfW.classList.add('sq-3','pay-n');rdW.classList.add('sq-3','pay-d');
+    const bk=el('input','list-search');bk.placeholder='Bank name (optional)';bk.maxLength=60;bk.setAttribute('list','mrr-banks');const bkW=G('Bank name',bk,true);bkW.classList.add('sq-3','pay-b');
     const tx=el('input','list-search');tx.placeholder='Text (optional)';tx.maxLength=120;const txW=G('Text (optional)',tx);txW.style.display='';txW.classList.add('sq-3','pay-x');if(!document.getElementById('pay-row-css')){const pr=document.createElement('style');pr.id='pay-row-css';pr.textContent='@media(min-width:1000px){html body .sq-body>.pay-t1:not(#_a),html body .sq-body>.pay-cb:not(#_a),html body .sq-body>.pay-n:not(#_a),html body .sq-body>.pay-d:not(#_a),html body .sq-body>.pay-x:not(#_a){margin-top:0!important;min-width:0}html body .sq-body>.pay-t1:not(#_a){order:-5;grid-column:span 1!important}html body .sq-body>.pay-cb:not(#_a){order:-4;grid-column:span 1!important;align-self:end;height:28px;box-sizing:border-box;padding:0 8px;font-size:13px;white-space:nowrap;gap:6px;border-style:solid;border-width:1px;border-color:#cfd9ea;border-radius:8px;background:#fff;font-weight:700}html body .sq-body>.pay-n:not(#_a){order:-3;grid-column:span 1!important}html body .sq-body>.pay-d:not(#_a){order:-2;grid-column:span 1!important}html body .sq-body>.pay-x:not(#_a){order:-1;grid-column:span 2!important}html body .sq-body>.pay-t1 small:not(#_a),html body .sq-body>.pay-n small:not(#_a),html body .sq-body>.pay-d small:not(#_a),html body .sq-body>.pay-x small:not(#_a){font-size:10px!important;line-height:1.1;margin:0 0 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body .sq-body>.pay-t1 .list-search:not(#_a),html body .sq-body>.pay-n .list-search:not(#_a),html body .sq-body>.pay-d .list-search:not(#_a),html body .sq-body>.pay-x .list-search:not(#_a){height:28px!important;font-size:13px!important;padding:2px 8px!important;width:100%;min-width:0;box-sizing:border-box}}';document.head.appendChild(pr)}   /* shown for Cash too; goes to the Text column of the TDS Ledger */
     /* Combined (optional): only for Cheque / BEFTN */
     const cw=el('label','cl-comb');cw.appendChild(el('span',null,'Combined'));const ck=el('input');ck.type='checkbox';cw.appendChild(ck);cw.style.display='none';cw.classList.add('pay-cb');body.appendChild(cw);
@@ -4907,7 +4952,7 @@ function manualPage(P,ttl,bk){
         rows.push([k,i,r]);tbd.appendChild(r)});
       hc.onchange=()=>{rows.forEach(([k,i])=>{i.checked=hc.checked;hc.checked?o.sel.add(k):(o.sel.delete(k),o.pa.delete(k))});o.tdsAuto=true;sync();upd()};
       sync();if(all.length)bopt.appendChild(tb);else bopt.appendChild(el('div','hint','No open bills'));upd()}
-    const mode=()=>{const nc=ty.value!=='Cash';rfW.style.display=rdW.style.display=cw.style.display=nc?'':'none';if(!nc)ck.checked=false;o.combined=nc&&ck.checked;
+    const mode=()=>{const nc=ty.value!=='Cash';rfW.style.display=rdW.style.display=bkW.style.display=cw.style.display=nc?'':'none';if(!nc){ck.checked=false;bk.value=''}o.combined=nc&&ck.checked;
       cF.style.display=o.combined?'':'none';
       if(!o.combined){o.cos=new Set([String(co)]);o.tcos=new Set([String(co)]);copt.querySelectorAll('input').forEach(i=>i.checked=i.value===String(co));sumCsum()}
       rebuildBills();buildTcos();refreshCovered()};
@@ -4915,8 +4960,8 @@ function manualPage(P,ttl,bk){
     ty.onchange=mode;ck.onchange=mode;am.oninput=()=>{o.pm=false;upd()};fx.onchange=()=>{if(fx.checked){o.pm=false;o.pa=new Map()}upd()};td.oninput=()=>{o.tdsAuto=false;upd()};
     {const amt=el('div','sq-body');[sa.closest('.cl-f'),amRow.closest('.cl-f'),du,td.closest('.cl-f'),tsw&&tsw.w,tdb,tdh,tF].forEach(x=>{if(x)amt.appendChild(x)});body.appendChild(amt);o.amt=amt;o.title=()=>R.coName(co);
       box.addEventListener('click',e=>{const t=e.target;if(act===o)return;setActive(o);if(t&&t.focus&&/^(INPUT|SELECT)$/.test(t.tagName)&&t.type!=='checkbox')t.focus()})}   /* after the tap is finished, so the dock never covers the thing being tapped */
-    o.snap=()=>({co:String(co),ty:ty.value,rf:rf.value,rd:rd.value,tx:tx.value,cb:ck.checked,cos:[...o.cos],tcos:[...o.tcos],tsep:o.tsep,tm:[...o.tm],sel:[...o.sel],pm:o.pm,pa:[...o.pa],fx:fx.checked,am:am.value,td:td.value,tdsAuto:o.tdsAuto});
-    o.restore=x=>{ty.value=x.ty;syncSeg();rf.value=x.rf;rd.value=x.rd;tx.value=x.tx||'';ck.checked=x.cb;o.sel=new Set(x.sel);o.pm=x.pm;o.pa=new Map(x.pa);o.tsep=x.tsep;o.tm=new Map(x.tm);if(tsw&&tsw.k)tsw.k.checked=x.tsep;
+    o.bk=bk;o.snap=()=>({co:String(co),ty:ty.value,rf:rf.value,rd:rd.value,bk:bk.value,tx:tx.value,cb:ck.checked,cos:[...o.cos],tcos:[...o.tcos],tsep:o.tsep,tm:[...o.tm],sel:[...o.sel],pm:o.pm,pa:[...o.pa],fx:fx.checked,am:am.value,td:td.value,tdsAuto:o.tdsAuto});
+    o.restore=x=>{ty.value=x.ty;syncSeg();rf.value=x.rf;rd.value=x.rd;bk.value=x.bk||'';tx.value=x.tx||'';ck.checked=x.cb;o.sel=new Set(x.sel);o.pm=x.pm;o.pa=new Map(x.pa);o.tsep=x.tsep;o.tm=new Map(x.tm);if(tsw&&tsw.k)tsw.k.checked=x.tsep;
       o.cos=new Set(x.cos);o.tcos=new Set(x.tcos);copt.querySelectorAll('input').forEach(i=>i.checked=o.cos.has(i.value));sumCsum();mode();
       fx.checked=x.fx;am.value=x.am;td.value=x.td;o.tdsAuto=x.tdsAuto;upd()};
     rebuildBills();buildTcos();return o}
@@ -5019,7 +5064,7 @@ function manualPage(P,ttl,bk){
     function back(){window.RDLNav&&RDLNav.level('c',1);pv.style.display='none';form.style.display='';if(cd0)cd0.style.display='';ttl.textContent='Quick Collection';bk.onclick=formBack;window.scrollTo(0,0)}
     cn.onclick=detBack;
     go.onclick=()=>{go.disabled=true;const L2=ld();let n=0;L2.dr=L2.dr||[];   /* goes to Pending Sales first; nothing is posted until you press Post there */
-      for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),...(o.tx&&o.tx.value.trim()?{tx:o.tx.value.trim()}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
+      for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),...(o.bk&&o.bk.value.trim()?{bk:o.bk.value.trim()}:{}),...(o.tx&&o.tx.value.trim()?{tx:o.tx.value.trim()}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
       try{sv(L2)}catch(e){go.disabled=false;st2.className='stt bad';st2.textContent='Could not save on this device';return}
       QCS.length=0;
       msg.c='✓ Saved '+n+' pending collection'+(n===1?'':'s')+' • '+__m(gc+gt)+'. Review and post it from Posting Center → Pending Collections.';cards();document.dispatchEvent(new Event('visibilitychange'));render('c');hubReload()};
@@ -5033,7 +5078,7 @@ function manualPage(P,ttl,bk){
       if(g.o.ty.value!=='Cash'&&!rf)warns.push(R.coName(g.o.co)+': '+g.o.ty.value+' number is empty.')});
     if(parts.some(x=>x.b.post&&x.e.f<x.b.post))warns.push('Posting date is earlier than the date of one or more selected bills.');
     groups.forEach(g=>{const a=+(g.col+g.tds).toFixed(2);if(a>0&&(L2.dz.some(z=>String(z.cu)===String(g.e.bp)&&String(z.co)===String(g.o.co)&&z.date===g.e.f&&+((+z.col||0)+(+z.tds||0)).toFixed(2)===a)||(L2.dr||[]).some(z=>String(z.cu)===String(g.e.bp)&&String(z.co)===String(g.o.co)&&+((+z.col||0)+(+z.tds||0)).toFixed(2)===a)))warns.push(R.coName(g.o.co)+': a collection of the same amount ('+__m(a)+') for this customer is already posted or pending — check for a duplicate.')});
-    for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),...(o.tx&&o.tx.value.trim()?{tx:o.tx.value.trim()}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
+    for(const x of parts){const o=x.o;L2.dr.push({id:uid0(),cu:x.b.cu,co:x.b.co,nm:x.b.nm||names.get(String(x.b.cu)),ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:o.ty.value,ref:o.rf.value.trim(),...(o.rd.value?{rd:o.rd.value}:{}),...(o.bk&&o.bk.value.trim()?{bk:o.bk.value.trim()}:{}),...(o.tx&&o.tx.value.trim()?{tx:o.tx.value.trim()}:{}),pdt:x.e.f,ds:today(),manual:1,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});n++}
     try{sv(L2)}catch(e){L2.dr.length=len0;if(errEl){errEl.className='stt bad';errEl.textContent='Could not save on this device'}return}
     QCS.length=0;
     const note='✓ Sent '+n+' collection'+(n===1?'':'s')+' • '+__m(gc+gt)+' to Pending Collections. Tick the customers below and press Post Selected.'+(warns.length?' ⚠ '+warns.join(' ⚠ '):'');
@@ -5358,7 +5403,7 @@ function buildDrafts(kind){const P=$('#drf');P.textContent='';const L=ld(),all0=
           if(v.c+v.tx+((used&&used.get(d.ag))||0)>bal0+EPS)return bad('More than the open balance ('+money(bal0)+')');
           const L2=ld();if(!L2.dr)return;
           {const pd0=(L2.dz||[]).reduce((a,z)=>z.ag===d.ag?a+(+z.col||0)+(+z.tds||0):a,0);if(pd0+v.c+v.tx>(+bill.amt||0)+EPS)return bad('This bill already has '+money(pd0)+' collected against it. This collection would take it above the bill amount ('+money(+bill.amt||0)+').')}   /* send79: checked against the posted collections themselves, not only the screen balance */const x=upd(L2,v);window.RDLDDEL&&RDLDDEL(L2,[d.id]);L2.dr=L2.dr.filter(e=>e.id!==d.id);const n=nextNo(L2,'DZ');blk._res={k:'DZ',cu:x.cu,doc:'DZ-'+String(n).padStart(6,'0'),d:pd.value};
-          L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:x.ag,cu:x.cu,co:x.co,nm:x.nm,col:x.col,tds:x.tds,...(x.xt?{xt:x.xt}:{}),type:x.type,ref:x.ref,...(x.rd?{rd:x.rd}:{}),...(x.tx?{tx:x.tx}:{}),date:pd.value,...(x.dcr?{dcr:x.dcr}:{}),...(x.bd?{bd:x.bd}:{}),...(x.manual?{manual:1}:{})});
+          L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:x.ag,cu:x.cu,co:x.co,nm:x.nm,col:x.col,tds:x.tds,...(x.xt?{xt:x.xt}:{}),type:x.type,ref:x.ref,...(x.rd?{rd:x.rd}:{}),...(x.bk?{bk:x.bk}:{}),...(x.tx?{tx:x.tx}:{}),date:pd.value,...(x.dcr?{dcr:x.dcr}:{}),...(x.bd?{bd:x.bd}:{}),...(x.manual?{manual:1}:{})});
           try{sv(L2)}catch(e){return bad('Could not save on this device')}if(used)used.set(d.ag,((used.get(d.ag))||0)+v.c+v.tx);return true};
         blk._post=doPost;blk._amt=()=>(+col.value||0)+(+tds.value||0);blk._id=d.id;blk._info=()=>({bn:d.bn,co:c.co,t:ty.value,c:+col.value||0,x:+tds.value||0});mkB('Post','st-btn').onclick=()=>{if(doPost()){cards();document.dispatchEvent(new Event('visibilitychange'));buildDrafts(kind)}};
         mkB('Delete','st-btn od-clear').onclick=async()=>{const ok=window.RDLUI&&RDLUI.ask?await RDLUI.ask({title:'Delete this pending bill?',msg:(d.nm||d.cu)+' \u2022 '+money(d.col+d.tds)+'. The bill stays open.',ok:'Delete'}):confirm('Delete this pending bill?');if(!ok)return;const L2=ld();window.RDLDDEL&&RDLDDEL(L2,[d.id]);L2.dr=(L2.dr||[]).filter(e=>e.id!==d.id);try{sv(L2)}catch(e){return}buildDrafts(kind)};
@@ -5469,8 +5514,9 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
     const ty=el('select','list-search');['Cash','Cheque','BEFTN'].forEach(x=>ty.appendChild(new Option(x)));
     const rf=el('input','list-search');rf.placeholder='Number (optional)';const rd=el('input','list-search');rd.type='date';rd.max=t0;
     F('Payment type',ty);const rfW=F('Cheque / BEFTN number (optional)',rf,true),rdW=F('Cheque / BEFTN date (optional)',rd,true);
+    const bk=el('input','list-search');bk.placeholder='Bank name (optional)';bk.maxLength=60;bk.setAttribute('list','mrr-banks');const bkW=F('Bank name (optional)',bk,true);
     const cw=el('label','cl-comb');cw.appendChild(el('span',null,'Combined'));const ck=el('input');ck.type='checkbox';cw.appendChild(ck);cw.style.display='none';body.appendChild(cw);
-    o.combined=false;o.cos=new Set([String(l.co)]);o.sel=new Set();o.tcos=new Set([String(l.co)]);o.tsep=false;o.tm=new Map();o.auto=false;o.pm=false;o.pa=new Map();o.ibs=new Map();
+    o.bk=bk;o.combined=false;o.cos=new Set([String(l.co)]);o.sel=new Set();o.tcos=new Set([String(l.co)]);o.tsep=false;o.tm=new Map();o.auto=false;o.pm=false;o.pa=new Map();o.ibs=new Map();
     const avail=()=>{const mp=new Map();m.out.filter(b=>b.cu==l.bp&&bal(b)>0&&(!b.post||b.post<=d)).forEach(b=>mp.set(String(b.co),coLab(b.co)));mp.set(String(l.co),coLab(l.co));return[...mp].sort((x,y)=>coCmp(x[0],y[0]))};
     const cdet=el('details','od-company-box'),csum=el('summary'),copt=el('div','od-company-options');cdet.appendChild(csum);cdet.appendChild(copt);const cF=F('Company Code',cdet,true);
     const refreshCsum=()=>{csum.textContent=coSorted(o.cos).map(coLab).join(', ')||'Select companies'};
@@ -5522,7 +5568,7 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
       du.className='stt '+cls;du.textContent=txt;
       const dcr=rows.filter(r=>r.l&&r.l.bp===l.bp&&o.cos.has(String(r.l.co))).reduce((x,r)=>x+(r.l.amt||0),0);
       note.textContent=Math.abs(dcr-col)>EPS?'Uploaded file shows '+money(dcr)+' for '+what+'; '+money(col)+' is being collected here.':'';note.style.display=note.textContent?'':'none'}
-    const mode=()=>{const was=o.combined,nc=ty.value!=='Cash';rfW.style.display=rdW.style.display=cw.style.display=nc?'':'none';if(!nc)ck.checked=false;o.combined=nc&&ck.checked;
+    const mode=()=>{const was=o.combined,nc=ty.value!=='Cash';rfW.style.display=rdW.style.display=bkW.style.display=cw.style.display=nc?'':'none';if(!nc){ck.checked=false;bk.value=''}o.combined=nc&&ck.checked;
       cF.style.display=o.combined?'':'none';
       if(!o.combined){o.cos=new Set([String(l.co)]);o.tcos=new Set([String(l.co)]);copt.querySelectorAll('input').forEach(i=>i.checked=i.value===String(l.co));refreshCsum()}
       if(was!==o.combined)o.auto=true;rebuildBills();buildTcos();refreshCovered(rows)};
@@ -5589,7 +5635,7 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
       for(const o of s.rows){if(!o.l.ok||o.none||!o.inc.c)continue;const l=o.l;
         if(o.covered){extra.push(l.key);continue}
         const col=o.colv(),tds=o.tdv();if(col<0||tds<0)return err('Negative amount for '+l.n+' ('+l.lb+')');if(!col&&!tds)continue;
-        const rd=o.rd.value,ty=o.ty.value,rf=o.rf.value.trim();if(rd&&rd>t0)return err('Cheque / BEFTN date cannot be after today ('+l.n+')');
+        const rd=o.rd.value,ty=o.ty.value,rf=o.rf.value.trim(),bk=o.bk?o.bk.value.trim():'';if(rd&&rd>t0)return err('Cheque / BEFTN date cannot be after today ('+l.n+')');
         const everyDue=o.bills().reduce((x,b)=>x+(wb[uid(b)]==null?bal(b):wb[uid(b)]),0);
         if(col>everyDue+EPS){skip.push(l.n+' ('+l.lb+')');continue}
         const bl=o.chosen().sort(byDue);if(!bl.length)return err('Tick at least one bill for '+l.n+' ('+l.lb+')');
@@ -5601,7 +5647,7 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
         const AL=pc.AL;
         if(AL.left>EPS)return err((tdsSep(o)?'A company\u2019s TDS is more than its own ticked bills for ':'TDS is more than the ticked bills of the chosen company for ')+l.n+' ('+l.lb+')');
         if(o.pm&&Math.abs([...AL.amt.values()].reduce((x,y)=>x+y,0)-col)>EPS)return err('The amounts typed beside the bills do not add up to the collected amount for '+l.n+' ('+l.lb+')');
-        for(const b of bl){const k=uid(b),t=AL.tm.get(k)||0,c=AL.amt.get(k)||0,z=b0(b);wb[k]=z-c-t;if(c+t>EPS)made.push({d:s.d,f,l,b,c,t,ty,rf,rd})}
+        for(const b of bl){const k=uid(b),t=AL.tm.get(k)||0,c=AL.amt.get(k)||0,z=b0(b);wb[k]=z-c-t;if(c+t>EPS)made.push({d:s.d,f,l,b,c,t,ty,rf,rd,bk})}
         if(sp.ex>EPS&&made.length>k0)made[made.length-1].xt=sp.ex}}   /* Excess TDS rides on the last record of this line */
     if(!made.length&&!sales.length)return err(skip.length?'Nothing to post — '+skip.length+' line(s) are more than their open bills':'Nothing to post — no '+(w==='c'?'Order':'Sales')+' or '+(w==='s'?'Receipt':'Collection')+' is ticked');
     return{made,sales,skip,extra}}
@@ -5610,8 +5656,8 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
   function commit(pl){
     const L2=ld();let cs=0,cc=0,cd2=0;
     pl.sales.forEach(x=>{const n=nextNo(L2,'RV');L2.rv.push({bill:'RV-'+String(n).padStart(6,'0'),doc:'RV',pt:Date.now(),co:x.l.co,cu:x.l.bp,nm:x.l.n,amt:x.l.amt,post:x.f,due:addD(x.f,x.dy),days:x.dy,dcr:x.d});cs++;L2.pl[x.l.key]=1});
-    L2.dr=L2.dr||[];pl.made.filter(e=>!isCash(e)).forEach(x=>{L2.dr.push({id:uid0(),cu:x.l.bp,co:x.b.co,nm:x.l.n,ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:x.ty,ref:x.rf,...(x.rd?{rd:x.rd}:{}),dcr:x.d,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});L2.pl[x.l.key]=1;cd2++});
-    pl.made.filter(isCash).forEach(x=>{const n=nextNo(L2,'DZ');L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:uid(x.b),cu:x.l.bp,co:x.b.co,nm:x.l.n,col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:x.ty,ref:x.rf,...(x.rd?{rd:x.rd}:{}),date:x.f,dcr:x.d,...(x.b.due?{bd:x.b.due}:{})});cc++;L2.pl[x.l.key]=1});
+    L2.dr=L2.dr||[];pl.made.filter(e=>!isCash(e)).forEach(x=>{L2.dr.push({id:uid0(),cu:x.l.bp,co:x.b.co,nm:x.l.n,ag:uid(x.b),bn:String(x.b.bill),col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:x.ty,ref:x.rf,...(x.rd?{rd:x.rd}:{}),...(x.bk?{bk:x.bk}:{}),dcr:x.d,...(x.b.due?{bd:x.b.due}:{}),at:Date.now()});L2.pl[x.l.key]=1;cd2++});
+    pl.made.filter(isCash).forEach(x=>{const n=nextNo(L2,'DZ');L2.dz.push({bill:'DZ-'+String(n).padStart(6,'0'),doc:'DZ',pt:Date.now(),ag:uid(x.b),cu:x.l.bp,co:x.b.co,nm:x.l.n,col:x.c,tds:x.t,...(x.xt?{xt:+x.xt.toFixed(2)}:{}),type:x.ty,ref:x.rf,...(x.rd?{rd:x.rd}:{}),...(x.bk?{bk:x.bk}:{}),date:x.f,dcr:x.d,...(x.b.due?{bd:x.b.due}:{})});cc++;L2.pl[x.l.key]=1});
     pl.extra.forEach(k=>{L2.pl[k]=1});
     try{sv(L2)}catch(e){st.className='stt bad';st.textContent='Could not save on this device';return false}
     const rem=[...sel[w]].filter(d=>pl.skip.length&&lines(d,'o').concat(lines(d,'c')).some(x=>!x.done&&x.ok));sel.s.clear();sel.c.clear();rem.forEach(d=>sel[w].add(d));
@@ -6460,7 +6506,7 @@ window.RDLBKP_EXTRA=function(b,bok){
       if(!em){if(!us.value){say(m3,'✗ First select whose backup this file is','bad');f3.value='';return}em=us.value;nm=opt.dataset.n;dp=opt.dataset.d}
       else if(us.value&&us.value.toLowerCase()!==em){say(m3,'✗ This file belongs to '+em+', but you selected '+us.value,'bad');f3.value='';return}
       const raw=o.data;if(!raw||typeof raw!=='object'){say(m3,'✗ This file has no data','bad');f3.value='';return}
-      const KEYS=['rdl.ledger.v1','rdl.tds.v1','rdl.notes.v1','rdl.mrb.v1','rdl.promise.v1','rdl.sched.v1','rdl.visit.v1','rdl.coe.v1','rdl.croff.v1','rdl.cdnew.v1'],data={};
+      const KEYS=['rdl.ledger.v1','rdl.tds.v1','rdl.notes.v1','rdl.mrb.v1','rdl.mrr.v1','rdl.promise.v1','rdl.sched.v1','rdl.visit.v1','rdl.coe.v1','rdl.croff.v1','rdl.cdnew.v1'],data={};
       KEYS.forEach(k=>{if(raw[k]!=null)data[k]=typeof raw[k]==='string'?raw[k]:JSON.stringify(raw[k])});
       if(!data['rdl.ledger.v1']){say(m3,'✗ No Sales / Collection data in this file','bad');f3.value='';return}
       const mm=JSON.parse(localStorage.getItem('rdl.master.v1')||'null'),dcr=raw['rdl.dcr.v1'];
@@ -10429,10 +10475,196 @@ window.MRB=(()=>{
         tr.appendChild(a)}
       t.appendChild(tr)});
     wrap.appendChild(t);body.appendChild(wrap)}
-  return{open(){draw();show('mrb');sync()},_init(p){body=p;draw()},info(){const a=load();return{n:a.length,u:a.filter(b=>b.st==='Unused').length,i:a.filter(b=>b.st==='In Use').length}}}
+  return{open(){draw();show('mrb');sync()},_init(p){body=p;draw()},books:()=>load(),setSt,use(id){const b=load().find(x=>x.id===id);if(b&&b.st==='Unused'){b.st='In Use';b.use=iso();b.done='';save([b])}},info(){const a=load();return{n:a.length,u:a.filter(b=>b.st==='Unused').length,i:a.filter(b=>b.st==='In Use').length}}}
 })();
+/* =====================================================  MONEY RECEIPT REGISTER (Daily Work Tools). Key rdl.mrr.v1 is inside Backup / Restore. Rows come from Quick Collection (cash) and from the Collection & Order file (cheque / BEFTN not shown in Quick Collection). Users write; the Admin views and downloads Excel. =================================== */
+window.MRR=(()=>{
+  const KEY='rdl.mrr.v1',COS=['RPL(1000)','RNL(2000)','PCL(3000)','RBCL(5000)','Jenphar(6000)','NLS(7000)','REXIME(9000)'];
+  const CMAP={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'};
+  const SL=['Issued','Cancelled','Torn','Lost'];
+  let body=null,flt={dp:'',co:'',st:'',fr:'',to:'',q:''},sel=new Set(),openForm='',syncMsg='',syncing=false,again=false,msgTxt='',msgBad=false,gridBk='';
+  const jg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+  const raw=()=>{const o=jg(KEY,null);return{rows:Array.isArray(o&&o.rows)?o.rows:[],depots:Array.isArray(o&&o.depots)?o.depots:[]}};
+  const loadAll=()=>raw().rows,load=()=>raw().rows.filter(r=>!r.del);
+  const wr=(rows,depots)=>{try{localStorage.setItem(KEY,JSON.stringify({rows,depots:depots||depotsOf()}));return true}catch(e){alert('Could not save — storage is full.');return false}};
+  const canEdit=()=>window.RDL_ROLE!=='admin';
+  const depotsOf=()=>{const a=raw0().depots;if(a.length)return a;const b=jg('rdl.mrb.v1',{}).depots;return Array.isArray(b)?b:[]};
+  const raw0=()=>{const o=jg(KEY,null);return{depots:Array.isArray(o&&o.depots)?o.depots:[]}};
+  const iso=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:'—'};
+  const money=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+  const nrm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const ie=(tag,css,txt)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+  const cls=(e,c)=>{e.className=c;return e};
+  const btn=(t,fn,c)=>{const b=ie('button',null,t);b.type='button';b.className='mrr-b '+(c||'');b.onclick=fn;return b};
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const say=(t,bad)=>{msgTxt=t;msgBad=!!bad;const e=body&&body.querySelector('.mrr-msg');if(e){e.textContent=t;e.style.color=bad?'#c4203d':'#0e8f63'}};
+  /* ---------- sync ---------- */
+  const note=()=>{const e=body&&body.querySelector('.mrb-sync');if(e)e.textContent=syncMsg};
+  function sync(){
+    if(!window.RDLGATE||!RDLGATE.api){syncMsg='';note();return Promise.resolve()}
+    if(syncing){again=true;return Promise.resolve()}
+    syncing=true;syncMsg='Syncing…';note();const mine=loadAll();
+    return Promise.resolve(RDLGATE.api('mrrSync',{rows:canEdit()?mine:[]},true)).then(j=>{
+      if(!j||j.ok===false)throw new Error('x');
+      const m={};(canEdit()?mine:[]).forEach(b=>m[b.id]=b);(j.rows||[]).forEach(b=>{const o=m[b.id];if(!o||(+b.ts||0)>=(+o.ts||0))m[b.id]=b});
+      wr(Object.keys(m).map(k=>m[k]),j.depots||[]);syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+    }).catch(e=>{syncMsg='Not synced — saved on this device, will retry'}).then(()=>{syncing=false;if(again){again=false;return sync()}draw()});
+  }
+  const save=(arr)=>{const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();arr.forEach(b=>{b.ts=t;m[b.id]=b});const ok=wr(Object.keys(m).map(k=>m[k]));if(ok)sync();return ok};
+  /* ---------- data from the app ---------- */
+  const custMap=()=>{const m={byName:{},byCode:{}};try{const M=(window.RDL&&RDL.master)||{};(M.out||[]).concat(M.cr||[]).forEach(x=>{if(!x)return;const c=String(x.cu||'');if(!c)return;const nm=x.nm||x.n||'';if(!m.byCode[c])m.byCode[c]={cu:c,nm:nm,dp:x.dp||''};if(nm&&!m.byName[nrm(nm)])m.byName[nrm(nm)]=m.byCode[c]})}catch(e){}return m};
+  const qcAll=()=>{const L=jg('rdl.ledger.v1',{})||{};const out=[];[['dr',L.dr],['dz',L.dz]].forEach(([k,a])=>(a||[]).forEach(e=>{if(!e||!(+e.col>0))return;const co=CMAP[String(e.co)]||String(e.co||'');out.push({src:k,d:e.dcr||e.date||e.pdt||e.ds||'',cu:String(e.cu||''),nm:e.nm||'',co,amt:+e.col||0,ty:e.type||'Cash',ref:e.ref||'',bk:e.bk||'',rd:e.rd||''})}));return out};
+  const coAll=()=>{const out={},cm=custMap();
+    try{const D=(window.RDL&&RDL.dcr)||null;((D&&D.rows)||[]).forEach(r=>{const c=cm.byName[nrm(r.n)];Object.keys(r.c||{}).forEach(k=>{const a=+r.c[k];if(!(a>0))return;const cu=c?c.cu:'';out[r.d+'|'+(cu||nrm(r.n))+'|'+k]={d:r.d,cu,nm:r.n,co:k,amt:a,dp:c?c.dp:''}})})}catch(e){}
+    try{const X=jg('rdl.coe.v1',{});Object.keys(X).forEach(d=>(X[d]||[]).forEach(e=>{if(!e||e._u)return;Object.keys(e.c||{}).forEach(k=>{const a=+e.c[k];if(!(a>0))return;const c=cm.byCode[String(e.cu||'')]||cm.byName[nrm(e.nm)];const cu=String(e.cu||(c&&c.cu)||'');out[d+'|'+(cu||nrm(e.nm))+'|'+k]={d,cu,nm:e.nm||(c&&c.nm)||'',co:k,amt:a,dp:c?c.dp:''}})}))}catch(e){}
+    return Object.keys(out).map(k=>out[k])};
+  const myDepots=()=>depotsOf();
+  const defDp=dp=>{const l=myDepots();return dp&&(l.length===0||l.some(x=>nrm(x)===nrm(dp)))?(l.find(x=>nrm(x)===nrm(dp))||dp):(l[0]||dp||'')};
+  /* creates the automatic rows (same id on every phone, so nothing doubles) */
+  function auto(){
+    if(!canEdit())return;
+    const have={};loadAll().forEach(r=>have[r.id]=r);const add=[],cm=custMap();
+    const qc=qcAll(),cash={};
+    qc.forEach(q=>{if(q.ty!=='Cash'||!q.d||!q.cu)return;const k=q.d+'|'+q.cu+'|'+q.co;(cash[k]||(cash[k]={d:q.d,cu:q.cu,nm:q.nm,co:q.co,amt:0})).amt+=q.amt});
+    Object.keys(cash).forEach(k=>{const c=cash[k],id='q|'+k,r=have[id],amt=Math.round(c.amt*100)/100;
+      if(!r){const cu=cm.byCode[c.cu];add.push({id,dp:defDp(cu&&cu.dp),d:c.d,src:'qc',co:c.co,cu:c.cu,nm:c.nm,amt,ty:'Cash',ref:'',bank:'',bk:'',mr:'',cb:'',rb:'',st:'Issued',rs:'',q:1})}
+      else if(!r.del&&r.src==='qc'&&Math.abs((+r.amt||0)-amt)>0.004){r.amt=amt;add.push(r)}});
+    coAll().forEach(c=>{if(!c.cu)return;const k=c.d+'|'+c.cu+'|'+c.co,id='c|'+k;if(have[id])return;
+      const gap=Math.round((c.amt-(cash[k]?cash[k].amt:0))*100)/100;if(!(gap>0.5))return;
+      const cu=cm.byCode[c.cu];add.push({id,dp:defDp((cu&&cu.dp)||c.dp),d:c.d,src:'co',co:c.co,cu:c.cu,nm:c.nm||(cu&&cu.nm)||'',amt:gap,ty:'',ref:'',bank:'',bk:'',mr:'',cb:'',rb:'',st:'Issued',rs:'',q:0})});
+    if(add.length){const m={};loadAll().forEach(b=>m[b.id]=b);const t=Date.now();add.forEach(b=>{b.ts=t;m[b.id]=b});if(wr(Object.keys(m).map(k=>m[k])))sync()}
+  }
+  const cand=r=>qcAll().filter(q=>q.ty!=='Cash'&&q.d===r.d&&q.cu===r.cu&&q.co===r.co);
+  const state=r=>{if(r.st&&r.st!=='Issued')return 'sp';if(r.src==='qc'||r.q)return r.mr?'ok':'mrw';if(cand(r).length)return 'info';return r.mr?'red':'wait'};
+  function applyQC(id){const r=loadAll().find(x=>x.id===id);if(!r)return;const c=cand(r);if(!c.length){say('Quick Collection-এ এখনো এন্ট্রি নেই।',true);return}
+    r.ty=c[0].ty;r.ref=[...new Set(c.map(x=>x.ref).filter(Boolean))].join(', ');r.bank=(c.find(x=>x.bk)||{}).bk||r.bank||'';r.q=1;if(save([r])){say('তথ্য বসানো হয়েছে।');draw()}}
+  /* ---------- MR number rules ---------- */
+  const books=()=>{try{return (window.MRB&&MRB.books&&MRB.books())||[]}catch(e){return[]}};
+  function checkMR(dp,bk,mr,rows){
+    if(!(bk>0||bk===0)||!Number.isFinite(bk))return 'Book No লিখুন।';
+    if(!Number.isFinite(mr))return 'MR No লিখুন।';
+    const bs=books().filter(b=>b.bk===bk&&(!dp||nrm(b.dp)===nrm(dp)));
+    if(!bs.length)return 'Book '+bk+' Money Receipt Book Register-এ নেই। আগে বইটি যোগ করুন।';
+    const b=bs.find(x=>mr>=x.from&&mr<=x.to);if(!b)return 'MR '+mr+' এই বইয়ের রেঞ্জের ('+bs[0].from+'–'+bs[0].to+') বাইরে।';
+    const ids=new Set(rows.map(r=>r.id)),cus=new Set(rows.filter(r=>r.cu).map(r=>r.cu+'|'+r.d));
+    const dup=load().find(x=>!ids.has(x.id)&&x.mr!==''&&+x.bk===bk&&+x.mr===mr&&nrm(x.dp)===nrm(dp)&&!(x.st==='Issued'&&x.cu&&cus.has(x.cu+'|'+x.d)));
+    if(dup)return 'MR '+mr+' (Book '+bk+') আগেই ব্যবহার হয়েছে ('+(dup.st!=='Issued'?dup.st:dup.nm||'')+')।';
+    return {book:b}}
+  function assign(rows,bk,mr){
+    const dps=[...new Set(rows.map(r=>r.dp))];if(dps.length>1)return say('ভিন্ন ডিপোর এন্ট্রি একসাথে নেওয়া যাবে না।',true);
+    const cus=[...new Set(rows.map(r=>r.cu+'|'+r.d))];if(cus.length>1)return say('এক MR-এ একই কাস্টমার ও একই তারিখের এন্ট্রি নিন।',true);
+    const res=checkMR(rows[0].dp,bk,mr,rows);if(typeof res==='string')return say(res,true);
+    rows.forEach(r=>{r.bk=bk;r.mr=mr});
+    if(save(rows)){try{if(res.book.st==='Unused'&&MRB.use)MRB.use(res.book.id)}catch(e){}sel.clear();openForm='';say('MR বসানো হয়েছে।');draw()}}
+  function addSpecial(f){
+    const dp=f.dp;const bk=Math.floor(+f.bk),mr=Math.floor(+f.mr);
+    if(!f.rs.trim())return say('কারণ অবশ্যই লিখতে হবে।',true);
+    const res=checkMR(dp,bk,mr,[]);if(typeof res==='string')return say(res,true);
+    const r={id:'x|'+nid(),dp,d:f.d||iso(),src:'x',co:f.co,cu:'',nm:'',amt:0,ty:'',ref:'',bank:'',bk,mr,cb:'',rb:'',st:f.st,rs:f.rs.trim(),q:1};
+    if(save([r])){try{if(res.book.st==='Unused'&&MRB.use)MRB.use(res.book.id)}catch(e){}openForm='';say(f.st+' হিসেবে লেখা হয়েছে।');draw()}}
+  function setField(id,k,v){const r=loadAll().find(x=>x.id===id);if(!r||r[k]===v)return;r[k]=v;save([r]);if(k==='cb'||k==='rb')names()}
+  function delRow(id){const r=loadAll().find(x=>x.id===id);if(!r)return;if(r.src!=='x'){say('অটো এন্ট্রি মোছা যায় না।',true);return}if(!confirm('এই এন্ট্রি মুছবেন?'))return;r.del=1;if(save([r]))draw()}
+  const names=()=>{let dl=document.getElementById('mrr-names');if(!dl){dl=document.createElement('datalist');dl.id='mrr-names';document.body.appendChild(dl)}
+    const s=new Set();load().forEach(r=>{if(r.cb)s.add(r.cb);if(r.rb)s.add(r.rb)});dl.textContent='';[...s].slice(0,40).forEach(n=>dl.appendChild(new Option(n)))};
+  const banks=()=>{let dl=document.getElementById('mrr-banks');if(!dl){dl=document.createElement('datalist');dl.id='mrr-banks';document.body.appendChild(dl)}
+    const s=new Set();load().forEach(r=>{if(r.bank)s.add(r.bank)});qcAll().forEach(q=>{if(q.bk)s.add(q.bk)});dl.textContent='';[...s].sort().slice(0,60).forEach(n=>dl.appendChild(new Option(n)))};
+  /* ---------- screen ---------- */
+  const visible=()=>{let a=load();if(canEdit()){const d=myDepots();if(d.length)a=a.filter(r=>d.some(x=>nrm(x)===nrm(r.dp)))}
+    return a.filter(r=>(!flt.dp||r.dp===flt.dp)&&(!flt.co||r.co===flt.co)&&(!flt.fr||r.d>=flt.fr)&&(!flt.to||r.d<=flt.to)&&(!flt.q||(r.nm+' '+r.cu+' '+r.mr+' '+r.ref).toLowerCase().indexOf(flt.q.toLowerCase())>=0)&&(!flt.st||(flt.st==='wait'?state(r)==='wait'||state(r)==='info':flt.st==='mr'?(!r.mr&&r.st==='Issued'):r.st===flt.st))).sort((a,b)=>a.d===b.d?String(a.nm).localeCompare(b.nm):(a.d<b.d?1:-1))};
+  const inp=(type,val,ph,cl)=>{const i=ie('input');i.className='mrr-in '+(cl||'');i.type=type;if(val!=null)i.value=val;if(ph)i.placeholder=ph;return i};
+  const lab=(t,c)=>{const d=ie('label');d.className='mrr-f';d.appendChild(ie('span',null,t));d.appendChild(c);return d};
+  const sel1=(opts,val)=>{const s=ie('select');s.className='mrr-in';opts.forEach(o=>{const x=Array.isArray(o)?o:[o,o];const e=ie('option',null,x[1]);e.value=x[0];s.appendChild(e)});if(val!=null)s.value=val;return s};
+  const PILL={ok:['MR + QC ঠিক','g'],mrw:['MR বাকি','o'],red:['QC-তে দেখানো হয়নি','r'],info:['তথ্য পাওয়া গেছে','b'],wait:['QC বাকি','o'],sp:['','x']};
+  function specialForm(){
+    const f=ie('div');f.className='mrr-form';
+    const dl=myDepots();const dsel=dl.length>1?sel1(dl):null;
+    const bk=inp('number','','e.g. 7'),mr=inp('number','','e.g. 3512'),dt=inp('date',iso()),co=sel1([['','—']].concat(COS.map(c=>[c.replace(/\(.*/,''),c])),''),st=sel1(['Cancelled','Torn','Lost']),rs=inp('text','','কারণ (অবশ্যই)');rs.maxLength=120;
+    if(dsel)f.appendChild(lab('Depot',dsel));
+    f.append(lab('Status',st),lab('Date',dt),lab('MR Book No',bk),lab('MR No',mr),lab('Company',co));const rw=lab('Reason (mandatory)',rs);rw.className+=' mrr-wide';f.appendChild(rw);
+    const bar=ie('div');bar.className='mrr-act mrr-wide';bar.appendChild(btn('Save',()=>addSpecial({dp:dsel?dsel.value:(dl[0]||''),bk:bk.value,mr:mr.value,d:dt.value,co:co.value,st:st.value,rs:rs.value}),'p'));bar.appendChild(btn('Cancel',()=>{openForm='';draw()}));f.appendChild(bar);return f}
+  function assignForm(rows){
+    const f=ie('div');f.className='mrr-form';const t=ie('div',null,rows.length+' টি এন্ট্রি • মোট '+money(rows.reduce((s,r)=>s+r.amt,0))+(rows.length>1?' • একই MR':''));t.className='mrr-wide mrr-sub';f.appendChild(t);
+    const bk=inp('number',rows[0].bk===''?'':rows[0].bk,'Book No'),mr=inp('number',rows[0].mr===''?'':rows[0].mr,'MR No');f.append(lab('MR Book No',bk),lab('MR No',mr));
+    const bar=ie('div');bar.className='mrr-act mrr-wide';bar.appendChild(btn('MR বসান',()=>assign(rows,Math.floor(+bk.value),Math.floor(+mr.value)),'p'));bar.appendChild(btn('Cancel',()=>{openForm='';draw()}));f.appendChild(bar);return f}
+  function bookGrid(){
+    const bs=books().filter(b=>!canEdit()||!myDepots().length||myDepots().some(x=>nrm(x)===nrm(b.dp)));const w=ie('div');if(!bs.length)return w;
+    const s=sel1([['','— বুক বেছে নিন —']].concat(bs.map(b=>[b.id,(b.dp?b.dp+' • ':'')+b.co+' • Book '+b.bk+' ('+b.from+'–'+b.to+') • '+b.st])),gridBk);s.onchange=()=>{gridBk=s.value;draw()};w.appendChild(s);
+    const b=bs.find(x=>x.id===gridBk);if(!b)return w;
+    const m={};loadAll().forEach(r=>{if(!r.del&&r.mr!==''&&+r.bk===b.bk&&nrm(r.dp)===nrm(b.dp)&&+r.mr>=b.from&&+r.mr<=b.to)m[+r.mr]=r.st});
+    const g=ie('div');g.className='mrr-grid';let un=0;const C={Issued:'g',Torn:'o',Lost:'x',Cancelled:'r'};
+    for(let n=b.from;n<=b.to;n++){const c=ie('span',null,String(n));c.className=m[n]?'c-'+C[m[n]]:'c-n';if(!m[n])un++;g.appendChild(c)}
+    w.appendChild(g);const lg=ie('div',null,'সবুজ = ইস্যু • কমলা = ছেঁড়া • ধূসর = হারানো • লাল = বাতিল • ড্যাশ = হিসাব নেই ('+un+' টি)');lg.className='mrr-sub';w.appendChild(lg);
+    if(canEdit()&&b.st==='In Use')w.appendChild(btn('Mark Book Used',()=>{if(un&&!confirm(un+' টি নম্বরের হিসাব নেই। তবুও Used করবেন?'))return;if(MRB.setSt)MRB.setSt(b.id,'Used');draw()},'o'));
+    return w}
+  function download(rows){
+    const head=['Serial No','Date','MR Book No','MR No','Customer Code','Customer Name','Amount','Payment Type','Cheque No','Bank Name','Collected By','Received By','Company','Status','Reason','Depot'];
+    const data=rows.slice().sort((a,b)=>a.d===b.d?0:(a.d<b.d?-1:1)).map((r,i)=>[i+1,r.d,r.bk===''?'':+r.bk,r.mr===''?'':+r.mr,r.cu||'',r.nm||'',+r.amt||0,r.ty||'',r.ref||'',r.bank||'',r.cb||'',r.rb||'',r.co||'',r.st||'Issued',r.rs||'',r.dp||'']);
+    xlsxTable('Money Receipt Register',head,data).then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Money_Receipt_Register_'+iso()+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}).catch(()=>say('Excel বানানো যায়নি।',true))}
+  function draw(){
+    if(!body)return;body.textContent='';names();banks();
+    const ce=canEdit(),all=visible();
+    const iss=all.filter(r=>r.st==='Issued'),qcOk=iss.filter(r=>r.src==='qc'||r.q).length,qcW=iss.filter(r=>r.src==='co'&&!r.q).length,mrW=iss.filter(r=>!r.mr).length;
+    const top=ie('div');top.className='mrb-sum mrr-sum';[['Total',all.length,''],['QC মিলেছে',qcOk,'u'],['QC বাকি',qcW,'n'],['MR বাকি',mrW,'n']].forEach(([k,v,c])=>{const d=ie('div');d.appendChild(ie('small',null,k));d.appendChild(ie('b',null,String(v)));if(c)d.className=c;top.appendChild(d)});body.appendChild(top);
+    const red=iss.filter(r=>r.mr!==''&&r.src==='co'&&!r.q&&!cand(r).length),yel=iss.filter(r=>(r.src==='qc'||r.q)&&r.mr==='');
+    if(red.length){const a=ie('div',null,'⚠ '+red.length+' টি MR আছে কিন্তু Quick Collection-এ কালেকশন দেখানো হয়নি');a.className='mrr-al r';body.appendChild(a)}
+    if(yel.length){const a=ie('div',null,'● '+yel.length+' টি কালেকশন আছে কিন্তু MR নম্বর বসানো হয়নি');a.className='mrr-al y';body.appendChild(a)}
+    const m=ie('div',null,msgTxt);m.className='mrr-msg';m.style.color=msgBad?'#c4203d':'#0e8f63';body.appendChild(m);
+    const sy=ie('i',null,syncMsg);sy.className='mrb-sync';const sec=ie('div');sec.className='mrb-sec';sec.appendChild(ie('span',null,'Receipts'));sec.appendChild(sy);body.appendChild(sec);
+    /* filters */
+    const bar=ie('div');bar.className='mrr-flt';
+    const dps=[...new Set(loadAll().map(r=>r.dp).filter(Boolean))].sort();
+    if(!ce||dps.length>1){const s=sel1([['','All depots']].concat(dps.map(d=>[d,d])),flt.dp);s.onchange=()=>{flt.dp=s.value;draw()};bar.appendChild(s)}
+    const cs=sel1([['','All companies']].concat(COS.map(c=>[c.replace(/\(.*/,''),c])),flt.co);cs.onchange=()=>{flt.co=cs.value;draw()};bar.appendChild(cs);
+    const ss=sel1([['','All status'],['wait','QC বাকি'],['mr','MR বাকি'],['Cancelled','Cancelled'],['Torn','Torn'],['Lost','Lost']],flt.st);ss.onchange=()=>{flt.st=ss.value;draw()};bar.appendChild(ss);
+    const f1=inp('date',flt.fr),f2=inp('date',flt.to);f1.title='From';f2.title='To';f1.onchange=()=>{flt.fr=f1.value;draw()};f2.onchange=()=>{flt.to=f2.value;draw()};bar.append(f1,f2);
+    const q=inp('search',flt.q,'Search');q.onchange=()=>{flt.q=q.value;draw()};bar.appendChild(q);body.appendChild(bar);
+    const act=ie('div');act.className='mrr-act2';
+    if(ce){const sr=all.filter(r=>sel.has(r.id)&&r.st==='Issued');act.appendChild(btn(sr.length?'MR বসান ('+sr.length+')':'MR বসান (এন্ট্রি বাছুন)',()=>{if(!sr.length)return say('আগে এন্ট্রি বাছুন।',true);openForm='a';draw()},'p'));act.appendChild(btn('+ Cancelled / Torn / Lost',()=>{openForm=openForm==='s'?'':'s';draw()}))}
+    act.appendChild(btn('Download Excel',()=>download(all)));body.appendChild(act);
+    if(ce&&openForm==='s')body.appendChild(specialForm());
+    if(ce&&openForm==='a'){const sr=all.filter(r=>sel.has(r.id)&&r.st==='Issued');if(sr.length)body.appendChild(assignForm(sr))}
+    if(!all.length){body.appendChild(ie('div','padding:22px;text-align:center;color:#667','কোনো এন্ট্রি নেই। Quick Collection-এ ক্যাশ কালেকশন দিলে অথবা Collection & Order ফাইল আপলোড করলে এখানে আসবে।'));}
+    else{
+      const list=ie('div');list.className='mrr-list';
+      all.forEach((r,i)=>{const stt=state(r),row=ie('div');row.className='mrr-row s-'+stt;
+        const h=ie('div');h.className='mrr-h';
+        if(ce&&r.st==='Issued'){const c=ie('input');c.type='checkbox';c.checked=sel.has(r.id);c.onchange=()=>{c.checked?sel.add(r.id):sel.delete(r.id);const y=window.scrollY;draw();window.scrollTo(0,y)};h.appendChild(c)}
+        const nm=ie('b',null,r.st!=='Issued'?(r.st+' • '+(r.co||'—')):(r.nm||r.cu));nm.className='mrr-nm';h.appendChild(nm);
+        if(r.st==='Issued')h.appendChild(ie('span',null,r.cu));
+        const am=ie('b',null,r.st==='Issued'?money(r.amt):'');am.className='mrr-amt';h.appendChild(am);row.appendChild(h);
+        const d=ie('div');d.className='mrr-d';
+        const bits=[fd(r.d),r.st==='Issued'?r.co:'',r.mr!==''?'Book '+r.bk+' • MR '+r.mr:'MR নেই',r.ty||''].filter(Boolean);bits.forEach(t=>d.appendChild(ie('span',null,t)));
+        if(r.st==='Issued'){const p=PILL[stt];const pl=ie('em',null,p[0]);pl.className='mrr-pill '+p[1];d.appendChild(pl)}
+        row.appendChild(d);
+        if(r.st!=='Issued'){const rs=ie('div',null,'কারণ: '+r.rs);rs.className='mrr-sub';row.appendChild(rs)}
+        else{
+          if(r.ty&&r.ty!=='Cash'||r.ref||r.bank){const x=ie('div',null,[r.ref?'No: '+r.ref:'',r.bank?'Bank: '+r.bank:''].filter(Boolean).join(' • '));x.className='mrr-sub';row.appendChild(x)}
+          const g=ie('div');g.className='mrr-g';
+          const cb=inp('text',r.cb,'Collected by');cb.setAttribute('list','mrr-names');const rb=inp('text',r.rb,'Received by');rb.setAttribute('list','mrr-names');
+          if(ce){cb.onchange=()=>setField(r.id,'cb',cb.value.trim());rb.onchange=()=>setField(r.id,'rb',rb.value.trim())}else{cb.readOnly=rb.readOnly=true}
+          g.append(cb,rb);row.appendChild(g);
+          if(ce&&stt==='info'){const b=btn('তথ্য পাওয়া গেছে — বসান',()=>applyQC(r.id),'p');row.appendChild(b)}
+          if(ce&&r.src==='co'&&!r.q&&!r.ty){const g2=ie('div');g2.className='mrr-g';const ty=sel1([['','Type?'],'Cheque','BEFTN'],r.ty),rf=inp('text',r.ref,'Cheque / BEFTN no'),bk=inp('text',r.bank,'Bank name');bk.setAttribute('list','mrr-banks');
+            ty.onchange=()=>setField(r.id,'ty',ty.value);rf.onchange=()=>setField(r.id,'ref',rf.value.trim());bk.onchange=()=>setField(r.id,'bank',bk.value.trim());g2.append(ty,rf,bk);row.appendChild(g2)}}
+        if(ce&&r.src==='x')row.appendChild(btn('Delete',()=>delRow(r.id),'d'));
+        list.appendChild(row)});body.appendChild(list)}
+    const s2=ie('div');s2.className='mrb-sec';s2.appendChild(ie('span',null,'Book check'));body.appendChild(s2);body.appendChild(bookGrid());
+  }
+  return{open(){auto();draw();show('mrr');sync()},_init(p){body=p;names();banks();draw()},
+    refresh(){if(canEdit()){auto()}},
+    pendingQC(){if(!canEdit())return[];return load().filter(r=>r.st==='Issued'&&r.src==='co'&&!r.q&&r.mr!==''&&!cand(r).length)},
+    info(){const a=load();return{n:a.length}}}
+})();
+
+const MRRP=mkPage('mrr','Money Receipt Register',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()});MRR._init((MRRP&&MRRP.body)||MRRP);setTimeout(()=>{try{MRR.refresh()}catch(e){}},2500);
+/* Quick Collection reminder: money receipt is done but the cheque / BEFTN is not shown in Quick Collection */
+(function(){const pg=document.getElementById('collection');if(!pg)return;let busy=false;const put=()=>{if(busy)return;busy=true;try{const old=pg.querySelector('.mrr-qcalert');const L=window.MRR?MRR.pendingQC():[];if(!L.length){if(old)old.remove();return}
+  const host=pg.querySelector('.sbody')||pg;const a=old||document.createElement('div');a.className='mrr-qcalert';a.textContent='';const t=document.createElement('span');t.textContent='⚠ '+L.length+' টি চেক/BEFTN-এর মানি রিসিট হয়ে গেছে কিন্তু কালেকশনে দেখানো হয়নি';a.appendChild(t);L.slice(0,5).forEach(r=>{const d=document.createElement('div');d.textContent=(r.nm||r.cu)+' • '+r.co+' • '+(Math.round(r.amt*100)/100).toLocaleString('en-IN')+' • MR '+r.mr;a.appendChild(d)});if(!old)host.insertBefore(a,host.firstChild)}catch(e){}finally{busy=false}};
+  new MutationObserver(()=>{if(!pg.querySelector('.mrr-qcalert'))put()}).observe(pg,{childList:true,subtree:true});setTimeout(put,500)})();
 const MRBP=mkPage('mrb','Money Receipt Book Register',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()});MRB._init((MRBP&&MRBP.body)||MRBP);
-const mp=$('#more');let tS,tD,tT,tN,tR,tM;
+const mp=$('#more');let tS,tD,tT,tN,tR,tM,tMR;
 function refreshMore(){if(!tS)return;if(tN){const nn=getN().items.filter(dpShow).length;tN.textContent=nn?nn+' note'+(nn===1?'':'s')+' • tap to open':'Keep important things — reminders, customer remarks, numbers'}const n=pend().length,s=stats(vOf(today()));
   if(tT){let i0=null;try{i0=R.tds&&R.tds.info&&R.tds.info()}catch(e){}tT.textContent=i0&&i0.n?'Challan pending \u2022 '+i0.n+' entr'+(i0.n===1?'y':'ies')+' \u2022 '+money(i0.amt):'No challan pending \u2022 Deducted TDS, challan received, written-off'}
   tS.textContent=n?n+' upcoming schedule'+(n===1?'':'s'):'Visits, collection, TDS, SAP receive and meetings';
@@ -10446,6 +10678,7 @@ if(mp){mp.textContent='';mp.className='pg st';const l=el('div','set-list');
   tD=mk('linear-gradient(135deg,#34d399,#0b9a62)','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/>','DCR Entry',openD);
   tR=mk('linear-gradient(135deg,#f472b6,#be185d)','<path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 14l-5-5 1.4-1.4L12 14.2l5.6-5.6L19 10l-7 7z"/>','RDL Return Cheque Register',()=>{if(window.RCR)window.RCR.open()});tR.textContent='Return cheque entry — customer code fills the name, download Excel';
   tM=mk('linear-gradient(135deg,#a78bfa,#6d28d9)','<path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4zm2 2v12h11V6H6zm2 2h7v2H8V8zm0 4h7v2H8v-2z"/>','Money Receipt Book Register',()=>{if(window.MRB)window.MRB.open()});tM.textContent='Money receipt books from head office — Unused, In Use, Used';
+  tMR=mk('linear-gradient(135deg,#34d399,#047857)','<path d="M18 2H6a2 2 0 0 0-2 2v18l3-2 2 2 3-2 3 2 2-2 3 2V4a2 2 0 0 0-2-2zM8 8h8v2H8V8zm0 4h8v2H8v-2z"/>','Money Receipt Register',()=>{if(window.MRR)window.MRR.open()});tMR.textContent='Every money receipt — cash, cheque, BEFTN; cancelled / torn / lost, download Excel';
   [['#fff','#dbeafe','#a9c9f5','#1a56db'],['#fff','#d6f5f0','#a5e3da','#0d8f86'],['#fff','#e6e1fb','#c8bdf2','#5a43d6'],['#fff','#fff0cf','#f3d794','#d98200'],['#fff','#d6f5e8','#a5e6cb','#0b9a62']].forEach((c,i)=>{const b=l.children[i];if(!b)return;b.style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';b.style.borderColor=c[2];b.style.boxShadow='0 3px 10px '+c[3]+'22';b.querySelector('.chev').style.color=c[3];b.querySelector('b').style.color='#12306b'});
   if(tD){const hb=tD.closest('.set-item');if(hb)hb.style.display='none'}
   if(window.RDL_ROLE==='admin'&&l.children[0])l.children[0].style.display='none';   /* Posting Center is for users only */
