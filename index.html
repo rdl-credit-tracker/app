@@ -1993,6 +1993,7 @@ html body .sapq.pc-sum.pc-sales .pc-tbl .pc-c1:not(#_a):not(#_b):not(#_c){border
 #mrr .mrr-ln .mrr-tx{font-size:12px;font-weight:800;color:#51648a;min-width:44px}
 #mrr .mrr-ln .mrr-in.mrr-s{height:24px;font-size:11.5px;padding:0 7px;border-radius:6px;width:118px}
 #mrr .mrr-ln select.mrr-s{width:78px}
+#mrr .mrr-ln .mrr-ck{width:18px;height:18px;margin:0 6px 0 0;accent-color:#0a3fa8;flex:0 0 auto}
 #mrr .mrr-ln .mrr-pill.mrr-go{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
 #mrr .mrr-ln .mrr-fx{font-weight:700;font-size:12.5px;color:#12306b;padding:2px 4px;white-space:nowrap}#mrr .mrr-ln .mrr-fxa{margin-left:auto}
 #mrr .mrr-ln.mrr-op{flex-wrap:wrap!important;overflow:visible!important}#mrr .mrr-ln .mrr-inl{flex:0 0 100%;box-sizing:border-box;margin:6px 0}
@@ -10622,14 +10623,14 @@ window.MRR=(()=>{
   const KEY='rdl.mrr.v1',COS=['RPL(1000)','RNL(2000)','PCL(3000)','RBCL(5000)','Jenphar(6000)','NLS(7000)','REXIME(9000)'];
   const CMAP={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'};
   const SL=['Issued','Cancelled','Torn','Lost'];
-  let body=null,flt={dp:'',co:'',st:'',fr:'',to:'',q:''},sel=new Set(),openForm='',mfd={id:'',bk:'',mr:''},syncMsg='',syncing=false,again=false,msgTxt='',msgBad=false,gridBk='',gridCo='',showUsed=false,openRows=new Set(),mrrRej=0,lim=40;
+  let body=null,flt={dp:'',co:'',st:'',fr:'',to:'',q:''},sel=new Set(),openForm='',un=new Set(),mfd={id:'',bk:'',mr:''},syncMsg='',syncing=false,again=false,msgTxt='',msgBad=false,gridBk='',gridCo='',showUsed=false,openRows=new Set(),mrrRej=0,lim=40;
   const jg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
   const raw=()=>{const o=jg(KEY,null);return{rows:RDL_OWN(Array.isArray(o&&o.rows)?o.rows:[]),depots:Array.isArray(o&&o.depots)?o.depots:[]}};
   /* হিসাব শুরু ১২ Dec 2026 থেকে: এর আগের তারিখের এন্ট্রি ধরা হয় না (MR বসানো থাকলে থাকবে) */
   const START='2026-12-12';
   const loadAll=()=>raw().rows,load=()=>raw().rows.filter(r=>!r.del);
-  const meta=()=>{const o=jg(KEY,null)||{};return{cur:+o.cur||0,sent:+o.sent||0,rej:Array.isArray(o.rej)?o.rej:[]}};   /* cur = how far this phone has downloaded (server number), sent = time up to which my changes reached the server */
-  const wr=(rows,depots,mt)=>{try{const m=mt||meta();localStorage.setItem(KEY,JSON.stringify({rows,depots:depots||depotsOf(),cur:m.cur,sent:m.sent,rej:m.rej||[]}));return true}catch(e){alert('Could not save — storage is full.');return false}};
+  const meta=()=>{const o=jg(KEY,null)||{};return{cur:+o.cur||0,sent:+o.sent||0,ok:+o.ok||0,rej:Array.isArray(o.rej)?o.rej:[]}};   /* ok = this phone has finished at least one full download from the server (until then no automatic rows are made: they would hide the saved MR numbers) */   /* cur = how far this phone has downloaded (server number), sent = time up to which my changes reached the server */
+  const wr=(rows,depots,mt)=>{try{const m=mt||meta(),ok0=(mt&&mt.ok!==undefined)?mt.ok:meta().ok;localStorage.setItem(KEY,JSON.stringify({rows,depots:depots||depotsOf(),cur:m.cur,sent:m.sent,ok:ok0,rej:m.rej||[]}));return true}catch(e){alert('Could not save — storage is full.');return false}};
   const canEdit=()=>window.RDL_ROLE!=='admin';
   const depotsOf=()=>{const a=raw0().depots;if(a.length)return a;const b=jg('rdl.mrb.v1',{}).depots;return Array.isArray(b)?b:[]};
   const raw0=()=>{const o=jg(KEY,null);return{depots:Array.isArray(o&&o.depots)?o.depots:[]}};
@@ -10656,7 +10657,8 @@ window.MRR=(()=>{
     syncing=true;syncMsg='Syncing…';note();
     const ce=canEdit(),t0=Date.now();let mt=meta();if(!loadAll().length)mt={cur:0,sent:mt.sent,rej:[]};if(mt.sent>t0+60000)mt={cur:mt.cur,sent:0,rej:mt.rej};   /* the phone clock was set back: send everything once more, to be safe */
     const old=new Set(mt.rej||[]),dirty=ce?loadAll().filter(r=>(+r.ts||0)>mt.sent-SYNC_SKEW||old.has(r.id)):[];let di=0,got=0,rej=0,first=true,drawn=false,depots=null;const rid=new Set();   /* rows the server refused (depot not assigned) are sent again every time, until the admin fixes the assignment */
-    const merge=(rows)=>{const m={};loadAll().forEach(b=>m[b.id]=b);rows.forEach(b=>{const o=m[b.id];if(!o||(+b.ts||0)>=(+o.ts||0))m[b.id]=b});return Object.keys(m).map(k=>m[k])};
+    const merge=(rows)=>{const m={};loadAll().forEach(b=>m[b.id]=b);rows.forEach(b=>{const o=m[b.id];if(!o){m[b.id]=b;return}const keep=!o.del&&o.mr!==''&&!b.del&&b.mr==='',take=!o.del&&o.mr===''&&!b.del&&b.mr!=='';   /* a row with an MR number is never replaced by a blank one */
+      if(keep)return;if(take||(+b.ts||0)>=(+o.ts||0))m[b.id]=b});return Object.keys(m).map(k=>m[k])};
     const step=()=>{
       const part=dirty.slice(di,di+UP_PART);
       return Promise.resolve(RDLGATE.api('mrrSync',{rows:part,since:mt.cur,lim:800},true)).then(j=>{
@@ -10671,7 +10673,7 @@ window.MRR=(()=>{
           if(first&&got>0&&!drawn){drawn=true;draw()}                 /* the first part is shown at once */
           first=false;return step()}
       })};
-    return step().then(()=>{syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});mrrRej=rid.size}).catch(e=>{syncMsg='Not synced — saved on this device, will retry'}).then(()=>{syncing=false;if(again){again=false;return sync()}const fa=document.activeElement;if(fa&&fa.closest&&fa.closest('.mrr-inl'))return;draw()});
+    return step().then(()=>{try{const m2=meta();if(!m2.ok){wr(loadAll(),depotsOf(),Object.assign({},m2,{ok:1}));auto()}}catch(e){}syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});mrrRej=rid.size}).catch(e=>{syncMsg='Not synced — saved on this device, will retry'}).then(()=>{syncing=false;if(again){again=false;return sync()}const fa=document.activeElement;if(fa&&fa.closest&&fa.closest('.mrr-inl'))return;draw()});
   }
   const myName=()=>{try{return String(JSON.parse(localStorage.getItem('rdlgate.session')).name||'').trim()}catch(e){return''}};
   const userName=e=>{try{const m=JSON.parse(localStorage.getItem('rdlgate.umap')||'{}');const x=m[e]||m[String(e||'').toLowerCase()];return(x&&x.name)||e||''}catch(x){return e||''}};
@@ -10690,6 +10692,7 @@ window.MRR=(()=>{
   /* creates the automatic rows (same id on every phone, so nothing doubles) */
   function auto(){QM=null;
     if(!canEdit())return;
+    if(!meta().ok)return;   /* the saved numbers are not downloaded yet: making blank rows now would overwrite the MR numbers on the server */
     /* (the old one-time reset was removed: it deleted every MR after each sign-in, because sign-out wipes its flag) */
     const have={};loadAll().forEach(r=>{if(!r.del)have[r.id]=r});const add=[],cm=custMap();
     const qc=qcAll(),cash={};
@@ -10807,7 +10810,7 @@ window.MRR=(()=>{
     const bar=ie('div');bar.className='mrr-act mrr-wide';bar.appendChild(btn('Save',()=>addSpecial({dp:dsel?dsel.value:(dl[0]||''),bk:bk.value,mr:mr.value,d:dt.value,co:co.value,st:st.value,rs:rs.value}),'p'));bar.appendChild(btn('Cancel',()=>{openForm='';draw()}));f.appendChild(bar);return f}
   function assignForm(rows){
     const f=ie('div');f.className='mrr-form';const t=ie('div',null,rows.length+' টি এন্ট্রি • মোট '+money(rows.reduce((s,r)=>s+r.amt,0))+(rows.length>1?' • একই MR':''));t.className='mrr-wide mrr-sub';f.appendChild(t);
-    const D=mfd.id===rows[0].id?mfd:null,bk=inp('number',D?D.bk:(rows[0].bk===''?'':rows[0].bk),'Book No'),mr=inp('number',D?D.mr:(rows[0].mr===''?'':rows[0].mr),'MR No');bk.oninput=mr.oninput=()=>{mfd={id:rows[0].id,bk:bk.value,mr:mr.value}};f.append(lab('MR Book No',bk),lab('MR No',mr));
+    const SG=suggest()[rows[0].id]||null,D=mfd.id===rows[0].id?mfd:null,bk=inp('number',D?D.bk:(rows[0].bk!==''?rows[0].bk:(SG?SG.bk:'')),'Book No'),mr=inp('number',D?D.mr:(rows[0].mr!==''?rows[0].mr:(SG?SG.mr:'')),'MR No');   /* the form starts with the current (or suggested) numbers; change them if the paper receipt is different */bk.oninput=mr.oninput=()=>{mfd={id:rows[0].id,bk:bk.value,mr:mr.value}};f.append(lab('MR Book No',bk),lab('MR No',mr));
     const bar=ie('div');bar.className='mrr-act mrr-wide';bar.appendChild(btn('MR বসান',()=>assign(rows,Math.floor(+bk.value),Math.floor(+mr.value)),'p'));bar.appendChild(btn('Cancel',()=>{openForm='';draw()}));f.appendChild(bar);return f}
   function suggest(){
     const out={},bs=books().filter(b=>b.st==='In Use'),used={},kk=(d,b,c)=>nrm(d)+'|'+b+'|'+sc(c);
@@ -10864,7 +10867,7 @@ window.MRR=(()=>{
     const f1=inp('date',flt.fr),f2=inp('date',flt.to);f1.title='From';f2.title='To';f1.onchange=()=>{flt.fr=f1.value;draw()};f2.onchange=()=>{flt.to=f2.value;draw()};bar.append(f1,f2);
     const q=inp('search',flt.q,'Search');q.onchange=()=>{flt.q=q.value;draw()};bar.appendChild(q);body.appendChild(bar);
     const act=ie('div');act.className='mrr-act2';
-    if(ce){const sr=all.filter(r=>sel.has(r.id)&&r.st==='Issued');{const sg0=suggest(),n0=all.filter(r=>r.st==='Issued'&&r.mr===''&&sg0[r.id]).length;act.appendChild(btn('সব MR নিশ্চিত করুন ('+n0+')',()=>confirmMR(all.filter(r=>r.st==='Issued'),suggest()),'p'))}act.appendChild(btn('+ Cancelled / Torn / Lost',()=>{openForm=openForm==='s'?'':'s';draw()}))}
+    if(ce){const sr=all.filter(r=>sel.has(r.id)&&r.st==='Issued');{const sg0=suggest(),n0=all.filter(r=>r.st==='Issued'&&r.mr===''&&sg0[r.id]&&!un.has(r.id)).length;act.appendChild(btn('সব MR নিশ্চিত করুন ('+n0+')',()=>{const sgx=suggest(),pk=all.filter(r=>r.st==='Issued'&&!un.has(r.id));un.clear();confirmMR(pk,sgx)},'p'))}act.appendChild(btn('+ Cancelled / Torn / Lost',()=>{openForm=openForm==='s'?'':'s';draw()}))}
     act.appendChild(btn('Download Excel',()=>download(all)));body.appendChild(act);
     if(ce&&openForm==='s')body.appendChild(specialForm());
     if(!all.length){body.appendChild(ie('div','padding:22px;text-align:center;color:#667','কোনো এন্ট্রি নেই। Quick Collection-এ ক্যাশ কালেকশন দিলে অথবা Collection & Order ফাইল আপলোড করলে এখানে আসবে।'))}
@@ -10880,6 +10883,7 @@ window.MRR=(()=>{
         g.rows.forEach(r=>{const stt=state(r),ln=ie('div');ln.className='mrr-ln s-'+stt;
           const cell=(c,el_)=>{el_.classList.add('mrr-c');if(c)el_.classList.add(c);ln.appendChild(el_);return el_};
           const amt=ie('b',null,money(r.amt));amt.className='mrr-lamt';
+          if(ce&&r.mr===''&&sg[r.id]&&g.rows.filter(x=>x.mr===''&&sg[x.id]).length>1){const ck=document.createElement('input');ck.type='checkbox';ck.className='mrr-ck';ck.checked=!un.has(r.id);ck.title='এই লাইনের MR এখন নিশ্চিত হবে (টিক তুলে দিলে পরে)';ck.onchange=()=>{ck.checked?un.delete(r.id):un.add(r.id);draw()};ln.appendChild(ck)}
           cell('co',ie('b',null,r.co));
           const qd=(r.src==='qc'||r.q),p=ie('em',null,stt==='info'?'তথ্য পাওয়া গেছে':stt==='part'?(qm(r).kind==='over'?'QC টাকা বেশি ':'আংশিক QC ')+money(qm(r).sum)+' / '+money(r.amt):(qd?'QC হয়েছে ✓':'QC হয়নি'));p.className='mrr-pill '+(stt==='info'?'b':stt==='part'?(qm(r).kind==='over'?'r':'o'):qd?'g':'r');if(ce&&(stt==='wait'||stt==='red'||stt==='part')){p.classList.add('mrr-go');p.title='চাপলে এই কাস্টমারের Quick Collection খুলবে';p.onclick=()=>{try{window.RDL.openQuickFor(r.cu,r.co)}catch(e){}}}cell('',p);
           const m=ie('em',null,r.mr!==''?'MR হয়েছে':'MR হয়নি');m.className='mrr-pill '+(r.mr!==''?'g':'o');cell('',m);
@@ -10888,7 +10892,7 @@ window.MRR=(()=>{
           const sgi=sg[r.id];let chip;
           if(r.mr!==''){chip=ie('span',null,'Book '+r.bk+' • MR '+r.mr);chip.className='mrr-mr ok'}
           else if(sgi){chip=ie('span',null,'Book '+sgi.bk+' • MR '+sgi.mr+' (নতুন)');chip.className='mrr-mr new'}
-          else{chip=ie('span',null,'In Use বই নেই');chip.className='mrr-mr no'}
+          else{chip=ie('span',null,'In Use বই নেই');chip.className='mrr-mr no';chip.title='Depot: '+(r.dp||'ঠিক নেই')+' • '+r.co+'-এর কোনো In Use বই এই depot-এ নেই (Book Register-এ বই ও depot মিলিয়ে দেখুন)'}
           if(ce&&!(r.mr!==''&&!r.ul)){chip.style.cursor='pointer';chip.title='নম্বর নিজে বদলাতে চাপুন';chip.onclick=()=>{sel.clear();sel.add(r.id);openForm='a';mfd={id:'',bk:'',mr:''};draw();setTimeout(()=>{const e=body.querySelector('.mrr-inl');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},60)}}
           else if(ce){chip.title='MR বসে গেছে — বদলাতে এডমিনকে বলুন'}
           cell('',chip);
@@ -10908,7 +10912,7 @@ window.MRR=(()=>{
           if((qd||r.mr!=='')&&r.ul){const uo=ie('em',null,'এডিট খোলা');uo.className='mrr-pill b';cell('',uo)}
           if(!ce&&(qd||r.mr!==''))cell('',btn(r.ul?'🔒 বন্ধ করুন':'🔓 এডিট খুলুন',()=>unlock(r.id,r.ul?0:1),r.ul?'':'p'));
           ln.appendChild(amt);card.appendChild(ln)});
-        if(ce){const n1=g.rows.filter(r=>r.mr===''&&sg[r.id]).length;if(n1)card.appendChild(btn('এই কাস্টমারের MR নিশ্চিত করুন ('+n1+')',()=>confirmMR(g.rows,suggest()),'p'))}
+        if(ce){const pend=g.rows.filter(r=>r.mr===''&&sg[r.id]),pick=pend.filter(r=>!un.has(r.id)),n1=pick.length;if(pend.length){const lb=n1===pend.length?'এই কাস্টমারের MR নিশ্চিত করুন ('+n1+')':(n1?'নির্বাচিত '+n1+' টির MR নিশ্চিত করুন (বাকি '+(pend.length-n1)+' টি পরে)':'কোনো লাইন নির্বাচিত নেই');const cb=btn(lb,()=>{const sgx=suggest();un.clear();confirmMR(pick,sgx)},'p');if(!n1)cb.disabled=true;card.appendChild(cb)}}
         list.appendChild(card)});
       if(SP.length){const h=ie('div',null,'Cancelled / Torn / Lost');h.className='mrb-sec';h.style.fontSize='15px';list.appendChild(h);
         SP.forEach(r=>{const row=ie('div');row.className='mrr-row s-sp';row.appendChild(ie('b',null,r.st+' • '+(r.co||'—')+' • Book '+r.bk+' • MR '+r.mr));row.appendChild(ie('div',null,fd(r.d)+' • কারণ: '+r.rs)).className='mrr-sub';if(ce)row.appendChild(btn('Delete',()=>delRow(r.id),'d'));list.appendChild(row)})}
