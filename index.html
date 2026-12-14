@@ -1993,6 +1993,9 @@ html body .sapq.pc-sum.pc-sales .pc-tbl .pc-c1:not(#_a):not(#_b):not(#_c){border
 #mrr .mrr-ln .mrr-tx{font-size:12px;font-weight:800;color:#51648a;min-width:44px}
 #mrr .mrr-ln .mrr-in.mrr-s{height:24px;font-size:11.5px;padding:0 7px;border-radius:6px;width:118px}
 #mrr .mrr-ln select.mrr-s{width:78px}
+#mrr .mrr-ln .mrr-pill.mrr-go{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+#mrr .mrr-ln .mrr-fx{font-weight:700;font-size:12.5px;color:#12306b;padding:2px 4px;white-space:nowrap}#mrr .mrr-ln .mrr-fxa{margin-left:auto}
+#mrr .mrr-ln.mrr-op{flex-wrap:wrap!important;overflow:visible!important}#mrr .mrr-ln .mrr-inl{flex:0 0 100%;box-sizing:border-box;margin:6px 0}
 #mrr .mrr-ln .mrr-in.mrr-ma{text-align:right;font-weight:700;background:#f2f6fd}
 #mrr .mrr-ln .mrr-lamt{display:none}
 #mrr .mrr-ln .mrr-b{height:24px;padding:0 10px;font-size:11.5px}
@@ -3861,7 +3864,7 @@ try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rdl.')!==0)retur
 }catch(e){}})();
 </script>
 <script>/* one-time: remove the old built-in demo data (only data marked as test; real uploads are never touched) */
-(function(){try{var m=JSON.parse(localStorage.getItem('rdl.master.v1')||'null'),d=JSON.parse(localStorage.getItem('rdl.dcr.v1')||'null');
+(function(){try{var ms=localStorage.getItem('rdl.master.v1')||'',ds=localStorage.getItem('rdl.dcr.v1')||'',m=ms.indexOf('"test"')>=0?JSON.parse(ms):null,d=ds.indexOf('"test"')>=0?JSON.parse(ds):null;   /* the big data is parsed only if it can hold the test mark */
 if(m&&m.test){['rdl.master.v1','rdl.dcr.v1','rdl.ledger.v1','rdl.tds.v1','rdl.recent.v1','rdl.notif.v1','rdl.secsnap.v1','rdl.seclog.v1'].forEach(function(k){localStorage.removeItem(k)})}
 else if(d&&d.test)localStorage.removeItem('rdl.dcr.v1')}catch(e){}})();
 </script>
@@ -3942,7 +3945,7 @@ function checkChips(box){
 window.RDLRange={range:range,chips:chips,PRE:PRE,multi:multi,coChips:coChips,checkChips:checkChips};
 })();
 </script>
-<script>window.__d=n=>{n=Math.round(+n||0);return n+(Math.abs(n)===1?' Day':n===0?' Day':' Days')};window.__sd=n=>{n=Math.round(+n||0);return (n>0?'+':'')+window.__d(n)};window.__sdc=n=>{n=Math.round(+n||0);return n>0?'sd-pos':n<0?'sd-neg':'sd-zero'};window.__sdSt=n=>{n=Math.round(+n||0);return n<0?'background:linear-gradient(135deg,#c9f2dc,#a6e6c4);color:#044a2e;font-weight:800;border:1px solid #86d6ae':n===0?'background:linear-gradient(135deg,#ffe3b8,#ffc36b);color:#7a3e00;font-weight:800;border:1px solid #f0a23c':''};window.__m=n=>{n=+n||0;return (n<0?'-':'')+'৳ '+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/='};</script><style id="rdl-signed-days">html body .od-table .chip-g.sd-pos:not(#_a):not(#_b):not(#_c),html body .od-table small.sd-pos{color:#c4122f!important;font-weight:800!important}html body .od-table .chip-g.sd-neg:not(#_a):not(#_b):not(#_c),html body .od-table small.sd-neg{color:#0a7a47!important;font-weight:800!important}html body .od-table .chip-g.sd-zero:not(#_a):not(#_b):not(#_c),html body .od-table small.sd-zero{color:#d97706!important;font-weight:800!important}</style>
+<script>window.__d=n=>{n=Math.round(+n||0);return n+(Math.abs(n)===1?' Day':n===0?' Day':' Days')};window.__sd=n=>{n=Math.round(+n||0);return (n>0?'+':'')+window.__d(n)};window.__sdc=n=>{n=Math.round(+n||0);return n>0?'sd-pos':n<0?'sd-neg':'sd-zero'};window.__sdSt=n=>{n=Math.round(+n||0);return n<0?'background:linear-gradient(135deg,#c9f2dc,#a6e6c4);color:#044a2e;font-weight:800;border:1px solid #86d6ae':n===0?'background:linear-gradient(135deg,#ffe3b8,#ffc36b);color:#7a3e00;font-weight:800;border:1px solid #f0a23c':''};window.__m=(()=>{let F=null;try{F=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}catch(e){}return n=>{n=+n||0;const a=Math.abs(n);return (n<0?'-':'')+'৳ '+(F?F.format(a):a.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}))+'/='}})();</script><style id="rdl-signed-days">html body .od-table .chip-g.sd-pos:not(#_a):not(#_b):not(#_c),html body .od-table small.sd-pos{color:#c4122f!important;font-weight:800!important}html body .od-table .chip-g.sd-neg:not(#_a):not(#_b):not(#_c),html body .od-table small.sd-neg{color:#0a7a47!important;font-weight:800!important}html body .od-table .chip-g.sd-zero:not(#_a):not(#_b):not(#_c),html body .od-table small.sd-zero{color:#d97706!important;font-weight:800!important}</style>
 <script>
 const D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const p=n=>String(n).padStart(2,"0");
@@ -4494,7 +4497,7 @@ const KN='rdl.notif.v1';
 const ld=()=>{try{const x=JSON.parse(localStorage.getItem(KN))||{};return{read:x.read||{}}}catch(e){return{read:{}}}};
 const sv=s=>{try{localStorage.setItem(KN,JSON.stringify(s))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const dd=s=>{const d=new Date(s+'T00:00:00');return d.getDate()+' '+d.toLocaleString('en',{month:'short'})+' '+d.getFullYear()};
+const dd=(()=>{const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],C=new Map();return s=>{let v=C.get(s);if(v!==undefined)return v;const d=new Date(s+'T00:00:00');v=d.getDate()+' '+MN[d.getMonth()]+' '+d.getFullYear();if(C.size>3000)C.clear();C.set(s,v);return v}})();
 const diff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const uid=b=>[b.bill,b.co,b.cu].join('|'),bal=b=>Math.max(0,(+b.amt||0)-(+b.collected||0)-(+b.tds||0));
@@ -5822,11 +5825,11 @@ window.RDL.openTab=(w,t,q)=>{if(window.RDL_ROLE==='admin'&&t!=='search')return;i
 /* after the reload that follows a Daily Collection & Order upload: open Sales & Collection Posting */
 {let go=0;try{go=sessionStorage.getItem('rdl.openPosting');if(go)sessionStorage.removeItem('rdl.openPosting')}catch(e){}if(go){const run=()=>{try{window.RDL.openUpload()}catch(e){}};if(document.readyState==='complete')setTimeout(run,300);else window.addEventListener('load',()=>setTimeout(run,300))}}
 /* after saving a manual Sales / Collection draft: reload the app and come back to Posting Center */
-const hubReload=(go,note)=>{try{sessionStorage.setItem('rdl.openHub','1');if(go){sessionStorage.setItem('rdl.openPend',go);if(note)sessionStorage.setItem('rdl.openPendNote',JSON.stringify(note))}}catch(e){}setTimeout(()=>location.reload(),350)};   /* go: 'c' / 's' = land on Pending Collections / Pending Sales after the reload instead of the Posting Center */
+const hubReload=(go,note)=>{try{sessionStorage.setItem('rdl.openHub','1');if(go){sessionStorage.setItem('rdl.openPend',go);if(note)sessionStorage.setItem('rdl.openPendNote',JSON.stringify(note))}}catch(e){}setTimeout(()=>location.reload(),60)};   /* go: 'c' / 's' = land on Pending Collections / Pending Sales after the reload instead of the Posting Center */
 {let h=0;try{h=sessionStorage.getItem('rdl.openHub');if(h)sessionStorage.removeItem('rdl.openHub')}catch(e){}if(h){const run=()=>{try{let pd=null,nt=null;try{pd=sessionStorage.getItem('rdl.openPend');nt=sessionStorage.getItem('rdl.openPendNote');sessionStorage.removeItem('rdl.openPend');sessionStorage.removeItem('rdl.openPendNote')}catch(e){}
       if(pd==='c'&&window.RDL.openPendingCollections){try{PEND_NOTE=nt?JSON.parse(nt):null}catch(e){}window.RDL.openPendingCollections()}
       else if(pd==='s'&&window.RDL.openPendingSales){try{PEND_NOTE=nt?JSON.parse(nt):null}catch(e){}window.RDL.openPendingSales()}
-      else window.RDL.openUpload()}catch(e){}};if(document.readyState==='complete')setTimeout(run,300);else window.addEventListener('load',()=>setTimeout(run,300))}}
+      else window.RDL.openUpload()}catch(e){}};if(document.readyState==='complete')setTimeout(run,0);else window.addEventListener('load',()=>setTimeout(run,0))}}
 /* Sales & Collection Upload page (More menu): only the posting boxes */
 function buildUpload(){
   if(mState){const n=mState;mState=0;try{history.go(-n)}catch(e){}}
@@ -5949,6 +5952,15 @@ function manualSales(P,ttl,bk){
 function showPage(id){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));$('#'+id).classList.add('on');const nb=$('.nav button[data-p=\"'+id+'\"]');if(nb)nb.classList.add('on');window.scrollTo(0,0)}
 function openManual(w){if(window.RDL_ROLE==='admin')return;tab[w]='search';msg[w]='';render(w,'manual');showPage(w==='s'?'sales':'collection')}
 window.RDL.openQuick=w=>openManual(w);
+/* opens Quick Collection with this customer and company already picked (amounts are never filled in: the user types them) */
+window.RDL.openQuickFor=(cuCode,co)=>{openManual('c');let n=0;const sh=s=>String(s||'').replace(/\(.*/,'').trim().toLowerCase();
+  const t=setInterval(()=>{n++;if(n>40){clearInterval(t);return}
+    const pg=document.getElementById('collection');if(!pg)return;
+    const i=[...pg.querySelectorAll('input')].find(x=>/Code or Customer/i.test(x.placeholder||''));if(!i)return;
+    if(!i.value){i.value=String(cuCode);i.dispatchEvent(new Event('input',{bubbles:true}));return}
+    const sg=[...pg.querySelectorAll('button')].find(x=>x.textContent.trim().indexOf(String(cuCode)+' — ')===0);if(sg){sg.click();return}
+    const b=[...pg.querySelectorAll('button')].find(x=>x.dataset&&x.dataset.c&&sh(x.textContent)===sh(co));
+    if(b){if(b.getAttribute('aria-pressed')!=='true')b.click();clearInterval(t)}},100)};
 window.RDL.openManual=openManual;
 /* nav bar: a real tap on Sales / Collection opens Quick Sales / Quick Collection (User login; Admin never enters, so keeps the old page; scripted clicks keep the old page too) */
 document.querySelectorAll('.nav button').forEach(b=>{const w=b.dataset.p==='sales'?'s':b.dataset.p==='collection'?'c':'';if(w)b.addEventListener('click',e=>{if(e.isTrusted&&window.RDL_ROLE!=='admin'){openManual(w);window.scrollTo(0,0);return}tab[w]='search';msg[w]='';render(w)})});
@@ -10610,7 +10622,7 @@ window.MRR=(()=>{
   const KEY='rdl.mrr.v1',COS=['RPL(1000)','RNL(2000)','PCL(3000)','RBCL(5000)','Jenphar(6000)','NLS(7000)','REXIME(9000)'];
   const CMAP={'1000':'RPL','2000':'RNL','3000':'PCL','5000':'RBCL','6000':'Jenphar','7000':'NLS','9000':'REXIME'};
   const SL=['Issued','Cancelled','Torn','Lost'];
-  let body=null,flt={dp:'',co:'',st:'',fr:'',to:'',q:''},sel=new Set(),openForm='',syncMsg='',syncing=false,again=false,msgTxt='',msgBad=false,gridBk='',gridCo='',showUsed=false,openRows=new Set(),mrrRej=0,lim=40;
+  let body=null,flt={dp:'',co:'',st:'',fr:'',to:'',q:''},sel=new Set(),openForm='',mfd={id:'',bk:'',mr:''},syncMsg='',syncing=false,again=false,msgTxt='',msgBad=false,gridBk='',gridCo='',showUsed=false,openRows=new Set(),mrrRej=0,lim=40;
   const jg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
   const raw=()=>{const o=jg(KEY,null);return{rows:RDL_OWN(Array.isArray(o&&o.rows)?o.rows:[]),depots:Array.isArray(o&&o.depots)?o.depots:[]}};
   /* হিসাব শুরু ১২ Dec 2026 থেকে: এর আগের তারিখের এন্ট্রি ধরা হয় না (MR বসানো থাকলে থাকবে) */
@@ -10659,7 +10671,7 @@ window.MRR=(()=>{
           if(first&&got>0&&!drawn){drawn=true;draw()}                 /* the first part is shown at once */
           first=false;return step()}
       })};
-    return step().then(()=>{syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});mrrRej=rid.size}).catch(e=>{syncMsg='Not synced — saved on this device, will retry'}).then(()=>{syncing=false;if(again){again=false;return sync()}draw()});
+    return step().then(()=>{syncMsg='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});mrrRej=rid.size}).catch(e=>{syncMsg='Not synced — saved on this device, will retry'}).then(()=>{syncing=false;if(again){again=false;return sync()}const fa=document.activeElement;if(fa&&fa.closest&&fa.closest('.mrr-inl'))return;draw()});
   }
   const myName=()=>{try{return String(JSON.parse(localStorage.getItem('rdlgate.session')).name||'').trim()}catch(e){return''}};
   const userName=e=>{try{const m=JSON.parse(localStorage.getItem('rdlgate.umap')||'{}');const x=m[e]||m[String(e||'').toLowerCase()];return(x&&x.name)||e||''}catch(x){return e||''}};
@@ -10678,8 +10690,7 @@ window.MRR=(()=>{
   /* creates the automatic rows (same id on every phone, so nothing doubles) */
   function auto(){QM=null;
     if(!canEdit())return;
-    /* একবার: আগের সব MR Register তথ্য মুছে নতুন করে শুরু (প্রতিটি ডিভাইসে নিজের এন্ট্রি) */
-    try{if(!localStorage.getItem('rdl.mrr.reset1')){const all=loadAll().filter(r=>!r.del);if(all.length){all.forEach(r=>{r.del=1});save(all)}localStorage.setItem('rdl.mrr.reset1','1')}}catch(e){}
+    /* (the old one-time reset was removed: it deleted every MR after each sign-in, because sign-out wipes its flag) */
     const have={};loadAll().forEach(r=>{if(!r.del)have[r.id]=r});const add=[],cm=custMap();
     const qc=qcAll(),cash={};
     qc.forEach(q=>{if(q.ty!=='Cash'||!q.d||!q.cu||q.d<START)return;const k=q.d+'|'+q.cu+'|'+q.co;(cash[k]||(cash[k]={d:q.d,cu:q.cu,nm:q.nm,co:q.co,amt:0})).amt+=q.amt});
@@ -10770,6 +10781,7 @@ window.MRR=(()=>{
     const res=checkMR(dp,bk,mr,f.co?[{co:f.co}]:[]);if(typeof res==='string')return say(res,true);
     const r={id:'x|'+nid(),dp,d:f.d||iso(),src:'x',co:f.co,cu:'',nm:'',amt:0,ty:'',ref:'',bank:'',bk,mr,cb:'',rb:'',st:f.st,rs:f.rs.trim(),q:1};
     if(save([r])){try{if(res.book.st==='Unused'&&MRB.use)MRB.use(res.book.id)}catch(e){}openForm='';say(f.st+' হিসেবে লেখা হয়েছে।');draw()}}
+  const fx=el_=>{if(el_&&el_.readOnly&&String(el_.value||'')!==''){const s=ie('span',null,el_.value);s.className='mrr-fx'+(el_.classList.contains('mrr-ma')?' mrr-fxa':'');s.title=el_.title||'';return s}return el_};
   const LKT='QC হয়ে গেছে, তাই বদলানো যাবে না — এডমিন খুলে দিলে বদলানো যাবে';
   const mtk=r=>r.dp+'|'+r.mr+'|'+sc(r.bc||r.co);   /* one money receipt = same depot + same MR number + same book company */
   function unlock(id,v){if(!window.RDLGATE||!RDLGATE.api)return;Promise.resolve(RDLGATE.api('mrrSync',{unlock:[{id:id,v:v?1:0}],since:meta().cur,lim:800},true)).then(j=>{if(!j||j.ok===false)throw new Error('x');return sync()}).catch(()=>alert('করা যায়নি, আবার চেষ্টা করুন'))}
@@ -10795,7 +10807,7 @@ window.MRR=(()=>{
     const bar=ie('div');bar.className='mrr-act mrr-wide';bar.appendChild(btn('Save',()=>addSpecial({dp:dsel?dsel.value:(dl[0]||''),bk:bk.value,mr:mr.value,d:dt.value,co:co.value,st:st.value,rs:rs.value}),'p'));bar.appendChild(btn('Cancel',()=>{openForm='';draw()}));f.appendChild(bar);return f}
   function assignForm(rows){
     const f=ie('div');f.className='mrr-form';const t=ie('div',null,rows.length+' টি এন্ট্রি • মোট '+money(rows.reduce((s,r)=>s+r.amt,0))+(rows.length>1?' • একই MR':''));t.className='mrr-wide mrr-sub';f.appendChild(t);
-    const bk=inp('number',rows[0].bk===''?'':rows[0].bk,'Book No'),mr=inp('number',rows[0].mr===''?'':rows[0].mr,'MR No');f.append(lab('MR Book No',bk),lab('MR No',mr));
+    const D=mfd.id===rows[0].id?mfd:null,bk=inp('number',D?D.bk:(rows[0].bk===''?'':rows[0].bk),'Book No'),mr=inp('number',D?D.mr:(rows[0].mr===''?'':rows[0].mr),'MR No');bk.oninput=mr.oninput=()=>{mfd={id:rows[0].id,bk:bk.value,mr:mr.value}};f.append(lab('MR Book No',bk),lab('MR No',mr));
     const bar=ie('div');bar.className='mrr-act mrr-wide';bar.appendChild(btn('MR বসান',()=>assign(rows,Math.floor(+bk.value),Math.floor(+mr.value)),'p'));bar.appendChild(btn('Cancel',()=>{openForm='';draw()}));f.appendChild(bar);return f}
   function suggest(){
     const out={},bs=books().filter(b=>b.st==='In Use'),used={},kk=(d,b,c)=>nrm(d)+'|'+b+'|'+sc(c);
@@ -10855,7 +10867,6 @@ window.MRR=(()=>{
     if(ce){const sr=all.filter(r=>sel.has(r.id)&&r.st==='Issued');{const sg0=suggest(),n0=all.filter(r=>r.st==='Issued'&&r.mr===''&&sg0[r.id]).length;act.appendChild(btn('সব MR নিশ্চিত করুন ('+n0+')',()=>confirmMR(all.filter(r=>r.st==='Issued'),suggest()),'p'))}act.appendChild(btn('+ Cancelled / Torn / Lost',()=>{openForm=openForm==='s'?'':'s';draw()}))}
     act.appendChild(btn('Download Excel',()=>download(all)));body.appendChild(act);
     if(ce&&openForm==='s')body.appendChild(specialForm());
-    if(ce&&openForm==='a'){const sr=all.filter(r=>sel.has(r.id)&&r.st==='Issued');if(sr.length)body.appendChild(assignForm(sr))}
     if(!all.length){body.appendChild(ie('div','padding:22px;text-align:center;color:#667','কোনো এন্ট্রি নেই। Quick Collection-এ ক্যাশ কালেকশন দিলে অথবা Collection & Order ফাইল আপলোড করলে এখানে আসবে।'))}
     else{
       const sg=suggest(),G=new Map(),SP=[],MT={};loadAll().forEach(r=>{if(!r.del&&r.st==='Issued'&&r.mr!=='')MT[mtk(r)]=(MT[mtk(r)]||0)+(+r.amt||0)});
@@ -10870,7 +10881,7 @@ window.MRR=(()=>{
           const cell=(c,el_)=>{el_.classList.add('mrr-c');if(c)el_.classList.add(c);ln.appendChild(el_);return el_};
           const amt=ie('b',null,money(r.amt));amt.className='mrr-lamt';
           cell('co',ie('b',null,r.co));
-          const qd=(r.src==='qc'||r.q),p=ie('em',null,stt==='info'?'তথ্য পাওয়া গেছে':stt==='part'?(qm(r).kind==='over'?'QC টাকা বেশি ':'আংশিক QC ')+money(qm(r).sum)+' / '+money(r.amt):(qd?'QC হয়েছে ✓':'QC হয়নি'));p.className='mrr-pill '+(stt==='info'?'b':stt==='part'?(qm(r).kind==='over'?'r':'o'):qd?'g':'r');cell('',p);
+          const qd=(r.src==='qc'||r.q),p=ie('em',null,stt==='info'?'তথ্য পাওয়া গেছে':stt==='part'?(qm(r).kind==='over'?'QC টাকা বেশি ':'আংশিক QC ')+money(qm(r).sum)+' / '+money(r.amt):(qd?'QC হয়েছে ✓':'QC হয়নি'));p.className='mrr-pill '+(stt==='info'?'b':stt==='part'?(qm(r).kind==='over'?'r':'o'):qd?'g':'r');if(ce&&(stt==='wait'||stt==='red'||stt==='part')){p.classList.add('mrr-go');p.title='চাপলে এই কাস্টমারের Quick Collection খুলবে';p.onclick=()=>{try{window.RDL.openQuickFor(r.cu,r.co)}catch(e){}}}cell('',p);
           const m=ie('em',null,r.mr!==''?'MR হয়েছে':'MR হয়নি');m.className='mrr-pill '+(r.mr!==''?'g':'o');cell('',m);
           if(r.mr!==''&&r.bc&&sc(r.bc)!==sc(r.co)){const jv=ie('em',null,'যৌথ MR • '+sc(r.bc)+' বই');jv.className='mrr-pill b';jv.title='এক MR-এ একাধিক কোম্পানির টাকা; নম্বর '+sc(r.bc)+'-এর বই থেকে';cell('',jv)}
           if(DR[r.id]!==undefined){const dv=ie('em',null,DR[r.id]>0?'⚠ এখন '+money(DR[r.id]):'⚠ ফর্মে নেই');dv.className='mrr-pill r';dv.title='MR পড়ে গেছে, তাই লাইন নিজে বদলায়নি';cell('',dv)}
@@ -10878,22 +10889,24 @@ window.MRR=(()=>{
           if(r.mr!==''){chip=ie('span',null,'Book '+r.bk+' • MR '+r.mr);chip.className='mrr-mr ok'}
           else if(sgi){chip=ie('span',null,'Book '+sgi.bk+' • MR '+sgi.mr+' (নতুন)');chip.className='mrr-mr new'}
           else{chip=ie('span',null,'In Use বই নেই');chip.className='mrr-mr no'}
-          if(ce){chip.style.cursor='pointer';chip.title='নম্বর নিজে বদলাতে চাপুন';chip.onclick=()=>{sel.clear();sel.add(r.id);openForm='a';draw();window.scrollTo(0,0)}}
+          if(ce&&!(r.mr!==''&&!r.ul)){chip.style.cursor='pointer';chip.title='নম্বর নিজে বদলাতে চাপুন';chip.onclick=()=>{sel.clear();sel.add(r.id);openForm='a';mfd={id:'',bk:'',mr:''};draw();setTimeout(()=>{const e=body.querySelector('.mrr-inl');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},60)}}
+          else if(ce){chip.title='MR বসে গেছে — বদলাতে এডমিনকে বলুন'}
           cell('',chip);
           const editT=ce&&r.src==='co'&&!r.q;
           if(editT){const ty=sel1([['','Type'],'Cash','Cheque','BEFTN'],r.ty);ty.classList.add('mrr-ty','mrr-s');if(r.ty)ty.classList.add('has');ty.onchange=()=>{setField(r.id,'ty',ty.value);draw()};cell('',ty)}
           else cell('',ie('span',null,r.ty||'—')).classList.add('mrr-tx');
+          if(ce&&openForm==='a'&&sel.has(r.id)){ln.classList.add('mrr-op');const f=assignForm([r]);f.classList.add('mrr-inl');ln.appendChild(f)}
           if(r.ty&&r.ty!=='Cash'){
             const rf=inp('text',r.ref,'Cheque / BEFTN no'),bk=inp('text',r.bank,'Bank name');bk.setAttribute('list','mrr-banks');rf.classList.add('mrr-s');bk.classList.add('mrr-s');
             if(ce){rf.onchange=()=>setField(r.id,'ref',rf.value.trim());bk.onchange=()=>setField(r.id,'bank',bk.value.trim());if(qd&&!r.ul){if(r.ref){rf.readOnly=true;rf.title=LKT}if(r.bank){bk.readOnly=true;bk.title=LKT}}}else{rf.readOnly=bk.readOnly=true}
-            cell('',rf);cell('',bk)}
-          {const ma=inp('text',money(MT[mtk(r)]||r.amt),'MR amount');ma.readOnly=true;ma.classList.add('mrr-s','mrr-ma');ma.title='এই মানি রিসিটের মোট কালেকশন';cell('',ma)}
+            cell('',fx(rf));cell('',fx(bk))}
+          {const ma=inp('text',money(MT[mtk(r)]||r.amt),'MR amount');ma.readOnly=true;ma.classList.add('mrr-s','mrr-ma');ma.title='এই মানি রিসিটের মোট কালেকশন';cell('',(r.mr!==''||qd)?fx(ma):ma)}
           const cb=inp('text',r.cb,'Collected by'),rb=inp('text',r.rb,'Received by');cb.setAttribute('list','mrr-names');rb.setAttribute('list','mrr-names');cb.classList.add('mrr-s');rb.classList.add('mrr-s');
           if(ce){cb.onchange=()=>setField(r.id,'cb',cb.value.trim());if(r.rb&&!(qd&&r.ul)){rb.readOnly=true;rb.title='নাম বসে গেছে, বদলানো যাবে না'}else rb.onchange=()=>{const v=rb.value.trim();setField(r.id,'rb',v);if(v){rb.readOnly=true;rb.onchange=null}}}else{cb.readOnly=rb.readOnly=true}
-          if(!canEdit()){cb.value=cbOf(r);cb.readOnly=true;cell('',cb)}cell('',rb);
+          if(!canEdit()){cb.value=cbOf(r);cb.readOnly=true;cell('',fx(cb))}cell('',fx(rb));
           if(ce&&stt==='info')cell('',btn('তথ্য বসান',()=>applyQC(r.id),'p'));
-          if(qd&&r.ul){const uo=ie('em',null,'এডিট খোলা');uo.className='mrr-pill b';cell('',uo)}
-          if(!ce&&qd)cell('',btn(r.ul?'🔒 বন্ধ করুন':'🔓 এডিট খুলুন',()=>unlock(r.id,r.ul?0:1),r.ul?'':'p'));
+          if((qd||r.mr!=='')&&r.ul){const uo=ie('em',null,'এডিট খোলা');uo.className='mrr-pill b';cell('',uo)}
+          if(!ce&&(qd||r.mr!==''))cell('',btn(r.ul?'🔒 বন্ধ করুন':'🔓 এডিট খুলুন',()=>unlock(r.id,r.ul?0:1),r.ul?'':'p'));
           ln.appendChild(amt);card.appendChild(ln)});
         if(ce){const n1=g.rows.filter(r=>r.mr===''&&sg[r.id]).length;if(n1)card.appendChild(btn('এই কাস্টমারের MR নিশ্চিত করুন ('+n1+')',()=>confirmMR(g.rows,suggest()),'p'))}
         list.appendChild(card)});
@@ -10905,14 +10918,14 @@ window.MRR=(()=>{
   }
   return{open(){lim=40;auto();draw();show('mrr');sync()},_init(p){body=p;names();banks();draw()},
     refresh(){if(canEdit()){auto()}},
-    pendingQC(){QM=null;if(!canEdit())return[];return load().filter(r=>r.st==='Issued'&&r.src==='co'&&!r.q&&r.mr!==''&&!cand(r).length)},
+    pendingQC(){QM=null;if(!canEdit())return[];return load().filter(r=>r.st==='Issued'&&r.src==='co'&&!r.q&&!cand(r).length)},   /* every form line whose Quick Collection is still missing, whether or not the MR number is written yet */
     info(){const a=load();return{n:a.length}}}
 })();
 
 const MRRP=mkPage('mrr','Money Receipt Register',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()});MRR._init((MRRP&&MRRP.body)||MRRP);setTimeout(()=>{try{MRR.refresh()}catch(e){}},2500);
 /* Quick Collection reminder: money receipt is done but the cheque / BEFTN is not shown in Quick Collection */
 (function(){const pg=document.getElementById('collection');if(!pg)return;let busy=false;const put=()=>{if(busy)return;busy=true;try{const old=pg.querySelector('.mrr-qcalert');const L=window.MRR?MRR.pendingQC():[];if(!L.length){if(old)old.remove();return}
-  const host=pg.querySelector('.sbody')||pg;const a=old||document.createElement('div');a.className='mrr-qcalert';a.textContent='';const t=document.createElement('span');t.textContent='⚠ '+L.length+' টি চেক/BEFTN-এর মানি রিসিট হয়ে গেছে কিন্তু কালেকশনে দেখানো হয়নি';a.appendChild(t);L.slice(0,5).forEach(r=>{const d=document.createElement('div');d.textContent=(r.nm||r.cu)+' • '+r.co+' • '+(Math.round(r.amt*100)/100).toLocaleString('en-IN')+' • MR '+r.mr;a.appendChild(d)});if(!old)host.insertBefore(a,host.firstChild)}catch(e){}finally{busy=false}};
+  const host=pg.querySelector('.sbody')||pg;const a=old||document.createElement('div');a.className='mrr-qcalert';a.textContent='';const t=document.createElement('span');t.textContent='⚠ '+L.length+' টি কালেকশনের Quick Collection এখনো দেখানো হয়নি (লাইনে চাপ দিলে খুলবে)';a.appendChild(t);L.slice(0,5).forEach(r=>{const d=document.createElement('div');d.textContent=(r.nm||r.cu)+' • '+r.co+' • '+(Math.round(r.amt*100)/100).toLocaleString('en-IN')+' • '+(r.mr!==''?'MR '+r.mr:'MR বাকি');d.style.cursor='pointer';d.onclick=()=>{try{window.RDL.openQuickFor(r.cu,r.co)}catch(e){}};a.appendChild(d)});if(L.length>5){const m=document.createElement('div');m.textContent='… আরও '+(L.length-5)+' টি (Money Receipt Register-এ দেখুন)';a.appendChild(m)}if(!old)host.insertBefore(a,host.firstChild)}catch(e){}finally{busy=false}};
   new MutationObserver(()=>{if(!pg.querySelector('.mrr-qcalert'))put()}).observe(pg,{childList:true,subtree:true});setTimeout(put,500)})();
 const MRBP=mkPage('mrb','Money Receipt Book Register',()=>{const b=$('.nav button[data-p="more"]');if(b)b.click()});MRB._init((MRBP&&MRBP.body)||MRBP);
 const mp=$('#more');let tS,tD,tT,tN,tR,tM,tMR;
