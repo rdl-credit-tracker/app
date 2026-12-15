@@ -11571,12 +11571,12 @@ function state(){
   if(hasData){const age=bk&&bk.at?Math.floor((now.getTime()-bk.at)/86400000):null;
     if(age===null)return{c:'r',t:'No backup has been taken yet',go:'setbackup'};
     if(age>=7)return{c:'r',t:age+(age===1?' day':' days')+' since the last backup',go:'setbackup'}}
-  if(now.getDay()!==5){const up=d&&d.at&&ymd(new Date(d.at))===ymd(now);   /* Friday is the weekly holiday: no upload expected */
+  if(now.getDay()!==5){const yd=new Date(now.getTime()-864e5),up=!!(d&&((d.at&&ymd(new Date(d.at))===ymd(now))||(d.lastDate&&String(d.lastDate)>=ymd(yd))));   /* uploaded today (this device) OR the data already reaches yesterday: it came from today's upload on another device / a restored backup */   /* Friday is the weekly holiday: no upload expected */
     if(!up)return{c:'y',t:'Today\u2019s Collection & Order is not uploaded',go:'setdcr'}}
   return null}
 let cur=null;
 function paint(){cur=state();if(!cur){bar.hidden=true;bar.textContent='';return}
-  bar.hidden=false;bar.className=cur.c;bar.textContent='';const t=document.createElement('span');t.textContent=cur.t;const g=document.createElement('b');g.textContent='›';bar.appendChild(t);bar.appendChild(g)}
+  bar.hidden=false;bar.className=cur.c;bar.textContent='';try{const dd=LS('rdl.dcr.v1');bar.title=dd?('Last upload saved: '+(dd.at?new Date(dd.at).toLocaleString():'unknown')+' • data up to: '+(dd.lastDate||'unknown')+(dd.fileName?' • '+dd.fileName:'')):'No Collection & Order file on this device'}catch(e){}const t=document.createElement('span');t.textContent=cur.t;const g=document.createElement('b');g.textContent='›';bar.appendChild(t);bar.appendChild(g)}
 function go(){if(cur&&window.RDL&&window.RDL.admin)window.RDL.admin.open(cur.go)}
 bar.addEventListener('click',go);bar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
 window.addEventListener('rdl:remind',paint);window.addEventListener('rdl:dcr',paint);window.addEventListener('focus',paint);document.addEventListener('visibilitychange',paint);
@@ -13802,18 +13802,21 @@ html body #ddSide .dd-nav button:not(#_a):not(#_b){padding-top:6px!important;pad
 #ddDonutTip em{font-style:normal;font-weight:800}
 #ddash .donut{cursor:pointer}
 </style>
-<script id="donutTipJs">(function(){var t;function tip(){if(!t){t=document.createElement('div');t.id='ddDonutTip';document.body.appendChild(t)}return t}
-function hide(){if(t)t.style.display='none'}
-document.addEventListener('mousemove',function(e){var d=e.target&&e.target.closest?e.target.closest('#ddash .donut'):null;if(!d){hide();return}
-var r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,R=r.width/2,q=Math.sqrt(dx*dx+dy*dy)/R;
-if(q>1||q<.6){hide();return}
+<script id="donutTipJs">(function(){var t,lx=-1,ly=-1,vis=0;function tip(){if(!t){t=document.createElement('div');t.id='ddDonutTip';document.body.appendChild(t)}return t}
+function hide(){vis=0;if(t)t.style.display='none'}
+/* looks at the pointer's last position: works even when the card is redrawn under a still mouse */
+function upd(){if(lx<0){return}var el=document.elementFromPoint(lx,ly),d=el&&el.closest?el.closest('#ddash .donut'):null;if(!d){if(vis)hide();return}
+var r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=lx-cx,dy=ly-cy,R=r.width/2,q=Math.sqrt(dx*dx+dy*dy)/R;
+if(q>1||q<.6){if(vis)hide();return}
 var sg;try{sg=JSON.parse(d.getAttribute('data-seg')||'[]')}catch(x){sg=[]}
 var ang=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360,pc=ang/360*100,h=null;
 sg.forEach(function(g){if(pc>=g.a&&pc<g.a+g.p)h=g});
-if(!h){hide();return}
-var el=tip();el.innerHTML='<b><i style="background:'+h.c+'"></i>'+String(h.n).replace(/[<>&]/g,'')+'</b><div><span>Outstanding</span><em>\u09f3 '+Math.round(h.v).toLocaleString('en-IN')+'</em></div><div><span>Share</span><em>'+h.p.toFixed(1)+'%</em></div>';
-el.style.display='block';var w=el.offsetWidth;el.style.left=Math.min(e.clientX+16,innerWidth-w-8)+'px';el.style.top=(e.clientY+16)+'px'},true);
-document.addEventListener('scroll',hide,true)})();</script>
+if(!h){if(vis)hide();return}
+var el2=tip();el2.innerHTML='<b><i style="background:'+h.c+'"></i>'+String(h.n).replace(/[<>&]/g,'')+'</b><div><span>Outstanding</span><em>\u09f3 '+Math.round(h.v).toLocaleString('en-IN')+'</em></div><div><span>Share</span><em>'+h.p.toFixed(1)+'%</em></div>';
+el2.style.display='block';vis=1;var w=el2.offsetWidth;el2.style.left=Math.min(lx+16,innerWidth-w-8)+'px';el2.style.top=(ly+16)+'px'}
+document.addEventListener('mousemove',function(e){lx=e.clientX;ly=e.clientY;upd()},true);
+document.addEventListener('mouseleave',function(){lx=-1;hide()},true);
+setInterval(upd,250)})();</script>
 <style id="navPillCss">/* send143: sidebar glass-pill hover/press (Google AI Mode style) */
 html body #ddSide .dd-nav button:not(#_a):not(#_b){position:relative;overflow:hidden;margin:0 5px;white-space:nowrap;padding-right:4px!important;border-radius:999px;border-left:0!important;transition:background .18s,color .18s,box-shadow .18s,transform .12s}
 html body #ddSide .dd-nav button:hover:not(#_a):not(#_b),html body #ddSide .dd-nav button:active:not(#_a):not(#_b){background:linear-gradient(180deg,#f9fafc,#e3e7ee)!important;color:#1d2b44!important;box-shadow:0 6px 14px -4px #0008,inset 0 1px 0 #fff,inset 0 -2px 4px #0003}
@@ -13865,6 +13868,10 @@ try{if(window.RDLGATE&&RDLGATE.signOut)RDLGATE.signOut()}catch(x){alert('Sign ou
 @media (max-width:1000px){html body #ddash .row.r3:not(#_a):not(#_b){grid-template-columns:minmax(0,1fr)!important}}
 html body #ddSide .dd-nav:not(#_a):not(#_b){flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
 html body #ddSide .dd-nav button[data-v="out"]:not(#_a):not(#_b){margin-top:auto!important;margin-bottom:4px!important}
+</style>
+<style id="trendTipBigCss">html body #ddash .tip:not(#_a):not(#_b){font-size:14.5px!important;padding:10px 14px!important;border-radius:12px!important}
+html body #ddash .tip b:not(#_a):not(#_b){font-size:15.5px!important;margin-bottom:5px!important}
+html body #ddash .tip i:not(#_a):not(#_b){width:11px!important;height:11px!important}
 </style>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
