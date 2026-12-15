@@ -13823,6 +13823,36 @@ html body #ddSide .dd-nav button:active:not(#_a):not(#_b){transform:scale(.97)}
 html body #ddSide .dd-nav button.on:not(#_a):not(#_b){box-shadow:inset 0 0 0 1px #ffffff40,0 0 14px -2px #4da3ff88}
 html body #ddSide .dd-nav button.on:hover:not(#_a):not(#_b){background:linear-gradient(180deg,#f9fafc,#e3e7ee)!important}
 </style>
+<style id="shellTrimCss">/* send144: floating rounded sidebar (narrower, smaller logo), less top gap */
+@media (min-width:1000px){
+html body #ddSide:not(#_a):not(#_b){left:6px!important;top:6px!important;bottom:6px!important;width:134px!important;border-radius:18px!important;padding:12px 0 12px!important;box-shadow:0 14px 26px -14px #0a2a6bcc!important}
+html body .app:not(#_a):not(#_b){margin-left:148px!important;padding-top:6px!important}
+html body #ddSide .dd-brand img:not(#_a):not(#_b){width:66px!important;height:66px!important}
+html body #ddSide .dd-brand b:not(#_a):not(#_b){font-size:13px!important;margin-top:6px!important}
+html body #ddSide .dd-rdl:not(#_a):not(#_b){font-size:21px!important}
+html body #ddSide .dd-brand:not(#_a):not(#_b){padding-bottom:8px!important}
+html body #ddSide .dd-nav button:not(#_a):not(#_b){font-size:13.5px!important;gap:8px!important;padding-left:6px!important}
+}
+</style>
+<style id="navNewTabCss">#ddNavMenu{position:fixed;z-index:100001;background:#fff;border-radius:10px;box-shadow:0 12px 28px -6px #0a2a6b77,0 0 0 1px #d7e3f6;padding:5px;display:none;font:600 13px system-ui,sans-serif}
+#ddNavMenu button{display:block;width:100%;border:0;background:none;padding:8px 14px;border-radius:7px;color:#0b1f4d;font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+#ddNavMenu button:hover{background:#e8f0fe}</style>
+<script id="navNewTabJs">(function(){
+var menu,cur;
+function url(v){return location.href.split('#')[0]+'#go='+encodeURIComponent(v)}
+function openTab(v){window.open(url(v),'_blank','noopener')}
+function mk(){if(menu)return menu;menu=document.createElement('div');menu.id='ddNavMenu';var b=document.createElement('button');b.type='button';b.textContent='Open in new tab';b.onclick=function(){menu.style.display='none';if(cur)openTab(cur)};menu.appendChild(b);document.body.appendChild(menu);return menu}
+function btn(e){return e.target&&e.target.closest?e.target.closest('#ddSide .dd-nav button[data-v]'):null}
+document.addEventListener('contextmenu',function(e){var b=btn(e);if(!b)return;e.preventDefault();cur=b.getAttribute('data-v');var m=mk();m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-6)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-6)+'px'},true);
+document.addEventListener('mousedown',function(e){var b=btn(e);if(b&&e.button===1)e.preventDefault()},true);
+document.addEventListener('auxclick',function(e){var b=btn(e);if(b&&e.button===1){e.preventDefault();openTab(b.getAttribute('data-v'))}},true);
+document.addEventListener('click',function(e){var b=btn(e);if(b&&(e.ctrlKey||e.metaKey)){e.preventDefault();e.stopImmediatePropagation();openTab(b.getAttribute('data-v'))}else if(menu&&!(e.target.closest&&e.target.closest('#ddNavMenu')))menu.style.display='none'},true);
+window.addEventListener('scroll',function(){if(menu)menu.style.display='none'},true);
+/* new tab: after sign-in/PIN, go to the page named in the address */
+var m=/[#&]go=([^&]+)/.exec(location.hash||'');if(m){var want=decodeURIComponent(m[1]),n=0,iv=setInterval(function(){n++;if(n>240){clearInterval(iv);return}
+ var lock=document.getElementById('rgx-lock')||document.getElementById('rgx-login');var b=document.querySelector('#ddSide .dd-nav button[data-v="'+want+'"]');
+ if(!lock&&b){clearInterval(iv);try{history.replaceState(null,'',location.href.split('#')[0])}catch(x){}setTimeout(function(){b.click()},300)}},500)}
+})();</script>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
@@ -14906,7 +14936,7 @@ function onClick(e){
 function syncShell(){
   var hdr=$('#ddHdr'),side=$('#ddSide');if(!hdr||!side)return;
   /* sidebar */
-  var items=[['home','Dashboard','home'],['customer','Customer','usr'],['sales','Sales','cart'],['collection','Collection','wal'],['reports','Reports','bar'],['dhub','Data Hub','db']];
+  var items=[['home','Home','home'],['customer','Customer','usr'],['sales','Sales','cart'],['collection','Collection','wal'],['reports','Reports','bar'],['dhub','Data Hub','db']];
   if($('.nav button.dsk-set'))items.push(['settings','Settings','gear']);
   var cur=$('.nav button.on'),act=cur?cur.getAttribute('data-p'):'home';if($('.nav button.dsk-set.on'))act='settings';if(document.querySelector('#ddrep.on'))act='reports';
   var sig=items.map(function(i){return i[0]}).join()+'|'+act;
@@ -14937,7 +14967,7 @@ function syncShell(){
 /* ---------- trend chart ---------- */
 function niceMax(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function chart(days,od,sl,cl){
-  var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:250,L=MB?46:56,Rr=MB?46:56,T=30,B=34,pw=W-L-Rr,ph=H-T-B;
+  var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:214,L=MB?46:56,Rr=MB?46:56,T=30,B=34,pw=W-L-Rr,ph=H-T-B;
   var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));var mcMax=Math.max.apply(null,sl.concat(cl).concat([0]));
   function yO(v){return T+ph-v/mo*ph}function yC(v){return T+ph-v/mc*ph}function xs(i){return L+pw*(i+.5)/n}
   var bw=Math.min(MB?7:11,pw/n*.3),gp=1.5,s='<defs><linearGradient id="ddgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0294a" stop-opacity=".22"/><stop offset="1" stop-color="#e0294a" stop-opacity="0"/></linearGradient><linearGradient id="ddgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="ddgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#1d6fe8"/></linearGradient></defs>';
