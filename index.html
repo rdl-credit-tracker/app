@@ -16161,5 +16161,28 @@ html body #home .em svg,html body #home .rc-i svg,html body #home .pch-i svg,htm
 #mdash .m-k .h svg{filter:drop-shadow(0 3px 0 rgba(8,32,96,.45)) drop-shadow(0 7px 6px rgba(8,32,96,.35)) drop-shadow(0 0 1px rgba(255,255,255,.7))!important;}
 #mdash .dqi,#mdash .dpc>i{background:linear-gradient(180deg,#ffffff 0%,#e6eefc 60%,#cfdcf5 100%)!important}
 </style>
+<style id="rdl-icons-3d-v2">
+/* Same 3D as the Total Overdue / Upcoming Due icons (hard edge + soft shadow + thin highlight), now on the other 10 dashboard icons:
+   Overdue, Sales & Collection Trend / Quick Sales / Quick Collection / Posting Center / Outstanding by Company /
+   Today's Sales & Collection / Sales / Collection / Top Overdue Customers / Recent Activities. Only the icon look changes; sizes, colours and logic are untouched. */
+html body #mdash .m-h>svg,
+html body #mdash .m-qs .m-qi,
+html body #mdash .m-t .h svg,
+html body #ddash .dqi,
+html body #ddash .tb .t1>svg,
+html body #ddash .tb .t2>svg{
+  filter:drop-shadow(0 3px 0 rgba(8,32,96,.45)) drop-shadow(0 7px 6px rgba(8,32,96,.35)) drop-shadow(0 0 1px rgba(255,255,255,.7))!important;
+}
+/* round white holders: drop their old outer shadow so it is not extruded twice */
+html body #mdash .m-qs .m-qi,html body #ddash .dqi{box-shadow:inset 0 -3px 5px #0000001a!important}
+/* desktop card-header icons (own rule so an older browser without :has still gets the rule above) */
+html body #ddash .ch>svg:has(>use[href="#dd-bar"]),
+html body #ddash .ch>svg:has(>use[href="#dd-pie"]),
+html body #ddash .ch>svg:has(>use[href="#dd-cal"]),
+html body #ddash .ch>svg:has(>use[href="#dd-cup"]),
+html body #ddash .ch>svg:has(>use[href="#dd-clk"]){
+  filter:drop-shadow(0 3px 0 rgba(8,32,96,.45)) drop-shadow(0 7px 6px rgba(8,32,96,.35)) drop-shadow(0 0 1px rgba(255,255,255,.7))!important;
+}
+</style>
 </body>
 </html>
