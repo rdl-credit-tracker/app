@@ -13874,13 +13874,25 @@ html body #ddash .tip b:not(#_a):not(#_b){font-size:15.5px!important;margin-bott
 html body #ddash .tip i:not(#_a):not(#_b){width:11px!important;height:11px!important}
 </style>
 <style id="trendTextCss">@media (min-width:1000px){
-html body #ddash .chart text:not(#_a):not(#_b){font-size:17px!important;font-weight:800!important}
 html body #ddash .pills:not(#_a):not(#_b){gap:8px!important}
-html body #ddash .pills *:not(#_a):not(#_b){font-size:14.5px!important;font-weight:800!important}
-html body #ddash .pills b:not(#_a):not(#_b){font-weight:900!important;font-size:15.5px!important}
+html body #ddash .pills *:not(#_a):not(#_b){font-size:16.5px!important;font-weight:800!important}
+html body #ddash .pills b:not(#_a):not(#_b){font-weight:900!important;font-size:17px!important}
 html body #ddash .pl2:not(#_a):not(#_b){padding:6px 10px!important;gap:6px!important}
 html body #ddash .tip span:not(#_a):not(#_b){font-weight:800!important}
 }</style>
+<script id="trendTextSyncJs">(function(){
+/* chart text takes the SAME size as the Outstanding-by-Company list: titles + dates = company-name size, axis numbers = amount size */
+function px(e){if(!e)return 0;var f=parseFloat(getComputedStyle(e).fontSize)||0,w=e.getBoundingClientRect().width,o=e.offsetWidth;return f*((w>0&&o>0)?w/o:1)}   /* rendered size (the page may be zoomed) */
+function sync(){var d=document.getElementById('ddash');if(!d)return;var svg=d.querySelector('#ddtrs');if(!svg||!svg.viewBox||!svg.viewBox.baseVal.width)return;if(!matchMedia('(min-width:1000px)').matches)return;
+ var lg=d.querySelector('.lg'),sp=lg&&lg.querySelector('p span'),em=lg&&lg.querySelector('p em');
+ var nm=px(sp)||15,am=px(em)||px(sp)||15;
+ var vb=svg.viewBox.baseVal,k=svg.getBoundingClientRect().width/vb.width;if(!(k>0))return;
+ var nmW=sp?getComputedStyle(sp).fontWeight:'800',amW=em?getComputedStyle(em).fontWeight:'700';
+ svg.querySelectorAll('text').forEach(function(t){if(t.style.fontSize&&t.getAttribute('fill')!==null)return;if(/font-size/.test(t.getAttribute('style')||'')&&/#fff/i.test(t.getAttribute('style')||''))return;
+  var y=+t.getAttribute('y')||0,title=y<=16,date=y>vb.height-30;
+  var size=(title||date)?nm:am;t.style.setProperty('font-size',(size/k).toFixed(2)+'px','important');t.style.setProperty('font-weight',(title||date)?nmW:amW,'important')})}
+var q=0;function sch(){clearTimeout(q);q=setTimeout(sync,80)}
+new MutationObserver(sch).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('resize',sch);setInterval(sync,2000)})();</script>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
