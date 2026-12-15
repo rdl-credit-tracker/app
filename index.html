@@ -13861,6 +13861,11 @@ html body #ddHdr .dd-pf img:not(#_a):not(#_b){width:100%!important;height:100%!i
 <script id="signOutNavJs">document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#ddSide .dd-nav button[data-v="out"]'):null;if(!b)return;e.preventDefault();e.stopImmediatePropagation();
 if(!confirm('Sign out? Your work is backed up first, then this device is signed out.'))return;
 try{if(window.RDLGATE&&RDLGATE.signOut)RDLGATE.signOut()}catch(x){alert('Sign out failed: '+x.message)}},true);</script>
+<style id="rowsEqualCss">html body #ddash .row.r3:not(#_a):not(#_b){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+@media (max-width:1000px){html body #ddash .row.r3:not(#_a):not(#_b){grid-template-columns:minmax(0,1fr)!important}}
+html body #ddSide .dd-nav:not(#_a):not(#_b){flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
+html body #ddSide .dd-nav button[data-v="out"]:not(#_a):not(#_b){margin-top:auto!important;margin-bottom:4px!important}
+</style>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
@@ -14976,7 +14981,7 @@ function syncShell(){
 /* ---------- trend chart ---------- */
 function niceMax(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function chart(days,od,sl,cl){
-  var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:214,L=MB?46:56,Rr=MB?46:56,T=30,B=34,pw=W-L-Rr,ph=H-T-B;
+  var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:172,L=MB?46:56,Rr=MB?46:56,T=30,B=34,pw=W-L-Rr,ph=H-T-B;
   var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));var mcMax=Math.max.apply(null,sl.concat(cl).concat([0]));
   function yO(v){return T+ph-v/mo*ph}function yC(v){return T+ph-v/mc*ph}function xs(i){return L+pw*(i+.5)/n}
   var bw=Math.min(MB?7:11,pw/n*.3),gp=1.5,s='<defs><linearGradient id="ddgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0294a" stop-opacity=".22"/><stop offset="1" stop-color="#e0294a" stop-opacity="0"/></linearGradient><linearGradient id="ddgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="ddgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#1d6fe8"/></linearGradient></defs>';
@@ -15064,11 +15069,13 @@ function render(force){
    +(first==null&&has?'<div class="nodata">Overdue history starts from today and fills in day by day (one number is saved each day this app is opened).</div>':'')+'</section>'
    +'<section class="card dc"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-pie"/></svg>Outstanding by Company</div><div class="donutw"><div class="donut" role="img" aria-label="Outstanding by company" data-seg="'+esc(JSON.stringify(sg))+'" style="background:'+(T?'conic-gradient('+st.join(',')+')':'#e0e9f5')+'"><div><span>৳ '+sh(T)+'<small>Total</small></span></div></div><div class="lg">'+(lg||'<p>No outstanding data</p>')+'</div></div></section></div>'
    +'<div class="row r3"><section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-bolt"/></svg>Quick Actions</div>'+qa+'</section>'
-   +'<section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-cup"/></svg>Top Overdue Customers<button type="button" class="lnk" data-a="ovr">View All →</button></div>'
-   +(trs?'<table class="tbl"><thead><tr><th>#</th><th>Customer Name</th><th>Overdue Amount</th><th>Overdue Days</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="empty">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section></div>'
-   +'<div class="row r3"><section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-cal"/></svg>Today’s Sales &amp; Collection<button type="button" class="lnk" data-a="reg" data-v="both">View Details →</button></div>'
+   +'<section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-cal"/></svg>Today’s Sales &amp; Collection<button type="button" class="lnk" data-a="reg" data-v="both">View Details →</button></div>'
    +'<div class="tb"><button type="button" class="t1" data-a="reg" data-v="RV"><svg viewBox="0 0 24 24"><use href="#dd-cart"/></svg><div><strong>Sales</strong><b>'+tk(tsA)+'</b><span>'+tS.length+' Bills</span><small>Date: '+dm(sd)+'</small></div></button>'
    +'<button type="button" class="t2" data-a="reg" data-v="DZ">'+DDIC.walP+'<div><strong>Collection</strong><b>'+tk(tcA)+'</b><span>'+tC.length+' Bills</span><small>Date: '+dm(t)+'</small></div></button></div></section>'
+   +'</div>'
+   +'<div class="row r3">'
+   +'<section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-cup"/></svg>Top Overdue Customers<button type="button" class="lnk" data-a="ovr">View All →</button></div>'
+   +(trs?'<table class="tbl"><thead><tr><th>#</th><th>Customer Name</th><th>Overdue Amount</th><th>Overdue Days</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="empty">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section>'
    +'<section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-clk"/></svg>Recent Activities<button type="button" class="lnk" data-a="reg" data-v="both">View All →</button></div>'
    +(acts?'<ul class="ac">'+acts+'</ul>':'<div class="empty">No sales or collection posted yet</div>')+'</section></div>';
   if(!force&&html===last)return;
