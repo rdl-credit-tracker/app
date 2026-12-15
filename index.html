@@ -3694,7 +3694,7 @@ function start(){
     try{google.accounts.id.prompt()}catch(e){}
     setTimeout(function(){if(!hasAuth())status('Tap ☁ and press the blue button to sign in','warn')},6000)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-window.RDLGATE={autoBackup:autoBackup,bkRender:bkRender,mergeBackups:mergeBackups,showMergeReport:showMergeReport,bkSummary:bkSummary,sendBackup:sendBackup,api:api,lockNow:function(){LS.setItem('rdlgate.last','0');lockNow()},changePin:changePin,depotNames:depotNames,build:buildPkgs,mergeVal:mergeVal,session:function(){return S},buildHub:function(){buildHub()},renderPanel:function(on){panelOn=on!==false;renderPanel()}};
+window.RDLGATE={signOut:signOut,autoBackup:autoBackup,bkRender:bkRender,mergeBackups:mergeBackups,showMergeReport:showMergeReport,bkSummary:bkSummary,sendBackup:sendBackup,api:api,lockNow:function(){LS.setItem('rdlgate.last','0');lockNow()},changePin:changePin,depotNames:depotNames,build:buildPkgs,mergeVal:mergeVal,session:function(){return S},buildHub:function(){buildHub()},renderPanel:function(on){panelOn=on!==false;renderPanel()}};
 })();
 </script>
 
@@ -13842,7 +13842,7 @@ var menu,cur;
 function url(v){return location.href.split('#')[0]+'#go='+encodeURIComponent(v)}
 function openTab(v){window.open(url(v),'_blank','noopener')}
 function mk(){if(menu)return menu;menu=document.createElement('div');menu.id='ddNavMenu';var b=document.createElement('button');b.type='button';b.textContent='Open in new tab';b.onclick=function(){menu.style.display='none';if(cur)openTab(cur)};menu.appendChild(b);document.body.appendChild(menu);return menu}
-function btn(e){return e.target&&e.target.closest?e.target.closest('#ddSide .dd-nav button[data-v]'):null}
+function btn(e){return e.target&&e.target.closest?e.target.closest('#ddSide .dd-nav button[data-v]:not([data-v="out"])'):null}
 document.addEventListener('contextmenu',function(e){var b=btn(e);if(!b)return;e.preventDefault();cur=b.getAttribute('data-v');var m=mk();m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-6)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-6)+'px'},true);
 document.addEventListener('mousedown',function(e){var b=btn(e);if(b&&e.button===1)e.preventDefault()},true);
 document.addEventListener('auxclick',function(e){var b=btn(e);if(b&&e.button===1){e.preventDefault();openTab(b.getAttribute('data-v'))}},true);
@@ -13853,6 +13853,14 @@ var m=/[#&]go=([^&]+)/.exec(location.hash||'');if(m){var want=decodeURIComponent
  var lock=document.getElementById('rgx-lock')||document.getElementById('rgx-login');var b=document.querySelector('#ddSide .dd-nav button[data-v="'+want+'"]');
  if(!lock&&b){clearInterval(iv);try{history.replaceState(null,'',location.href.split('#')[0])}catch(x){}setTimeout(function(){b.click()},300)}},500)}
 })();</script>
+<style id="hdrSmallCss">html body #ddHdr .dd-ib:not(#_a):not(#_b){width:29px!important;height:29px!important}
+html body #ddHdr .dd-ib svg:not(#_a):not(#_b){width:16px!important;height:16px!important}
+html body #ddHdr .dd-bl .dd-bell:not(#_a):not(#_b){width:17px!important;height:17px!important}
+html body #ddHdr .dd-pf img:not(#_a):not(#_b){width:100%!important;height:100%!important}
+</style>
+<script id="signOutNavJs">document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#ddSide .dd-nav button[data-v="out"]'):null;if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+if(!confirm('Sign out? Your work is backed up first, then this device is signed out.'))return;
+try{if(window.RDLGATE&&RDLGATE.signOut)RDLGATE.signOut()}catch(x){alert('Sign out failed: '+x.message)}},true);</script>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
@@ -14880,6 +14888,7 @@ var SYM='<svg width="0" height="0" style="position:absolute" aria-hidden="true">
 +'<symbol id="dd-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>'
 +'<symbol id="dd-hand" viewBox="0 0 24 24"><path d="M2 12h4v9H2zM8 21h8l6-6.5-1.5-1.5-4.5 3H11v-2h4a2 2 0 0 0 0-4H8zM15 3h7v6h-7z"/></symbol>'
 +'<symbol id="dd-db" viewBox="0 0 24 24"><path d="M12 3C7.6 3 4 4.4 4 6.2v2.1C4 10 7.6 11.4 12 11.4s8-1.4 8-3.1V6.2C20 4.4 16.4 3 12 3zM4 10.4v3c0 1.7 3.6 3.1 8 3.1s8-1.4 8-3.1v-3c-1.7 1.4-4.9 2-8 2s-6.3-.6-8-2zm0 5.2v2.2C4 19.6 7.6 21 12 21s8-1.4 8-3.2v-2.2c-1.7 1.4-4.9 2-8 2s-6.3-.6-8-2z"/></symbol>'
++'<symbol id="dd-out" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></symbol>'
 +'<symbol id="dd-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>'
 +'<symbol id="dd-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4c0-.8-.7-1.5-1.5-1.5s-1.5.7-1.5 1.5v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>'
 +'<symbol id="dd-bar" viewBox="0 0 24 24"><path d="M4 13h4v8H4zM10 3h4v18h-4zM16 9h4v12h-4z"/></symbol>'
@@ -14937,7 +14946,7 @@ function syncShell(){
   var hdr=$('#ddHdr'),side=$('#ddSide');if(!hdr||!side)return;
   /* sidebar */
   var items=[['home','Home','home'],['customer','Customer','usr'],['sales','Sales','cart'],['collection','Collection','wal'],['reports','Reports','bar'],['dhub','Data Hub','db']];
-  if($('.nav button.dsk-set'))items.push(['settings','Settings','gear']);
+  if($('.nav button.dsk-set'))items.push(['settings','Settings','gear']);items.push(['out','Sign out','out']);
   var cur=$('.nav button.on'),act=cur?cur.getAttribute('data-p'):'home';if($('.nav button.dsk-set.on'))act='settings';if(document.querySelector('#ddrep.on'))act='reports';
   var sig=items.map(function(i){return i[0]}).join()+'|'+act;
   if(sig!==lastSide){lastSide=sig;
@@ -15808,7 +15817,8 @@ html body #ddSide .dd-nav button:active svg{transform:translateY(2px);box-shadow
 #ddSide .dd-nav button[data-v="collection"] svg{--c1:#ffd05a;--c2:#f08a00;--c3:#a85a00}
 #ddSide .dd-nav button[data-v="reports"] svg{--c1:#ff86a4;--c2:#e0295a;--c3:#9c1237}
 #ddSide .dd-nav button[data-v="dhub"] svg{--c1:#40e0e0;--c2:#0c9aa8;--c3:#066772}
-#ddSide .dd-nav button[data-v="settings"] svg{--c1:#b4c6e4;--c2:#6584b4;--c3:#3a4f78}
+#ddSide .dd-nav button[data-v="settings"] svg{--c1:#ffb066;--c2:#f26a1b;--c3:#a63d00}
+#ddSide .dd-nav button[data-v="out"] svg{--c1:#ff8a8a;--c2:#e5254b;--c3:#8f1230}
 html body #ddash .donutw{gap:clamp(12px,1.6vw,24px);justify-content:space-between}
 html body #ddash .donut{width:clamp(160px,46%,232px);height:auto;aspect-ratio:1/1}
 html body #ddash .donut div{width:60%;height:auto;aspect-ratio:1/1;font-size:clamp(15px,1.4vw,20px)}
