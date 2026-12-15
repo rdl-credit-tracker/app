@@ -13873,6 +13873,14 @@ html body #ddSide .dd-nav button[data-v="out"]:not(#_a):not(#_b){margin-top:auto
 html body #ddash .tip b:not(#_a):not(#_b){font-size:15.5px!important;margin-bottom:5px!important}
 html body #ddash .tip i:not(#_a):not(#_b){width:11px!important;height:11px!important}
 </style>
+<style id="trendTextCss">@media (min-width:1000px){
+html body #ddash .chart text:not(#_a):not(#_b){font-size:17px!important;font-weight:800!important}
+html body #ddash .pills:not(#_a):not(#_b){gap:8px!important}
+html body #ddash .pills *:not(#_a):not(#_b){font-size:14.5px!important;font-weight:800!important}
+html body #ddash .pills b:not(#_a):not(#_b){font-weight:900!important;font-size:15.5px!important}
+html body #ddash .pl2:not(#_a):not(#_b){padding:6px 10px!important;gap:6px!important}
+html body #ddash .tip span:not(#_a):not(#_b){font-weight:800!important}
+}</style>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
@@ -14988,7 +14996,7 @@ function syncShell(){
 /* ---------- trend chart ---------- */
 function niceMax(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function chart(days,od,sl,cl){
-  var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:172,L=MB?46:56,Rr=MB?46:56,T=30,B=34,pw=W-L-Rr,ph=H-T-B;
+  var MB=!mq.matches,n=days.length,W=MB?360:700,H=MB?230:190,L=MB?46:76,Rr=MB?46:76,T=32,B=38,pw=W-L-Rr,ph=H-T-B;
   var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));var mcMax=Math.max.apply(null,sl.concat(cl).concat([0]));
   function yO(v){return T+ph-v/mo*ph}function yC(v){return T+ph-v/mc*ph}function xs(i){return L+pw*(i+.5)/n}
   var bw=Math.min(MB?7:11,pw/n*.3),gp=1.5,s='<defs><linearGradient id="ddgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0294a" stop-opacity=".22"/><stop offset="1" stop-color="#e0294a" stop-opacity="0"/></linearGradient><linearGradient id="ddgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="ddgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#1d6fe8"/></linearGradient></defs>';
