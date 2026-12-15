@@ -15524,7 +15524,7 @@ function gauge(pct){
 /* ---------- trend chart ---------- */
 function niceMax(v){if(!(v>0))return 1;var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function chart(days,od,sl,cl){
-  var n=days.length,W=342,H=196,L=46,Rr=44,T=30,B=26,pw=W-L-Rr,ph=H-T-B;
+  var n=days.length,W=342,H=150,L=46,Rr=44,T=30,B=26,pw=W-L-Rr,ph=H-T-B;
   var mo=niceMax(Math.max.apply(null,od.filter(function(v){return v!=null}).concat([1]))),mc=niceMax(Math.max.apply(null,sl.concat(cl).concat([1])));var mcMax=Math.max.apply(null,sl.concat(cl).concat([0]));
   function yO(v){return T+ph-v/mo*ph}function yC(v){return T+ph-v/mc*ph}function xs(i){return L+pw*(i+.5)/n}
   var bw=Math.max(2,Math.min(7,pw/n*.38)),gp=1,s='<defs><linearGradient id="mgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0294a" stop-opacity=".24"/><stop offset="1" stop-color="#e0294a" stop-opacity="0"/></linearGradient><linearGradient id="mgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="mgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#1d6fe8"/></linearGradient></defs>';
@@ -16030,5 +16030,33 @@ html body .hdr>.ib svg{fill:#fff!important}
 </style>
 <style id="nav-icon-hdr-color">@media(max-width:999px){html body .nav button:not([data-p="home"])>span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){background:linear-gradient(150deg,#16418f,#082a72)!important;border:1px solid #ffffff40!important;box-shadow:0 3px 0 #061f5c,0 5px 8px -3px #021a52aa!important}html body .nav button[data-p="home"]>span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){background:linear-gradient(150deg,#16418f,#082a72) padding-box,linear-gradient(135deg,#d9fbff,#4de3ff 50%,#d9fbff) border-box!important;box-shadow:0 3px 0 #061f5c,0 5px 8px -3px #021a52aa!important}html body .nav button>span svg:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){color:#fff!important}}</style>
 <style id="nav-home-label-big">@media(max-width:999px){html body .nav button[data-p="home"]:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){font-size:13px!important;font-weight:800!important;letter-spacing:0!important}}</style>
+<style id="white-outline-cards">/* white cards, thin coloured border + coloured text, colour glow on tap */
+html body #ddash .k.t:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#0f9d7a;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body #ddash .k.t:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body #ddash .k.t :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body #ddash .k.o:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#c0123f;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body #ddash .k.o:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body #ddash .k.o :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body #ddash .k.u:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#d46a00;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body #ddash .k.u:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body #ddash .k.u :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body #ddash .dq.a:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#0a8f5c;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body #ddash .dq.a:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body #ddash .dq.a :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body #ddash .dq.b:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#1f4fd0;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body #ddash .dq.b:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body #ddash .dq.b :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body #ddash .dpc:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#5b2bc9;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body #ddash .dpc:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body #ddash .dpc :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body .regcard .rc-p.s:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#0a8a55;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body .regcard .rc-p.s:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body .regcard .rc-p.s :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body .regcard .rc-p.c:not(#_a):not(#_b):not(#_c):not(#_d){--cc:#3a3dc4;background:#fff!important;background-image:none!important;border:1px solid var(--cc)!important;color:var(--cc)!important;box-shadow:0 6px 12px -10px var(--cc)!important;transition:background .25s,box-shadow .25s}
+html body .regcard .rc-p.c:not(#_a):not(#_b):not(#_c):not(#_d):active{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc) 30%,#fff) 0%,color-mix(in srgb,var(--cc) 10%,#fff) 60%,#fff 100%)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 25%,transparent),0 6px 16px -6px var(--cc)!important}
+html body .regcard .rc-p.c :is(small,b,h3,em,strong,span,p):not(#_a):not(#_b):not(#_c):not(#_d){color:var(--cc)!important}
+html body .regcard .rc-p::before:not(#_a):not(#_b):not(#_c):not(#_d){display:none!important}
+html body #ddash .k.t .gl strong:not(#_a):not(#_b):not(#_c):not(#_d){color:#e0294a!important}
+</style>
 </body>
 </html>
