@@ -13869,10 +13869,7 @@ try{if(window.RDLGATE&&RDLGATE.signOut)RDLGATE.signOut()}catch(x){alert('Sign ou
 html body #ddSide .dd-nav:not(#_a):not(#_b){flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
 html body #ddSide .dd-nav button[data-v="out"]:not(#_a):not(#_b){margin-top:auto!important;margin-bottom:4px!important}
 </style>
-<style id="trendTipBigCss">html body #ddash .tip:not(#_a):not(#_b){font-size:14.5px!important;padding:10px 14px!important;border-radius:12px!important}
-html body #ddash .tip b:not(#_a):not(#_b){font-size:15.5px!important;margin-bottom:5px!important}
-html body #ddash .tip i:not(#_a):not(#_b){width:11px!important;height:11px!important}
-</style>
+
 <style id="trendTextCss">@media (min-width:1000px){
 html body #ddash .pills:not(#_a):not(#_b){gap:8px!important}
 html body #ddash .pills *:not(#_a):not(#_b){font-size:16.5px!important;font-weight:800!important}
@@ -13893,6 +13890,17 @@ function sync(){var d=document.getElementById('ddash');if(!d)return;var svg=d.qu
   var size=(title||date)?nm:am;t.style.setProperty('font-size',(size/k).toFixed(2)+'px','important');t.style.setProperty('font-weight',(title||date)?nmW:amW,'important')})}
 var q=0;function sch(){clearTimeout(q);q=setTimeout(sync,80)}
 new MutationObserver(sch).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('resize',sch);setInterval(sync,2000)})();</script>
+<script id="trendTipSizeJs">(function(){
+/* the Trend hover box gets exactly the same on-screen size as the donut hover box (fonts 13.5 / 12.5 px, padding 8 x 12 px, min width 150 px) */
+function set(e,k,v){if(e)e.style.setProperty(k,v,'important')}
+function fit(){var t=document.getElementById('ddtip');if(!t||t.hidden)return;if(!matchMedia('(min-width:1000px)').matches)return;
+ var w=t.getBoundingClientRect().width,o=t.offsetWidth,z=(w>0&&o>0)?w/o:1;if(!(z>0))z=1;
+ var u=function(n){return (n/z).toFixed(2)+'px'};
+ set(t,'font-size',u(12.5));set(t,'padding',u(8)+' '+u(12));set(t,'min-width',u(150));set(t,'border-radius',u(10));
+ t.querySelectorAll('b').forEach(function(b){set(b,'font-size',u(13.5));set(b,'margin-bottom',u(3))});
+ t.querySelectorAll('span').forEach(function(x){set(x,'font-size',u(12.5));set(x,'font-weight','700');set(x,'gap',u(6))});
+ t.querySelectorAll('i').forEach(function(x){set(x,'width',u(10));set(x,'height',u(10));set(x,'border-radius','50%')})}
+document.addEventListener('pointermove',function(){requestAnimationFrame(fit)},true);setInterval(fit,200)})();</script>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
