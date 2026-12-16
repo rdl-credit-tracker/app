@@ -14959,7 +14959,7 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 function dm(s){var d=new Date(s+'T00:00:00');return MON[d.getMonth()]+' '+pad(d.getDate())}
 
 /* ---------- data ---------- */
-function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' \u2022 '+k.size+(k.size===1?' Company':' Companies')+' \u2022 '+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
+function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' <i class="dd-dot">\u2022</i> '+k.size+(k.size===1?' Company':' Companies')+' <i class="dd-dot">\u2022</i> '+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
 function data(){
   var M=R().master,out=(M&&M.out)||[],t=ymd(new Date()),end=addD(t,6);
   var open=out.filter(function(b){return b.due&&bal(b)>0});
@@ -15197,8 +15197,8 @@ function render(force){
    +'<section class="card dc"><div class="ch">'+DDIC.b_pie+'Outstanding by Company</div><div class="donutw"><div class="donut" role="img" aria-label="Outstanding by company" data-seg="'+esc(JSON.stringify(sg))+'" style="background:'+(T?'conic-gradient('+st.join(',')+')':'#e0e9f5')+'"><div><span>৳ '+sh(T)+'<small>Total</small></span></div></div><div class="lg">'+(lg||'<p>No outstanding data</p>')+'</div></div></section></div>'
    +'<div class="row r3"><section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-bolt"/></svg>Quick Actions</div>'+qa+'</section>'
    +'<section class="card"><div class="ch">'+DDIC.b_cal+'Today’s Sales &amp; Collection<button type="button" class="lnk" data-a="reg" data-v="both">View Details →</button></div>'
-   +'<div class="tb"><button type="button" class="t1" data-a="reg" data-v="RV">'+DDIC.b_cart+'<div><strong>Sales</strong><b>'+tk(tsA)+'</b><span>'+tS.length+' Bills</span><span>('+cnt3(tS)+')</span><small>Date: '+dm(sd)+'</small></div></button>'
-   +'<button type="button" class="t2" data-a="reg" data-v="DZ">'+DDIC.b_wal+'<div><strong>Collection</strong><b>'+tk(tcA)+'</b><span>'+tC.length+' Bills</span><span>('+cnt3(tC)+')</span><small>Date: '+dm(t)+'</small></div></button></div></section>'
+   +'<div class="tb"><button type="button" class="t1" data-a="reg" data-v="RV">'+DDIC.b_cart+'<div><strong>Sales</strong><b>'+tk(tsA)+'</b><span>('+cnt3(tS)+')</span><small>Date: '+dm(sd)+'</small></div></button>'
+   +'<button type="button" class="t2" data-a="reg" data-v="DZ">'+DDIC.b_wal+'<div><strong>Collection</strong><b>'+tk(tcA)+'</b><span>('+cnt3(tC)+')</span><small>Date: '+dm(t)+'</small></div></button></div></section>'
    +'</div>'
    +'<div class="row r3">'
    +'<section class="card"><div class="ch">'+DDIC.b_cup+'Top Overdue Customers<button type="button" class="lnk" data-a="ovr">View All →</button></div>'
@@ -15559,7 +15559,7 @@ function R(){return window.RDL||{}}
 function isAdmin(){return window.RDL_ROLE==='admin'}
 function sum(a){return a.reduce(function(s,b){return s+bal(b)},0)}
 function recs(w){try{return R().registerRecords?R().registerRecords(w):[]}catch(e){return[]}}
-function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' \u2022 '+k.size+(k.size===1?' Company':' Companies')+' \u2022 '+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
+function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' <i class="dd-dot">\u2022</i> '+k.size+(k.size===1?' Company':' Companies')+' <i class="dd-dot">\u2022</i> '+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
 function data(){
   var M=R().master,out=(M&&M.out)||[],t=ymd(new Date()),end=addD(t,6);
   var open=out.filter(function(b){return b.due&&bal(b)>0});
@@ -15733,8 +15733,8 @@ function render(force){
    +'<section class="m-c m-qs">'+qa+'</section>'
    +'<section class="m-c m-co"><div class="m-h">'+IC.b_pie+'<span>Outstanding by Company</span></div><div class="m-dn"><div class="m-donut" role="img" aria-label="Outstanding by company" style="background:'+(T?'conic-gradient('+st.join(',')+')':'#e0e9f5')+'"><div><span>\u09f3 '+cr2(T)+'<small>Total</small></span></div></div><div class="m-lg">'+(lg||'<div class="m-em">No outstanding data</div>')+'</div></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.b_cal+'<span>Today\u2019s Sales &amp; Collection</span><button type="button" class="lk" data-m="reg" data-v="both">View Details \u2192</button></div>'
-   +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.b_cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">'+tS.length+' Bills</span><span class="n">('+cnt3(tS)+')</span><span class="d">Date: '+dm(sd)+'</span></button>'
-   +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.b_wal+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">'+tC.length+' Bills</span><span class="n">('+cnt3(tC)+')</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
+   +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.b_cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">('+cnt3(tS)+')</span><span class="d">Date: '+dm(sd)+'</span></button>'
+   +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.b_wal+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">('+cnt3(tC)+')</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.b_cup+'<span>Top Overdue Customers</span><button type="button" class="lk" data-m="ovr">View All \u2192</button></div>'
    +(trs?'<table class="m-tb"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><thead><tr><th>Customer Name</th><th>Overdue Amount</th><th>Overdue Days</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="m-em">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section>'
    +'<section class="m-c"><div class="m-h">'+IC.b_clk+'<span>Recent Activities</span><button type="button" class="lk" data-m="reg" data-v="both">View All \u2192</button></div>'
@@ -16317,6 +16317,14 @@ html body .nav button[data-p="home"]>span:not(#_a):not(#_b):not(#_c):not(#_d){wi
 html body .nav button[data-p="home"]>span svg:not(#_a):not(#_b):not(#_c):not(#_d){width:24px!important;height:24px!important}
 html body .nav button[data-p="home"].on>span:not(#_a):not(#_b):not(#_c):not(#_d){transform:scale(1.05)!important}
 }
+</style>
+<style id="rdl-dot-colors">
+/* bullet separators in the count lines: bigger, coloured per card (mobile + desktop). Logic unchanged. */
+html body :is(#mdash,#ddash) .dd-dot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){font-style:normal!important;font-size:1.9em!important;line-height:0!important;vertical-align:-.12em;font-weight:900!important;margin:0 1px}
+html body :is(#mdash,#ddash) :is(.k.o,.m-k.o) .dd-dot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#d4142a!important}
+html body :is(#mdash,#ddash) :is(.k.u,.m-k.u) .dd-dot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#f59e0b!important}
+html body :is(#mdash,#ddash) :is(.t1,.m-t.s) .dd-dot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#16a34a!important}
+html body :is(#mdash,#ddash) :is(.t2,.m-t.c) .dd-dot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){color:#1f5fe0!important}
 </style>
 </body>
 </html>
