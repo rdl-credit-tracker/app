@@ -13556,22 +13556,28 @@ function ledger(){var x=J(LKEY,null);if(x&&x.rv){x.sd=x.sd||[];x.pl=x.pl||{};x.d
 function nowId(){return 'sap-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
 
 /* ---- 1. read the SAP file ---- */
-var ALI={co:['company code'],cu:['customer'],nm:['customer name'],doc:['document type'],amt:['amount in local currency','amount local currency'],post:['posting date'],due:['payment date'],d1:['days 1'],dl:['days limit'],bill:['document number','billing document']};   /* Document Number first; Billing Document only if the file has no Document Number column */
+var ALI={co:['company code'],cu:['customer'],nm:['customer name'],doc:['document type'],amt:['amount in local currency','amount local currency'],post:['posting date'],due:['payment date'],d1:['days 1'],dl:['days limit'],arr:['arrears by net due date'],bill:['document number','billing document']};   /* Document Number first; Billing Document only if the file has no Document Number column */
 function parseSap(Rw){
   var ks=Object.keys(Rw).map(Number).sort(function(a,b){return a-b}),h=null,i,k;
   for(var q=0;q<ks.length&&q<20&&!h;q++){i=ks[q];var a=Rw[i];if(!a)continue;var m={};a.forEach(function(v,j){var n=nk(v);if(n&&!(n in m))m[n]=j});
     var c={};for(k in ALI){var f=ALI[k].filter(function(n){return n in m})[0];c[k]=f==null?-1:m[f]}
     if(c.co>=0&&c.cu>=0&&c.bill>=0&&c.amt>=0&&c.post>=0)h={i:i,c:c}}
   if(!h)return null;
-  var c2=h.c,rows=[],bad=[],seen={};
+  var c2=h.c,rows=[],bad=[],seen={},negs=[];
   ks.forEach(function(i){if(i<=h.i)return;var a=Rw[i];if(!a)return;
     var cu=code(a[c2.cu]),bl=code(a[c2.bill]),am=a[c2.amt];
     if(!cu&&!bl)return;                       /* the total line / empty line at the end */
     var nm=str(c2.nm>=0?a[c2.nm]:'');
     var no=function(why){bad.push({line:i,cu:cu,nm:nm,bill:bl,why:why})};
     if(!bl)return no('no Document Number');
-    if(c2.doc>=0&&str(a[c2.doc]).toUpperCase()!=='RV')return no('document type "'+str(a[c2.doc])+'" is not a sales bill (RV)');
+    var ty=c2.doc>=0?str(a[c2.doc]).toUpperCase():'RV';
+    if(ty==='DZ')return no('document type DZ (payment) is not taken');
+    /* a MINUS amount (not DZ) is not a bill: it is subtracted from the same customer + company's biggest bill below */
+    if(typeof am==='number'&&am<0){var co0=code(a[c2.co]);if(co0&&cu){negs.push({line:i,cu:cu,co:co0,nm:nm,bill:bl,amt:-am});return}return no('minus amount without Company Code / Customer code')}
+    if(ty!=='RV')return no('document type "'+str(a[c2.doc])+'" is not a sales bill (RV)');
     if(typeof am!=='number'||!(am>0))return no('amount is missing or not above zero');
+    if(c2.arr>=0){var ar=a[c2.arr];if(ar!=null&&str(ar)!==''&&isFinite(Number(String(ar).replace(/,/g,'')))&&Number(String(ar).replace(/,/g,''))>=0)return no('Arrears by Net Due Date is 0 or plus (not a new bill)')}
+    if(c2.d1>=0&&a[c2.d1]!=null&&str(a[c2.d1])!==''&&Number(a[c2.d1])===0)return no('Days 1 is 0');
     var co=code(a[c2.co]);if(!co)return no('no Company Code');if(!cu)return no('no Customer code');
     var post=dateOf(a[c2.post]);if(!validDate(post))return no('Posting date is not a valid date');
     var d1=c2.d1>=0?a[c2.d1]:null,dl=c2.dl>=0?a[c2.dl]:null,due=c2.due>=0?dateOf(a[c2.due]):'',days=0;
@@ -13580,6 +13586,11 @@ function parseSap(Rw){
     if(!validDate(due))due=addD(post,days);
     var key=bl+'|'+co+'|'+cu;if(seen[key])return no('same Billing Document appears twice in the file');seen[key]=1;
     rows.push({line:i,bill:bl,co:co,cu:cu,nm:nm,amt:am,post:post,due:due,days:days})});
+  /* minus amounts: taken off the BIGGEST bill of the same customer + company (then the next biggest); a bill that reaches 0 is not entered */
+  negs.forEach(function(n){var rem=n.amt,hit=[];
+    rows.filter(function(r){return r.cu===n.cu&&r.co===n.co&&r.amt>0}).sort(function(a,b){return b.amt-a.amt||a.line-b.line}).forEach(function(r){if(rem<=0)return;var t=Math.min(rem,r.amt);r.amt=r2(r.amt-t);rem=r2(rem-t);hit.push(r.bill)});
+    bad.push({line:n.line,cu:n.cu,nm:n.nm,bill:n.bill,why:rem>0?'minus amount '+fm(n.amt)+' — '+(hit.length?'subtracted from bill '+hit.join(', ')+', but '+fm(rem)+' could not be matched (no more bill of this customer + company)':'no bill of this customer + company in this file to subtract from'):'minus amount '+fm(n.amt)+' — subtracted from bill '+hit.join(', ')})});
+  rows=rows.filter(function(r){return r.amt>0});
   return{rows:rows,bad:bad}}
 
 /* ---- 1b. bills saved by the OLD SAP upload still wait inside the Collection & Order entries (e.sw) until a "Lock entries" of that date: send them to Pending Sales now ---- */
