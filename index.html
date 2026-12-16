@@ -2074,6 +2074,17 @@ html body #ddash .t2 strong:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f
 <style id="m-icons-small-v1">@media(max-width:999px){html body #mdash .m-qs .m-qi:not(#_a):not(#_b){width:clamp(30px,8.4vw,37px)!important;height:clamp(30px,8.4vw,37px)!important}html body #mdash .m-qs .m-pc .m-qi:not(#_a):not(#_b){width:clamp(35px,9.6vw,42px)!important;height:clamp(35px,9.6vw,42px)!important}}</style>
 <style id="border-match-v1">html body #mdash .m-tot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h),html body #ddash .k.t:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){--cc:#12306b!important}html body #mdash .m-pc:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h),html body #ddash .dpc:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){--cc:#0369a1!important}</style>
 <style id="trend-pill-big-v1">@media(max-width:999px){html body #mdash .m-tr .m-pl:not(#_a):not(#_b):not(#_c){font-size:clamp(10.5px,3.1vw,13.5px)!important;font-weight:900!important;color:#1a2a4a!important;padding:3px 7px!important}html body #mdash .m-tr .m-pl span:not(#_a):not(#_b){font-weight:900!important}html body #mdash .m-tr .m-pl b:not(#_a):not(#_b){font-size:clamp(11.5px,3.3vw,15px)!important}}</style>
+<style id="ovr-line-v1">
+html body #mdash .m-k .n:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){white-space:nowrap!important;overflow:hidden!important;line-height:1.25!important;display:block!important}
+html body #ddash .k.o em:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e),html body #ddash .k.u em:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){white-space:nowrap!important;overflow:hidden!important;display:block!important}
+@media(max-width:999px){html body #mdash .m-k .h b:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:17px!important}html body #mdash .m-k .h b small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:11.5px!important}}
+@media(min-width:1000px){html body #ddash .k.o small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e),html body #ddash .k.u small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:17px!important;font-weight:800!important}}
+</style>
+<script id="ovr-line-js">(function(){var S='#mdash .m-k .n,#ddash .k.o em,#ddash .k.u em';
+function fit(e){e.style.removeProperty('font-size');if(!e.clientWidth)return;var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
+while(e.scrollWidth>e.clientWidth+1&&fs>6.5&&n++<60){fs-=.25;e.style.setProperty('font-size',fs+'px','important')}}
+function all(){try{document.querySelectorAll(S).forEach(fit)}catch(x){}}
+window.addEventListener('resize',all);setInterval(all,400);setTimeout(all,300)})();</script>
 </head>
 <body>
 <script>/* each user sees only his own register rows; the Admin sees everything */
@@ -14943,7 +14954,7 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 function dm(s){var d=new Date(s+'T00:00:00');return MON[d.getMonth()]+' '+pad(d.getDate())}
 
 /* ---------- data ---------- */
-function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' \u2022 '+k.size+(k.size===1?' Company':' Companies')+'<br>'+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
+function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' \u2022 '+k.size+(k.size===1?' Company':' Companies')+' \u2022 '+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
 function data(){
   var M=R().master,out=(M&&M.out)||[],t=ymd(new Date()),end=addD(t,6);
   var open=out.filter(function(b){return b.due&&bal(b)>0});
@@ -15543,7 +15554,7 @@ function R(){return window.RDL||{}}
 function isAdmin(){return window.RDL_ROLE==='admin'}
 function sum(a){return a.reduce(function(s,b){return s+bal(b)},0)}
 function recs(w){try{return R().registerRecords?R().registerRecords(w):[]}catch(e){return[]}}
-function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' \u2022 '+k.size+(k.size===1?' Company':' Companies')+'<br>'+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
+function cnt3(a){var c=new Set(),k=new Set();a.forEach(function(b){c.add(String(b.cu));k.add(String(b.co))});return c.size+(c.size===1?' Customer':' Customers')+' \u2022 '+k.size+(k.size===1?' Company':' Companies')+' \u2022 '+a.length+(a[0]&&a.length===1?' Bill':' Bills')}
 function data(){
   var M=R().master,out=(M&&M.out)||[],t=ymd(new Date()),end=addD(t,6);
   var open=out.filter(function(b){return b.due&&bal(b)>0});
