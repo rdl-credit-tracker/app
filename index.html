@@ -2085,6 +2085,11 @@ function fit(e){e.style.removeProperty('font-size');if(!e.clientWidth)return;var
 while(e.scrollWidth>e.clientWidth+1&&fs>6.5&&n++<60){fs-=.25;e.style.setProperty('font-size',fs+'px','important')}}
 function all(){try{document.querySelectorAll(S).forEach(fit)}catch(x){}}
 window.addEventListener('resize',all);setInterval(all,400);setTimeout(all,300)})();</script>
+<style id="upc-next7-inline-v1">
+/* Upcoming Due (Next 7 Days): the bracket sits beside the title, smaller and bold - mobile and desktop */
+html body #mdash .m-k.u .h b small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){display:inline!important;margin-left:3px;font-size:11px!important;font-weight:800!important;color:#1f2937!important;text-shadow:none!important;opacity:1!important;white-space:nowrap}
+html body #ddash .k.u small .nx:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){display:inline!important;margin-left:2px;font-size:.68em!important;font-weight:800!important;color:#1f2937!important;white-space:nowrap}
+</style>
 </head>
 <body>
 <script>/* each user sees only his own register rows; the Admin sees everything */
@@ -15183,7 +15188,7 @@ function render(force){
    +'<section class="kpis" aria-label="Summary">'
    +'<button type="button" class="k t" data-a="tot"><div class="gw">'+ddGauge(ddPct)+'<span class="gl"><small>OVERDUE</small><strong>'+ddPct+'%</strong></span></div><div class="ti"><h3>Total Outstanding</h3><b>'+tk(T)+'</b><em>Current \u09f3 '+ddCr2(ddCur)+' \u00b7 Overdue \u09f3 '+ddCr2(O)+'</em></div></button>'
    +'<button type="button" class="k o" data-a="ovr"><div class="ic">'+DDIC.alarm+'</div><div><small>Total Overdue</small><b>'+tk(O)+'</b><em>('+cnt3(D.over)+')</em></div></button>'
-   +'<button type="button" class="k u" data-a="upc"><div class="ic">'+DDIC.cald+'</div><div><small>Upcoming Due<br>(Next 7 Days)</small><b>'+tk(U)+'</b><em>('+cnt3(D.upc)+')</em></div></button></section>'
+   +'<button type="button" class="k u" data-a="upc"><div class="ic">'+DDIC.cald+'</div><div><small>Upcoming Due <span class="nx">(Next 7 Days)</span></small><b>'+tk(U)+'</b><em>('+cnt3(D.upc)+')</em></div></button></section>'
    +'<div class="row r2"><section class="card"><div class="ch">'+DDIC.b_bar+'Overdue, Sales &amp; Collection Trend <small>(Last '+n+' Days)</small><div class="rng" role="group" aria-label="Range">'+[7,30,90].map(function(x){return '<button type="button" data-a="rng" data-v="'+x+'" class="'+(x===n?'on':'')+'">'+x+'D</button>'}).join('')+'</div></div>'
    +'<div class="pills">'+pill('o','r','Overdue (now)',tk(O))+pill('s','s','Sales (period)',tk(sS))+pill('c','g','Collection (period)',tk(cS))
    +'<div class="pl2"><span>Overdue vs start</span><b class="'+(chg==null?'':chg>=0?'up':'dn')+'">'+(chg==null?'—':(chg>=0?'▲ ':'▼ ')+Math.abs(chg).toFixed(0)+'%')+'</b></div></div>'
@@ -15192,8 +15197,8 @@ function render(force){
    +'<section class="card dc"><div class="ch">'+DDIC.b_pie+'Outstanding by Company</div><div class="donutw"><div class="donut" role="img" aria-label="Outstanding by company" data-seg="'+esc(JSON.stringify(sg))+'" style="background:'+(T?'conic-gradient('+st.join(',')+')':'#e0e9f5')+'"><div><span>৳ '+sh(T)+'<small>Total</small></span></div></div><div class="lg">'+(lg||'<p>No outstanding data</p>')+'</div></div></section></div>'
    +'<div class="row r3"><section class="card"><div class="ch"><svg viewBox="0 0 24 24"><use href="#dd-bolt"/></svg>Quick Actions</div>'+qa+'</section>'
    +'<section class="card"><div class="ch">'+DDIC.b_cal+'Today’s Sales &amp; Collection<button type="button" class="lnk" data-a="reg" data-v="both">View Details →</button></div>'
-   +'<div class="tb"><button type="button" class="t1" data-a="reg" data-v="RV">'+DDIC.b_cart+'<div><strong>Sales</strong><b>'+tk(tsA)+'</b><span>'+tS.length+' Bills</span><small>Date: '+dm(sd)+'</small></div></button>'
-   +'<button type="button" class="t2" data-a="reg" data-v="DZ">'+DDIC.b_wal+'<div><strong>Collection</strong><b>'+tk(tcA)+'</b><span>'+tC.length+' Bills</span><small>Date: '+dm(t)+'</small></div></button></div></section>'
+   +'<div class="tb"><button type="button" class="t1" data-a="reg" data-v="RV">'+DDIC.b_cart+'<div><strong>Sales</strong><b>'+tk(tsA)+'</b><span>'+tS.length+' Bills</span><span>('+cnt3(tS)+')</span><small>Date: '+dm(sd)+'</small></div></button>'
+   +'<button type="button" class="t2" data-a="reg" data-v="DZ">'+DDIC.b_wal+'<div><strong>Collection</strong><b>'+tk(tcA)+'</b><span>'+tC.length+' Bills</span><span>('+cnt3(tC)+')</span><small>Date: '+dm(t)+'</small></div></button></div></section>'
    +'</div>'
    +'<div class="row r3">'
    +'<section class="card"><div class="ch">'+DDIC.b_cup+'Top Overdue Customers<button type="button" class="lnk" data-a="ovr">View All →</button></div>'
@@ -15719,7 +15724,7 @@ function render(force){
   var html=''
    +'<button type="button" class="m-tot" data-m="tot"><div class="m-g">'+gauge(pct)+'<small>OVERDUE</small><strong>'+pct+'%</strong></div><div class="m-ti"><h3>Total Outstanding</h3><b>'+tk(T)+'</b><span>Current \u09f3 '+cr2(cur)+' \u00b7 Overdue \u09f3 '+cr2(O)+'</span></div></button>'
    +'<div class="m-two"><button type="button" class="m-k o" data-m="ovr"><div class="h">'+IC.alarm+'<b>Total Overdue</b></div><span class="a">'+tk(O)+'</span><span class="n">('+cnt3(D.over)+')</span></button>'
-   +'<button type="button" class="m-k u" data-m="upc"><div class="h">'+IC.cald+'<b>Upcoming Due<small>(Next 7 Days)</small></b></div><span class="a">'+tk(U)+'</span><span class="n">('+cnt3(D.upc)+')</span></button></div>'
+   +'<button type="button" class="m-k u" data-m="upc"><div class="h">'+IC.cald+'<b>Upcoming Due <small>(Next 7 Days)</small></b></div><span class="a">'+tk(U)+'</span><span class="n">('+cnt3(D.upc)+')</span></button></div>'
    +'<section class="m-c m-tr"><div class="m-h">'+IC.b_bar+'<span>Overdue, Sales &amp; Collection Trend <small>(Last '+n+' Days)</small></span><div class="m-rng" role="group" aria-label="Range">'+[7,30,90].map(function(x){return '<button type="button" data-m="rng" data-v="'+x+'" class="'+(x===n?'on':'')+'">'+x+'D</button>'}).join('')+'</div></div>'
    +'<div class="m-pills">'+pill('o','#e0294a','Overdue (now)',O)+pill('s','#2f86f5','Sales (period)',sS)+pill('c','#22c55e','Collection (period)',cS)
    +'<div class="m-pl"><span>Overdue vs start</span><b class="'+(chg==null?'':chg>=0?'up':'dn')+'">'+(chg==null?'\u2014':(chg>=0?'\u25b2 ':'\u25bc ')+Math.abs(chg).toFixed(0)+'%')+'</b></div></div>'
@@ -15728,8 +15733,8 @@ function render(force){
    +'<section class="m-c m-qs">'+qa+'</section>'
    +'<section class="m-c m-co"><div class="m-h">'+IC.b_pie+'<span>Outstanding by Company</span></div><div class="m-dn"><div class="m-donut" role="img" aria-label="Outstanding by company" style="background:'+(T?'conic-gradient('+st.join(',')+')':'#e0e9f5')+'"><div><span>\u09f3 '+cr2(T)+'<small>Total</small></span></div></div><div class="m-lg">'+(lg||'<div class="m-em">No outstanding data</div>')+'</div></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.b_cal+'<span>Today\u2019s Sales &amp; Collection</span><button type="button" class="lk" data-m="reg" data-v="both">View Details \u2192</button></div>'
-   +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.b_cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">'+tS.length+' Bills</span><span class="d">Date: '+dm(sd)+'</span></button>'
-   +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.b_wal+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">'+tC.length+' Bills</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
+   +'<div class="m-td"><button type="button" class="m-t s" data-m="reg" data-v="RV"><div class="h">'+IC.b_cart+'<span>Sales</span></div><span class="a">'+tk(tsA)+'</span><span class="n">'+tS.length+' Bills</span><span class="n">('+cnt3(tS)+')</span><span class="d">Date: '+dm(sd)+'</span></button>'
+   +'<button type="button" class="m-t c" data-m="reg" data-v="DZ"><div class="h">'+IC.b_wal+'<span>Collection</span></div><span class="a">'+tk(tcA)+'</span><span class="n">'+tC.length+' Bills</span><span class="n">('+cnt3(tC)+')</span><span class="d">Date: '+dm(t)+'</span></button></div></section>'
    +'<section class="m-c"><div class="m-h">'+IC.b_cup+'<span>Top Overdue Customers</span><button type="button" class="lk" data-m="ovr">View All \u2192</button></div>'
    +(trs?'<table class="m-tb"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><thead><tr><th>Customer Name</th><th>Overdue Amount</th><th>Overdue Days</th></tr></thead><tbody>'+trs+'</tbody></table>':'<div class="m-em">'+(has?'No overdue customers':'No data yet. Upload the database in Settings.')+'</div>')+'</section>'
    +'<section class="m-c"><div class="m-h">'+IC.b_clk+'<span>Recent Activities</span><button type="button" class="lk" data-m="reg" data-v="both">View All \u2192</button></div>'
