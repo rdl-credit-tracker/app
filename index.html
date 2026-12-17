@@ -5398,7 +5398,7 @@ function pendSummary(sx,GS,o){
   const openSet=new Set();
   const chosen=()=>GS.reduce((a,s)=>a.concat(s.cks.filter(x=>x.ck.checked).reduce((b,x)=>b.concat(x.blks.filter(z=>z.isConnected)),[])),[]);
   const updInfo=()=>{const sel=chosen(),tot=sel.reduce((a,b)=>a+(b._amt?b._amt():0),0);
-    let cn=new Set(sel.map(b=>{try{return b._info?b._info().co:''}catch(e){return''}}).filter(Boolean)).size;if(o.key==='sd'){const ss=new Set(sel),pr=new Set();GS.forEach(g=>blksOf(g).forEach(b=>{if(ss.has(b)){try{const c=b._info().co;if(c)pr.add(g.cu+'|'+c)}catch(e){}}}));cn=pr.size}info.textContent=sel.length?(o.key==='sd'?sel.length+' Bill'+(sel.length===1?'':'s')+(cn?' • '+cn+' Compan'+(cn===1?'y':'ies'):''):sel.length+' bill'+(sel.length===1?'':'s')+(cn?' • '+cn+' compan'+(cn===1?'y':'ies'):''))+' • '+money(tot):'';if(o.key==='sd'&&sel.length){const tx=info.textContent,k=tx.lastIndexOf(' • ');if(k>0){info.textContent=tx.slice(0,k)+' ';const dt=document.createElement('span');dt.textContent='• ';const am=document.createElement('span');am.style.whiteSpace='nowrap';am.textContent=tx.slice(k+3);info.appendChild(dt);info.appendChild(am);const fx=()=>{if(!am.isConnected)return;dt.style.display='';if(am.getBoundingClientRect().top>info.getBoundingClientRect().top+am.getBoundingClientRect().height*0.6)dt.style.display='none'};requestAnimationFrame(fx);setTimeout(fx,150)}}btn.disabled=!sel.length;btnD.disabled=!sel.length;
+    let cn=new Set(sel.map(b=>{try{return b._info?b._info().co:''}catch(e){return''}}).filter(Boolean)).size;if(o.key==='sd'){const ss=new Set(sel),pr=new Set();GS.forEach(g=>blksOf(g).forEach(b=>{if(ss.has(b)){try{const c=b._info().co;if(c)pr.add(c)}catch(e){}}}));cn=pr.size}info.textContent=sel.length?(o.key==='sd'?sel.length+' Bill'+(sel.length===1?'':'s')+(cn?' • '+cn+' Compan'+(cn===1?'y':'ies'):''):sel.length+' bill'+(sel.length===1?'':'s')+(cn?' • '+cn+' compan'+(cn===1?'y':'ies'):''))+' • '+money(tot):'';if(o.key==='sd'&&sel.length){const tx=info.textContent,k=tx.lastIndexOf(' • ');if(k>0){info.textContent=tx.slice(0,k)+' ';const dt=document.createElement('span');dt.textContent='• ';const am=document.createElement('span');am.style.whiteSpace='nowrap';am.textContent=tx.slice(k+3);info.appendChild(dt);info.appendChild(am);const fx=()=>{if(!am.isConnected)return;dt.style.display='';if(am.getBoundingClientRect().top>info.getBoundingClientRect().top+am.getBoundingClientRect().height*0.6)dt.style.display='none'};requestAnimationFrame(fx);setTimeout(fx,150)}}btn.disabled=!sel.length;btnD.disabled=!sel.length;
     const live=GS.filter(x=>blksOf(x).length),on=live.filter(x=>x.gck.checked).length;allC.checked=!!live.length&&on===live.length;allC.indeterminate=on>0&&on<live.length};
   const sync=s=>{if(s.rc){s.rc.checked=s.gck.checked;s.rc.indeterminate=s.gck.indeterminate}updInfo()};
   GS.forEach(s=>{s.gck.addEventListener('change',()=>sync(s));s.cks.forEach(x=>x.ck.addEventListener('change',()=>sync(s)))});
@@ -5408,7 +5408,7 @@ function pendSummary(sx,GS,o){
       const tr=el('tr'),c0=el('td','pc-c0'),rc=mkCk();s.rc=rc;rc.checked=s.gck.checked;rc.indeterminate=s.gck.indeterminate;c0.appendChild(rc);tr.appendChild(c0);
       rc.onchange=()=>{s.gck.checked=rc.checked;s.gck.indeterminate=false;s.gck.dispatchEvent(new Event('change'))};
       const nm=el('td','pc-n pc-c1',(openSet.has(s.cu)?'▾ ':'▸ ')+s.nm);nm.onclick=()=>{openSet.has(s.cu)?openSet.delete(s.cu):openSet.add(s.cu);refresh()};tr.appendChild(nm);
-      o.cols.forEach((c,i)=>{const v=c[1](bl);if(c[3]){if(!(tot[i] instanceof Set))tot[i]=new Set();String(v).split(', ').forEach(x=>x&&tot[i].add(s.cu+'|'+x));tr.appendChild(el('td','pc-co',String(v)));return}tot[i]+=v;tr.appendChild(el('td','num',c[2]===false?String(v):pcQ(v)))});
+      o.cols.forEach((c,i)=>{const v=c[1](bl);if(c[3]){if(!(tot[i] instanceof Set))tot[i]=new Set();String(v).split(', ').forEach(x=>x&&tot[i].add((o.key==='sd'?'':s.cu+'|')+x));tr.appendChild(el('td','pc-co',String(v)));return}tot[i]+=v;tr.appendChild(el('td','num',c[2]===false?String(v):pcQ(v)))});
       const ac=el('td','pc-a'),mk=(kind,tt,fn)=>{const b=icBtn(kind,tt,fn);ac.appendChild(b);return b};
       const eb=mk('edit','Edit this customer\'s bills',()=>{s.setRO&&s.setRO(false);s.gx.scrollIntoView({behavior:'smooth',block:'start'});s.gx.classList.add('pc-flash');setTimeout(()=>s.gx.classList.remove('pc-flash'),1600);refresh()});
       if(!s.gx.classList.contains('ro'))eb.classList.add('on');
@@ -13765,7 +13765,7 @@ function preview(P,S){
     var yes=window.RDLUI&&RDLUI.ask?await RDLUI.ask({title:'Send this SAP file?',msg:q,ok:'Send'}):confirm(q);if(!yes)return;
     go.disabled=true;
     try{var res=apply(rows);try{window.dispatchEvent(new Event('rdl:dcr'))}catch(e){}try{document.dispatchEvent(new Event('visibilitychange'))}catch(e){}
-      draw({done:res,rows:rows,name:S.name,bad:S.bad})}
+      draw({done:res,rows:rows,name:S.name,bad:S.bad});setTimeout(function(){try{if(res&&res.drafts>0){if(R.openPendingSales)R.openPendingSales();else if(R.openDrafts)R.openDrafts()}}catch(e){}},60)}
     catch(e){go.disabled=false;st.className='stt bad';st.textContent='✗ '+(e&&e.message||'Could not save')}}}
 function done(P,S){
   var c=el('div','st-card');P.appendChild(c);var r=S.done,to=r.dates[r.dates.length-1];
@@ -13984,6 +13984,21 @@ html body #mdash .m-q.a svg circle:nth-of-type(2):not(#_a):not(#_b):not(#_c):not
 html body #mdash .m-q.a svg circle:nth-of-type(1):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g),html body #mdash .m-t.s svg circle:nth-of-type(1):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){fill:#02320f!important}
 html body #mdash .m-t.s :is(.a,.n,.d,.a *):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){color:#0a0a12!important}
 </style>
+<style id="ovrLineCss">
+html body #mdash .m-k .n:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){white-space:nowrap!important;overflow:hidden!important;display:block!important;line-height:1.25!important}
+html body #ddash .k.o em:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e),html body #ddash .k.u em:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){white-space:nowrap!important;overflow:hidden!important;display:block!important}
+html body #mdash .m-k .h b:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:clamp(18px,5vw,22px)!important}
+html body #mdash .m-k .h b small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:12px!important}
+html body #ddash .k.o small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e),html body #ddash .k.u small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:20px!important;font-weight:900!important}
+html body #ddash .k.u small .nx:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){font-size:13px!important}
+</style>
+<script id="ovrLineJs">(function(){
+function fit(e){try{e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize)||12,n=0;while(e.scrollWidth>e.clientWidth+1&&fs>8&&n++<30){fs-=0.5;e.style.fontSize=fs+'px'}}catch(x){}}
+function run(){document.querySelectorAll('#mdash .m-k .n,#ddash .k.o em,#ddash .k.u em').forEach(function(e){if(e.offsetParent&&/Bill/.test(e.textContent))fit(e)})}
+var t=0;function q(){clearTimeout(t);t=setTimeout(run,60)}
+window.addEventListener('resize',q);setInterval(run,1500);setTimeout(run,800);
+try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+})();</script>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
