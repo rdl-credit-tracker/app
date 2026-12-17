@@ -11609,7 +11609,7 @@ function state(){
   if(hasData){const age=bk&&bk.at?Math.floor((now.getTime()-bk.at)/86400000):null;
     if(age===null)return{c:'r',t:'No backup has been taken yet',go:'setbackup'};
     if(age>=7)return{c:'r',t:age+(age===1?' day':' days')+' since the last backup',go:'setbackup'}}
-  if(now.getDay()!==5){const yd=new Date(now.getTime()-864e5),up=!!(d&&((d.at&&ymd(new Date(d.at))===ymd(now))||(d.lastDate&&String(d.lastDate)>=ymd(yd))));   /* uploaded today (this device) OR the data already reaches yesterday: it came from today's upload on another device / a restored backup */   /* Friday is the weekly holiday: no upload expected */
+  if(now.getDay()!==5){const yd=new Date(now.getTime()-864e5),td0=ymd(now),sapUp=(function(){try{if(localStorage.getItem('rdl.sapup.v1')===td0)return true;const X=LS('rdl.coe.v1');if(X&&Array.isArray(X[td0])&&X[td0].length)return true;return !!(L&&((L.sd||[]).some(e=>e&&e.sap&&e.at&&ymd(new Date(e.at))===td0)||(L.rv||[]).some(e=>e&&e.sap&&e.pt&&ymd(new Date(e.pt))===td0)))}catch(e){return false}})(),up=sapUp||!!(d&&((d.at&&ymd(new Date(d.at))===td0)||(d.lastDate&&String(d.lastDate)>=ymd(yd))));   /* uploaded today (this device) OR the data already reaches yesterday: it came from today's upload on another device / a restored backup */   /* Friday is the weekly holiday: no upload expected */
     if(!up)return{c:'y',t:'Today\u2019s Collection & Order is not uploaded',go:'setdcr'}}
   return null}
 let cur=null;
@@ -13681,6 +13681,7 @@ function apply(rows){
   var L=ledger(),nw=rows.filter(function(r){return r.st==='new'}),dates={};
   nw.forEach(function(r){L.sd.push({id:nowId(),co:r.coT,cu:r.cuT,nm:r.nmApp,amt:r.amt,post:r.post,days:r.days,due:r.due,doc:r.bill,sap:1,ds:today(),at:Date.now()});dates[r.post]=1});
   try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){throw new Error('Could not save on this device (storage full?). Nothing was changed.')}
+  try{if(nw.length){localStorage.setItem('rdl.sapup.v1',today());window.dispatchEvent(new Event('rdl:remind'))}}catch(e){}
   return{drafts:nw.length,entries:0,dates:Object.keys(dates).sort()}}
 
 /* ---- 4. the Excel (same maker as the Collection & Order page) ---- */
@@ -13994,11 +13995,17 @@ html body #ddash .k.u small .nx:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){fon
 </style>
 <script id="ovrLineJs">(function(){
 function fit(e){try{e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize)||12,n=0;while(e.scrollWidth>e.clientWidth+1&&fs>8&&n++<30){fs-=0.5;e.style.fontSize=fs+'px'}}catch(x){}}
-function run(){document.querySelectorAll('#mdash .m-k .n,#ddash .k.o em,#ddash .k.u em').forEach(function(e){if(e.offsetParent&&/Bill/.test(e.textContent))fit(e)})}
+function run(){document.querySelectorAll('#mdash .m-k .n,#ddash .k.o em,#ddash .k.u em,#ddash .t1 span,#ddash .t2 span').forEach(function(e){if(e.offsetParent&&/Bill/.test(e.textContent))fit(e)})}
 var t=0;function q(){clearTimeout(t);t=setTimeout(run,60)}
 window.addEventListener('resize',q);setInterval(run,1500);setTimeout(run,800);
 try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 })();</script>
+<style id="ddSmallTextCss">@media (min-width:1000px){
+html body #ddash .k em:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g),html body #ddash .t1 span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g),html body #ddash .t2 span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){font-size:16.5px!important;font-weight:800!important}
+html body #ddash .t1 span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g),html body #ddash .t2 span:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){white-space:nowrap!important;overflow:hidden!important;display:block!important}
+html body #ddash .t1 small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g),html body #ddash .t2 small:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){font-size:15px!important;font-weight:800!important}
+html body #ddash .k em .dd-dot:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){font-size:inherit!important}
+}</style>
 <style id="sqDockOffsetCss">/* Quick Collection: lower the sticky Save Collection dock. Mobile has the bottom nav so a small gap is kept; desktop has no bottom nav so it sits near the bottom edge. */
 html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:80px!important}
 @media (min-width:1000px){html body .sq-dock:not(#_a):not(#_b):not(#_c),html body .sq-bar{bottom:10px!important}}
