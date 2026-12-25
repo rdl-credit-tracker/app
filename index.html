@@ -28,6 +28,25 @@ html[data-theme=dark] #rdl-ld .tt{color:#e6eefc}html[data-theme=dark] #rdl-ld .s
 @keyframes rdlA{to{transform:rotate(360deg)}}@keyframes rdlP{0%,100%{transform:scale(.8);opacity:.75}50%{transform:scale(1.25);opacity:1}}
 /* phones: the old stacked home blocks are hidden from the very first paint (this same rule used to sit near the end of the file, so on slow phones the old skin showed for a moment) */
 @media (max-width:999px){html body #home>#ddash:not(#_a):not(#_b):not(#_c),html body #home .ov-wrap>.ov-panel:not(#_a):not(#_b):not(#_c),html body #home>.total:not(#_a):not(#_b):not(#_c),html body #home>.grid:not(#_a):not(#_b):not(#_c),html body #home>#regCard:not(#_a):not(#_b):not(#_c),html body #home>.tw2{display:none!important}}</style>
+<script id="rdl-wd">/* Working days: Friday is the weekly holiday, EXCEPT a Friday that really has entries (a sale or a collection dated that day) - that Friday counts as a working day. */
+(function(){'use strict';
+var cache=null,at=0;
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dt(x){return typeof x==='string'?new Date(x+'T00:00:00'):new Date(x.getTime())}
+function J(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function fri(){var n=Date.now();if(cache&&n-at<4000)return cache;var S={};
+  function add(x){if(typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&new Date(x+'T00:00:00').getDay()===5)S[x]=1}
+  try{var L=J('rdl.ledger.v1');if(L){(L.rv||[]).forEach(function(e){if(e)add(e.post)});(L.dz||[]).forEach(function(e){if(e)add(e.date)})}
+    var C=J('rdl.coe.v1');if(C&&typeof C==='object')Object.keys(C).forEach(function(k){if(Array.isArray(C[k])&&C[k].length)add(k)})}catch(e){}
+  cache=S;at=n;return S}
+var W={
+ off:function(d){d=dt(d);return d.getDay()===5&&!fri()[iso(d)]},
+ pw:function(d){var x=dt(d);x.setDate(x.getDate()-1);if(W.off(x))x.setDate(x.getDate()-1);return x},
+ pwIso:function(d){return iso(W.pw(d))},
+ sq:function(d){var x=dt(d);if(x.getDay()!==6)return false;x.setDate(x.getDate()-1);return W.off(x)}
+};
+window.RDL_WD=W})();
+</script>
 <script id="rdl-boot-js">
 /* keeps the page invisible for a split second while the layout settles (zoom, header, dashboard), so it no longer jumps big -> small on refresh. Safety: always shown after 10 s (slow phones need several seconds). */
 (function(){var d=document.documentElement;d.classList.add('rdl-boot');
@@ -3924,9 +3943,9 @@ var PRE={
  lyear:['Last Year',function(){var y=new Date().getFullYear()-1;return[y+'-01-01',y+'-12-31']}],
  y2:['Last 02 Years',function(){var y=new Date().getFullYear();return[(y-2)+'-01-01',(y-1)+'-12-31']}],
  all:['All',function(){return['','']}],
- stoday:['Today',function(){var d=new Date();d.setDate(d.getDate()-(d.getDay()===6?2:1));var t=ymd(d);return[t,t]}],   /* sales day: the day before; on Saturday it is Thursday */
- yest:['Yesterday',function(){var d=new Date();d.setDate(d.getDate()-1);if(d.getDay()===5)d.setDate(d.getDate()-1);var t=ymd(d);return[t,t]}],   /* previous working day (Friday is skipped) */
- syest:['Yesterday',function(){var d=new Date();d.setDate(d.getDate()-1);var sat=new Date().getDay()===6;if(d.getDay()===5)d.setDate(d.getDate()-1);if(!sat)d.setDate(d.getDate()-(d.getDay()===6?2:1));var t=ymd(d);return[t,t]}]};   /* sales: Yesterday = the day before the sales "Today" */   /* sales: Today = yesterday's date */
+ stoday:['Today',function(){var d=RDL_WD.pw(new Date());var t=ymd(d);return[t,t]}],   /* sales day: the day before; on Saturday it is Thursday */
+ yest:['Yesterday',function(){var d=RDL_WD.pw(new Date());var t=ymd(d);return[t,t]}],   /* previous working day (Friday is skipped) */
+ syest:['Yesterday',function(){var t0=new Date(),d=RDL_WD.pw(t0);if(!RDL_WD.sq(t0))d=RDL_WD.pw(d);var t=ymd(d);return[t,t]}]};   /* sales: Yesterday = the day before the sales "Today" */   /* sales: Today = yesterday's date */
 var DEFAULT=['today','yest','week','lweek','month','last','m3','m6','year','lyear','y2','all'];
 var bars=[];
 function chips(items,cur,onPick){
@@ -4293,7 +4312,7 @@ window.RDL={get master(){if(_gv===window.__rdlV)return _gm;const v=window.__rdlV
 const pend={out:null,cr:null};
 const say=(id,t,cls)=>{const e=$(id);e.textContent=t;e.className='stt '+(cls||'')};
 const dispDate=s=>{const d=new Date(s+'T00:00:00');return d.getDate()+' '+d.toLocaleString('en',{month:'short'})+' '+d.getFullYear()};
-const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);if(d.getDay()===5)d.setDate(d.getDate()-1);   /* previous working day: Friday is skipped */
+const yesterday=()=>{const d=RDL_WD.pw(new Date());   /* previous working day: Friday is skipped */
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function curStatus(){
   const m=store.get('m'),d=store.get('d');
@@ -4877,7 +4896,7 @@ const nextNo=(L,k)=>{const used=new Set((k==='RV'?L.rv:L.dz).map(x=>parseInt(Str
 const wk=ref=>{const d=new Date(ref+'T00:00:00'),s=addD(ref,-((d.getDay()+1)%7));return[s,addD(s,6)]};
 const refDay=()=>{const d=R.dcr;return d?d.lastDate:today()};
 /* Sales day = the day before the entry day; on Saturday it is Thursday (Friday is the holiday). Sales entered on Saturday therefore belong to the PREVIOUS week. */
-const salesDay=()=>{const t=today();return new Date(t+'T00:00:00').getDay()===6?addD(t,-2):addD(t,-1)};
+const salesDay=()=>RDL_WD.pwIso(today());
 function weekly(){const L=ld(),[a,b]=wk(salesDay()),[ca,cb]=wk(today()),RR=R.registerRecords,   /* same records as the Sales & Collection Register page: posted in the app + RV / DZ rows of the uploaded database */
   rv=RR?RR('s').filter(x=>x.date>=a&&x.date<=b).map(x=>({cu:x.cu,co:x.co,amt:x.amt})):L.rv.filter(x=>x.post>=a&&x.post<=b),dz=RR?RR('c').filter(x=>x.date>=ca&&x.date<=cb).map(x=>({cu:x.cu,co:x.co,col:x.col,tds:x.tds})):L.dz.filter(x=>x.date>=ca&&x.date<=cb),nu=(r,k)=>new Set(r.map(x=>String(x[k]))).size;
   return{a,b,ca,cb,rvAmt:rv.reduce((s,x)=>s+x.amt,0),rvN:rv.length,rvCu:nu(rv,'cu'),rvCo:nu(rv,'co'),dzAmt:dz.reduce((s,x)=>s+(+x.col||0)+(+x.tds||0),0),dzN:dz.length,dzCu:nu(dz,'cu'),dzCo:nu(dz,'co')}}
@@ -5734,7 +5753,7 @@ function review(w,P,L,ttl,bk){let RS=resMap();const bal=b=>Math.max(0,balRaw(b)-
     /* Sales / Receipt tick boxes for the whole date (default: nothing ticked); each company can still be ticked or unticked on its own below */
     const reg=[],gk={},gl=el('div');gl.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 2px;padding:8px 14px;border:1.5px solid #b9d2f4;border-radius:14px;background:linear-gradient(135deg,#fbfdff,#eaf3ff)';
     const syncG=()=>{['s','c'].forEach(k=>{const a=reg.filter(r=>r.ck[k]),all=a.length>0&&a.every(r=>r.inc[k]),any=a.some(r=>r.inc[k]);gk[k].disabled=!a.length;gk[k].checked=all;gk[k].indeterminate=!all&&any})};
-    [['s',w==='c'?'Order':'Sales'],['c',w==='s'?'Receipt':'Collection']].forEach(([k,lab])=>{const lb=el('label','cg-ck'),ck=el('input');ck.type='checkbox';ck.checked=false;gk[k]=ck;lb.style.fontSize='14.5px';{const CC=k==='s'?['#0b7a4b','#d6f5e7','#a9e3c8']:['#0a3fa8','#dbe9ff','#b4cdf5'];lb.style.color=CC[0];lb.style.background=CC[1];lb.style.border='1px solid '+CC[2];lb.style.borderRadius='12px';lb.style.padding='6px 14px';lb.style.fontWeight='800';ck.style.accentColor=CC[0]}lb.appendChild(ck);lb.appendChild(document.createTextNode(lab));
+    [['s','Sales'],['c',w==='s'?'Receipt':'Collection']].forEach(([k,lab])=>{const lb=el('label','cg-ck'),ck=el('input');ck.type='checkbox';ck.checked=false;gk[k]=ck;lb.style.fontSize='14.5px';{const CC=k==='s'?['#0b7a4b','#d6f5e7','#a9e3c8']:['#0a3fa8','#dbe9ff','#b4cdf5'];lb.style.color=CC[0];lb.style.background=CC[1];lb.style.border='1px solid '+CC[2];lb.style.borderRadius='12px';lb.style.padding='6px 14px';lb.style.fontWeight='800';ck.style.accentColor=CC[0]}lb.appendChild(ck);lb.appendChild(document.createTextNode(lab));
       ck.onchange=()=>{reg.forEach(r=>{if(r.ck[k]){r.inc[k]=ck.checked;r.ck[k].checked=ck.checked;r.apply()}});refreshCovered(rows);syncG()};gl.appendChild(lb)});
     card.appendChild(gl);
     lines(d,'o').concat(lines(d,'c')).filter(l=>!l.done).forEach(l=>{const k=norm(l.n);let g=groups.get(k);if(!g){g={n:l.n,cos:new Map()};groups.set(k,g)}
@@ -6059,9 +6078,9 @@ const sv0=L=>localStorage.setItem(LK,JSON.stringify(L)),tdy=()=>ymd(new Date());
 /* sales day of an entry day = the day before it; for Saturday it is Thursday (Friday is the holiday) */
 /* the previous working day: yesterday, but if that is a Friday then Thursday */
 /* Yesterday's sales day: on a Saturday it is Thursday (same as the collection day); otherwise the sales day of the previous working day */
-const ysOf=d=>new Date(d+'T00:00:00').getDay()===6?pwOf(d):sdOf(pwOf(d));
-const pwOf=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-1);if(x.getDay()===5)x.setDate(x.getDate()-1);return ymd(x)};
-const sdOf=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()===6?2:1));return ymd(x)};
+const ysOf=d=>RDL_WD.sq(d)?pwOf(d):sdOf(pwOf(d));
+const pwOf=d=>RDL_WD.pwIso(d);
+const sdOf=d=>RDL_WD.pwIso(d);
 const afterChange=x=>{document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('rdl:dcr'));R.openTab('c','search',x.cu)};
 async function delManual(x){
   const L=ld(),z=L.dz.find(e=>e.bill===x.doc&&e.manual&&!e.orphan&&!e.nx);
@@ -6163,7 +6182,7 @@ R.history=function(w0,P){
   const wkR=ref=>{const d=new Date(ref+'T00:00:00'),s0=addD(ref,-((d.getDay()+1)%7));return[s0,addD(s0,6)]};
   /* This Week: only Sales (RV) ticked = week of the sales day • only Collection (DZ) ticked = week of today • both = covers both (they only differ on Saturday) */
   const wkW=()=>{const S0=wkR(R.salesDay()),C0=wkR(tdy()),rv=host.querySelector('.tp input[value="RV"]').checked,dz=host.querySelector('.tp input[value="DZ"]').checked;return rv&&!dz?S0:dz&&!rv?C0:[S0[0]<C0[0]?S0[0]:C0[0],S0[1]>C0[1]?S0[1]:C0[1]]};
-  function defRange(first){host._typed=false;let [a0,b0]=wkW();if(first&&R.historyRange){a0=R.historyRange.a;b0=R.historyRange.b}R.historyRange=null;
+  function defRange(first){host._typed=false;let [a0,b0]=['',''];   /* default = All dates (was This Week) */if(first&&R.historyRange){a0=R.historyRange.a;b0=R.historyRange.b}R.historyRange=null;
     host.querySelector('.d1').value=a0;host.querySelector('.d2').value=b0}
   /* Sales Report / Collection Report: every column gets a filter (k: 'n' = number, 'd' = date, else text) */
   const LB={};if(LOCK)all.forEach(r=>{if(r.kd==='RV')LB[String(r.cu)+'|'+String(r.doc)]=r});
@@ -7049,7 +7068,7 @@ page('setusers','User Manage & Access Control','setsec',b=>{
   /* ---- what users changed ---- */
   const cc=ucard('What users changed','Change history','pencil','blue');
   const usel=el('select'),d1=el('input'),d2=el('input');d1.type=d2.type='date';
-  const fromD=new Date();fromD.setDate(fromD.getDate()-7);d1.value=ymd(fromD);d2.value=ymd(new Date());
+  d1.value='';d2.value='';   /* default = All dates (was the last 7 days) */
   ufield(cc,'User','user',usel,true);{const g=el('div','ux-2');ufield(g,'From','cal',d1);ufield(g,'To','cal',d2);cc.appendChild(g)}
   const cb=el('button','st-btn','Show changes');cb.type='button';const cl=el('div');cc.appendChild(cb);cc.appendChild(cl);if(mayLog)b.appendChild(cc);
   const OP={add:'Added',edit:'Edited',del:'Deleted'};
@@ -7169,7 +7188,7 @@ const inRange=(t,o,d1,d2,lit)=>{if(!d1&&!d2)return true;const ok=x=>x&&(!d1||x>=
 page('setcorr','Database Correction','setdb',b=>{
   if(!unlocked()){b.appendChild(el('p','hint','Locked. Go back and open App Security again.'));return}
   /* Today = the day of the entry; for Sales it is the sales day (the day before; Thursday on a Saturday) */
-  const sdy=()=>{const x=new Date();x.setDate(x.getDate()-(x.getDay()===6?2:1));return ymd(x)},defDay=k=>k==='rv'?sdy():tdy();
+  const sdy=()=>ymd(RDL_WD.pw(new Date())),defDay=k=>k==='rv'?sdy():tdy();
   if(!CV.set){CV.d1=CV.d2=defDay(CV.tab);CV.set=1}
   const L=ledger(),bar=el('div','od-actions');
   [['dz','Collection'],['rv','Sales'],['dr','Draft']].forEach(([k,t])=>{const x=el('button','st-btn'+(CV.tab===k?'':' od-clear'),t);x.type='button';x.onclick=()=>{const was=CV.d1===CV.d2&&CV.d1===defDay(CV.tab);CV.tab=k;if(was){CV.d1=CV.d2=defDay(k)}CED.clear();CDL.clear();open('setcorr')};bar.appendChild(x)});
@@ -7789,7 +7808,7 @@ const back=n=>{const d=new Date(),day=d.getDate();d.setDate(1);d.setMonth(d.getM
 function range(){const t=new Date(),T=ymd(t);let r;
   switch(S.preset){
     case 'today':r=[T,T];break;
-    case 'yest':{const y=new Date(t);y.setDate(y.getDate()-1);if(y.getDay()===5)y.setDate(y.getDate()-1);r=[ymd(y),ymd(y)];break}
+    case 'yest':{const y=RDL_WD.pw(t);r=[ymd(y),ymd(y)];break}
     case 'week':{const s=new Date(t);s.setDate(s.getDate()-((t.getDay()+1)%7));r=[ymd(s),T];break}
     case 'month':r=[T.slice(0,8)+'01',T];break;
     case 'lmonth':r=[ymd(new Date(t.getFullYear(),t.getMonth()-1,1)),ymd(new Date(t.getFullYear(),t.getMonth(),0))];break;
@@ -7909,7 +7928,7 @@ function showResult(res){
   if(!S.sel.size){res.appendChild(el('div','cu-empty','Select a customer first (type the code or name, then tap the suggestion).'));return}
   if(!AN&&!S.rv&&!S.dz){res.appendChild(el('div','cu-empty','Tick Sales (RV) or Collection (DZ).'));return}
   const L=ledger(),m=R.master,[d1,d2]=range(),okCo=co=>!S.cos.length||S.cos.includes(String(co)),inR=d=>!!d&&(!d1||d>=d1)&&(!d2||d<=d2),mine=c=>S.sel.has(String(c));
-  const isT=S.preset==='today'||S.preset==='yest',yD=(()=>{const e=new Date();if(S.preset==='yest'){e.setDate(e.getDate()-1);if(e.getDay()===5)e.setDate(e.getDate()-1)}const y=new Date(e);if(!(S.preset==='yest'&&new Date().getDay()===6))y.setDate(y.getDate()-(y.getDay()===6?2:1));return ymd(y)})(),inRv=d=>isT?d===yD:inR(d),inDz=d=>isT?d===d2:inR(d);   /* Today: Sales = yesterday's date, Collection = today's date */
+  const isT=S.preset==='today'||S.preset==='yest',yD=(()=>{const t0=new Date();let y=RDL_WD.pw(t0);if(S.preset==='yest'&&!RDL_WD.sq(t0))y=RDL_WD.pw(y);return ymd(y)})(),inRv=d=>isT?d===yD:inR(d),inDz=d=>isT?d===d2:inR(d);   /* Today: Sales = yesterday's date, Collection = today's date */
   const recs=R.registerRecords?R.registerRecords('a'):[];
   const ent=[];
   recs.forEach(x=>{
@@ -8967,7 +8986,7 @@ const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);retu
 const backM=n=>{const d=new Date(),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ymd(d)};
 const PERIODS=[['today','Today'],['yest','Yesterday'],['week','This Week'],['lweek','Last Week'],['month','This Month'],['lmonth','Last Month'],['m3','Last 03 Months'],['m6','Last 06 Months'],['year','This Year'],['lyear','Last Year'],['y2','Last 02 Years'],['all','All']];
 function prange(F){const T=ymd(new Date()),t=new Date();
-  switch(F.preset){case 'today':return[T,T];case 'yest':{const q=new Date(addD(T,-1)+'T00:00:00');if(q.getDay()===5)q.setDate(q.getDate()-1);const y=ymd(q);return[y,y]}
+  switch(F.preset){case 'today':return[T,T];case 'yest':{const y=ymd(RDL_WD.pw(new Date()));return[y,y]}
     case 'week':{const s=new Date(t);s.setDate(s.getDate()-((t.getDay()+1)%7));return[ymd(s),T]}
     case 'month':return[T.slice(0,8)+'01',T];case 'lmonth':return[ymd(new Date(t.getFullYear(),t.getMonth()-1,1)),ymd(new Date(t.getFullYear(),t.getMonth(),0))];case 'm3':return[ymd(new Date(t.getFullYear(),t.getMonth()-3,1)),ymd(new Date(t.getFullYear(),t.getMonth(),0))];case 'm6':return[ymd(new Date(t.getFullYear(),t.getMonth()-6,1)),ymd(new Date(t.getFullYear(),t.getMonth(),0))];case 'y2':return[(t.getFullYear()-2)+'-01-01',(t.getFullYear()-1)+'-12-31'];
     case 'lweek':{const s=new Date(t);s.setDate(s.getDate()-((t.getDay()+1)%7)-7);const e=new Date(s);e.setDate(e.getDate()+6);return[ymd(s),ymd(e)]}case 'lyear':{const y=t.getFullYear()-1;return[y+'-01-01',y+'-12-31']}
@@ -8986,7 +9005,7 @@ const diff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/8
 let F=null;
 function open360(code){
   const cu=customers().find(c=>c.code===String(code));if(!cu)return;
-  F={code:cu.code,name:cu.name,cos:[],preset:'m3',d1:'',d2:''};draw360();showPg('c360')}
+  F={code:cu.code,name:cu.name,cos:[],preset:'all',d1:'',d2:''};draw360();showPg('c360')}
 function draw360(){
   const B=PG.body;B.textContent='';const m=R.master,L=ledger(),T=ymd(new Date()),T7=addD(T,6);   /* Upcoming = today + the next 6 days (7 days in all), exactly like the dashboard card */
   B.appendChild(el('p','page-note','Code: '+F.code+(RDLDEPOT.nameOf(F.code)?' \u2022 '+RDLDEPOT.nameOf(F.code):'')));
@@ -10020,7 +10039,7 @@ function drawCO(){const B=CP.body;B.textContent='';const D0=CX.date;   /* the da
   {const cg=document.createElement('colgroup');['co-k0'].concat(COL7.map(()=>'co-kb'),['co-kr','co-kx']).forEach(c=>{const x=document.createElement('col');x.className=c;cg.appendChild(x)});tbl.appendChild(cg)}
   tbl.appendChild(thd);thd.appendChild(hr);tbl.appendChild(tb);wrap.appendChild(tbl);tcard.appendChild(wrap);
   hr.appendChild(el('th','co-c0','Customer (code or name)'));
-  COL7.forEach(k=>{const h=el('th');h.appendChild(document.createTextNode(k));h.appendChild(el('small',null,'Order / Collection'));hr.appendChild(h)});
+  COL7.forEach(k=>{const h=el('th');h.appendChild(document.createTextNode(k));h.appendChild(el('small',null,'Sales / Collection'));hr.appendChild(h)});
   hr.appendChild(el('th',null,'Remarks'));hr.appendChild(el('th'));
   const msg=el('div','stt');
   const flat=()=>[...tb.querySelectorAll('input')].filter(i=>!i.disabled);
@@ -11609,7 +11628,7 @@ function state(){
   if(hasData){const age=bk&&bk.at?Math.floor((now.getTime()-bk.at)/86400000):null;
     if(age===null)return{c:'r',t:'No backup has been taken yet',go:'setbackup'};
     if(age>=7)return{c:'r',t:age+(age===1?' day':' days')+' since the last backup',go:'setbackup'}}
-  if(now.getDay()!==5){const yd=new Date(now.getTime()-864e5),td0=ymd(now),sapUp=(function(){try{if(localStorage.getItem('rdl.sapup.v1')===td0)return true;const X=LS('rdl.coe.v1');if(X&&Array.isArray(X[td0])&&X[td0].length)return true;return !!(L&&((L.sd||[]).some(e=>e&&e.sap&&e.at&&ymd(new Date(e.at))===td0)||(L.rv||[]).some(e=>e&&e.sap&&e.pt&&ymd(new Date(e.pt))===td0)))}catch(e){return false}})(),up=sapUp||!!(d&&((d.at&&ymd(new Date(d.at))===td0)||(d.lastDate&&String(d.lastDate)>=ymd(yd))));   /* uploaded today (this device) OR the data already reaches yesterday: it came from today's upload on another device / a restored backup */   /* Friday is the weekly holiday: no upload expected */
+  if(now.getDay()!==5&&window.RDL_ROLE!=='admin'){const yd=new Date(now.getTime()-864e5),td0=ymd(now),sapUp=(function(){try{if(localStorage.getItem('rdl.sapup.v1')===td0)return true;const X=LS('rdl.coe.v1');if(X&&Array.isArray(X[td0])&&X[td0].length)return true;return !!(L&&((L.sd||[]).some(e=>e&&e.sap&&e.at&&ymd(new Date(e.at))===td0)||(L.rv||[]).some(e=>e&&e.sap&&e.pt&&ymd(new Date(e.pt))===td0)))}catch(e){return false}})(),up=sapUp||!!(d&&((d.at&&ymd(new Date(d.at))===td0)||(d.lastDate&&String(d.lastDate)>=ymd(yd))));   /* uploaded today (this device) OR the data already reaches yesterday: it came from today's upload on another device / a restored backup */   /* Friday is the weekly holiday: no upload expected */
     if(!up)return{c:'y',t:'Today\u2019s Sales & Collection is not uploaded',go:'setdcr'}}
   return null}
 let cur=null;
@@ -13077,15 +13096,15 @@ function addForm(extra,done){
   var dl=el('datalist');dl.id='et-addcu';var M=null;try{M=window.RDL&&RDL.master}catch(e){}var cl=[];
   if(M&&M.cr){var sn={};M.cr.forEach(function(r){var k=String(r.bp);if(!sn[k]){sn[k]=1;cl.push({code:k,name:r.nm||''});dl.appendChild(new Option(k+' — '+(r.nm||''),k))}})}w.appendChild(dl);
   var bs=el('select','list-search');COL7.forEach(function(k){bs.appendChild(new Option(k,k))});if(ST.b)bs.value=ST.b;mk('b','Business',bs);
-  var io=el('input','list-search');io.type='number';io.step='any';mk('o','Order',io);
+  var io=el('input','list-search');io.type='number';io.step='any';mk('o','Sales',io);
   var ic=el('input','list-search');ic.type='number';ic.step='any';mk('cc','Collection',ic);
   var ir=el('input','list-search');ir.type='text';mk('rm','Remarks (optional)',ir);
-  RDLUI.ask({title:'Add Order / Collection',msg:'Admin entry for one user, one date, one customer and one business.',node:w,ok:'Save'}).then(function(go){
+  RDLUI.ask({title:'Add Sales / Collection',msg:'Admin entry for one user, one date, one customer and one business.',node:w,ok:'Save'}).then(function(go){
     if(!go)return;
     var em=us.value,d=di.value,q=ci.value.trim(),k=bs.value,o=+io.value||0,c=+ic.value||0,err='';
     var cu='',nm='';if(q){var lq=q.toLowerCase(),f=cl.filter(function(x){return x.code.toLowerCase()===lq})[0]||cl.filter(function(x){return x.name.toLowerCase()===lq})[0];
       if(f){cu=f.code;nm=f.name}else if(cl.length){err='Customer not found in the customer list.'}else{nm=q}}
-    if(!em)err='Choose a user.';else if(!d||d>td())err='Choose a date (not after today).';else if(!q)err='Enter the customer.';else if(!(o>0||c>0))err=err||'Enter an Order or a Collection amount.';
+    if(!em)err='Choose a user.';else if(!d||d>td())err='Choose a date (not after today).';else if(!q)err='Enter the customer.';else if(!(o>0||c>0))err=err||'Enter a Sales or a Collection amount.';
     if(err){RDLUI.alert('Cannot save',err).then(function(){addForm(extra,done)});return}
     var m=entryMap('co',extra),hit=null;Object.keys(m).forEach(function(kk){var h=m[kk];if(!hit&&h.d===d&&String(h.e._u||'').toLowerCase()===em&&((cu&&String(h.e.cu)===cu)||String(h.e.nm||'').toLowerCase()===nm.toLowerCase()))hit=h});
     var e,key;
@@ -13223,7 +13242,7 @@ function open(){
       box.appendChild(la)}
     /* ---- Admin: add one account (date + customer + business) for a user ---- */
     if(ST.tab==='co'){
-      var ad=el('button','st-btn','+ Add Order / Collection for a user');ad.type='button';ad.style.cssText='background:#e8f0fe;color:#0a49b5;margin-top:10px';
+      var ad=el('button','st-btn','+ Add Sales / Collection for a user');ad.type='button';ad.style.cssText='background:#e8f0fe;color:#0a49b5;margin-top:10px';
       ad.onclick=function(){addForm(sc.rows,draw)};box.appendChild(ad)}
     /* customer-wise / company-wise account of the shown rows */
     if(ST.tab==='co'&&rows.length){var gm={};rows.forEach(function(x){var k=(x.nm||x.cu)+'\u0001'+x.b,g=gm[k]||(gm[k]={a:x.nm||x.cu,b:x.b,o:0,c:0});g.o+=x.o;g.c+=x.c});
